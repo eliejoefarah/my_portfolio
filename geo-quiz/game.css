@@ -149,6 +149,7 @@
 .gq-setup .gq-btn.primary { margin-top: 4px; }
 .gq-paper .gq-hint { color: #6b6357; }
 .gq-setup .gq-btn:not(.primary) { border-color: var(--map-ink); color: var(--map-ink); }
+.gq-setup .gq-btn:not(.primary):hover { background: var(--map-ink); color: var(--map-paper); }
 
 /* ---------- play layout ---------- */
 .gq-play {

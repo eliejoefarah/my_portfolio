@@ -17,9 +17,14 @@
   const PAPER = '#e1dcc3';
   const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const nf = new Intl.NumberFormat('ar-LB-u-nu-arab');
-  const nf1 = new Intl.NumberFormat('ar-LB-u-nu-arab', { maximumFractionDigits: 1 });
-  const nf2 = new Intl.NumberFormat('ar-LB-u-nu-arab', { maximumFractionDigits: 2 });
+  // Arabic-Indic digits, grouped with the Arabic comma «،» instead of U+066C
+  const numFmt = (opts) => {
+    const f = new Intl.NumberFormat('ar-LB-u-nu-arab', opts);
+    return { format: (n) => f.format(n).replace(/\u066C/g, '،') };
+  };
+  const nf = numFmt();
+  const nf1 = numFmt({ maximumFractionDigits: 1 });
+  const nf2 = numFmt({ maximumFractionDigits: 2 });
 
   // Hues from city_maps/quarter_colors.json, used as faint tints over the paper.
   const GOV_COLORS = {
@@ -208,8 +213,8 @@
       { title: 'البلديات', count: 'نحو ألف بلدية',
         desc: 'على مستوى لبنان أو محافظة أو قضاء، من الأكبر حسب عدد السكان.', glyph: glyphMunis(L),
         go: openMuniSetup },
-      { title: 'بيروت', count: `${plural(B.quarters.length, ['', '', 'مناطق', 'منطقة'])} و${plural(B.sectors.length, ['', '', 'أحياء', 'حيّاً'])}`,
-        desc: 'مناطق العاصمة الإدارية وأحياؤها.', glyph: glyphBeirut(B), go: openBeirutSetup },
+      { title: 'بيروت', count: `${plural(B.quarters.length, ['', '', 'أحياء', 'حيّاً'])} و${plural(B.sectors.length, ['', '', 'مناطق', 'منطقة'])}`,
+        desc: 'أحياء العاصمة الإدارية ومناطقها.', glyph: glyphBeirut(B), go: openBeirutSetup },
       { title: 'الأنهار', count: plural(L.rivers.length, ['', '', 'أنهار', 'نهراً']),
         desc: 'من النهر الكبير الجنوبي إلى الليطاني والعاصي.', glyph: glyphRivers(L),
         go: () => startRound({ mode: 'rivers', queue: shuffle(L.rivers), label: 'لبنان — الأنهار' }) },
@@ -386,17 +391,17 @@
   async function openBeirutSetup() {
     show('gq-setup');
     $('gq-setup-title').textContent = 'بيروت';
-    $('gq-setup-desc').textContent = 'تنقسم بيروت الإدارية إلى ١٢ منطقة، وتنقسم المناطق إلى ٦٠ حيّاً.';
+    $('gq-setup-desc').textContent = 'تنقسم بيروت الإدارية إلى ١٢ حيّاً، وتنقسم الأحياء إلى ٦٠ منطقة.';
     await ensureRefs();
     const B = REF.B;
     $('gq-setup-body').replaceChildren(
       h('fieldset', null, h('legend', { text: 'ماذا تريد أن تلعب؟' }),
         h('div', { class: 'gq-opts' },
-          h('button', { type: 'button', class: 'gq-opt', onclick: () => startRound({ mode: 'quarters', queue: shuffle(B.quarters), label: 'بيروت — المناطق' }) },
-            'المناطق', h('small', { text: plural(B.quarters.length, ['', '', 'مناطق', 'منطقة']) })),
-          h('button', { type: 'button', class: 'gq-opt', onclick: () => startRound({ mode: 'sectors', queue: shuffle(B.sectors), label: 'بيروت — الأحياء' }) },
-            'الأحياء', h('small', { text: plural(B.sectors.length, ['', '', 'أحياء', 'حيّاً']) })))),
-      h('p', { class: 'gq-hint', text: 'أسماء المناطق والأحياء وفق التقسيم الإداري لمدينة بيروت.' }),
+          h('button', { type: 'button', class: 'gq-opt', onclick: () => startRound({ mode: 'quarters', queue: shuffle(B.quarters), label: 'بيروت — الأحياء' }) },
+            'الأحياء', h('small', { text: plural(B.quarters.length, ['', '', 'أحياء', 'حيّاً']) })),
+          h('button', { type: 'button', class: 'gq-opt', onclick: () => startRound({ mode: 'sectors', queue: shuffle(B.sectors), label: 'بيروت — المناطق' }) },
+            'المناطق', h('small', { text: plural(B.sectors.length, ['', '', 'مناطق', 'منطقة']) })))),
+      h('p', { class: 'gq-hint', text: 'أسماء الأحياء والمناطق وفق التقسيم الإداري لمدينة بيروت.' }),
       h('div', { class: 'gq-row' }, h('button', { type: 'button', class: 'gq-btn', text: 'ارجع', onclick: openMenu })));
   }
 
@@ -454,18 +459,18 @@
       info: (it) => [['قبالة', it.near], ['المحافظة', govName(it.gov)], ['المساحة', fmtArea(it.area)], ['ملاحظة', it.note]],
     },
     quarters: {
-      title: 'مناطق بيروت', map: 'beirut', kind: 'area', items: () => REF.B.quarters,
-      prompt: (it) => `أين تقع منطقة ${it.name}؟`,
+      title: 'أحياء بيروت', map: 'beirut', kind: 'area', items: () => REF.B.quarters,
+      prompt: (it) => `أين يقع حيّ ${it.name}؟`,
       tint: (it) => QUARTER_COLORS[it.id],
       info: (it) => [['المساحة', fmtArea(it.area)], ['عدد السكان (تقدير)', fmtPop(it.pop)],
-        ['عدد الأحياء', nf.format(it.sectors.length)], ['الأحياء', it.sectors.map(sectorName).join('، ')]],
+        ['عدد المناطق', nf.format(it.sectors.length)], ['المناطق', it.sectors.map(sectorName).join('، ')]],
     },
     sectors: {
-      title: 'أحياء بيروت', map: 'beirut', kind: 'area', items: () => REF.B.sectors,
-      prompt: (it) => `أين يقع حيّ ${it.name}؟`,
+      title: 'مناطق بيروت', map: 'beirut', kind: 'area', items: () => REF.B.sectors,
+      prompt: (it) => `أين تقع منطقة ${it.name}؟`,
       tint: (it) => QUARTER_COLORS[it.quarter],
       // no population here: a 100 m raster is too coarse for half-km² sectors
-      info: (it) => [['المنطقة', quarterName(it.quarter)], ['رقم الحيّ', nf.format(it.num)],
+      info: (it) => [['الحيّ', quarterName(it.quarter)], ['رقم المنطقة', nf.format(it.num)],
         ['المساحة', fmtArea(it.area)]],
     },
   };

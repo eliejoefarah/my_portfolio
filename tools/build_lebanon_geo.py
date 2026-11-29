@@ -719,6 +719,15 @@ def _similar(a, b):
     return difflib.SequenceMatcher(None, a, b).ratio() if a and b else 0.0
 
 
+def ar_punct(s):
+    """Latin , ; ? inside Arabic text -> ، ؛ ؟. Between digits: thousands groups get «،»
+    (as in the rest of the UI), decimals get the Arabic decimal mark «٫»."""
+    s = re.sub(r"(?<=[0-9٠-٩]),(?=[0-9٠-٩]{3}(?![0-9٠-٩]))", "،", s or "")
+    s = re.sub(r"(?<=[0-9٠-٩]),(?=[0-9٠-٩])", "٫", s)
+    s = s.replace(",", "،")
+    return s.replace(";", "؛").replace("?", "؟")
+
+
 def build_towns(cazas, munis, P):
     src = sorted((HERE / "towns").glob("*.json"))
     if not src:
@@ -786,13 +795,13 @@ def build_towns(cazas, munis, P):
             if score < 0.97:
                 print(f"    check: {data['brochure']}: {en} / {ar}  ->  {best[1]} ({best[0]}, {score:.2f})")
             c = P(best[2])
-            secs = [{"h": sc_["heading_ar"], "items": [i for i in sc_.get("items_ar", []) if i]}
+            secs = [{"h": ar_punct(sc_["heading_ar"]), "items": [ar_punct(i) for i in sc_.get("items_ar", []) if i]}
                     for sc_ in t.get("sections", []) if sc_.get("items_ar")]
             out.append({
-                "id": f"t{len(out) + 1}", "name": re.sub(r"\s+", " ", ar).strip(), "caza": cid,
+                "id": f"t{len(out) + 1}", "name": ar_punct(re.sub(r"\s+", " ", ar).strip()), "caza": cid,
                 "gov": CAZAS[cid][3], "c": [r1(c.x), r1(c.y)], "l": [r1(c.x), r1(c.y)],
                 "alt": t.get("altitude_m"), "altr": t.get("altitude_range_m"), "dist": t.get("distance_beirut_km"),
-                "about": (t.get("about_ar") or "").strip(), "sections": secs,
+                "about": ar_punct((t.get("about_ar") or "").strip()), "sections": secs,
             })
     print(f"  {len(out)} towns placed, {len(missed)} not found on the map")
     for m_ in missed:
