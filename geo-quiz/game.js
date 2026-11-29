@@ -1,0 +1,894 @@
+/* ===================================================================
+   /secret-game — Lebanon geography quiz. All UI text is Arabic.
+   Map data is pre-projected SVG path data built by
+   tools/build_lebanon_geo.py (geo-quiz/data/*.json).
+   No dependencies.
+   =================================================================== */
+(function () {
+  'use strict';
+
+  // The lock is client-side only (static site); the hash just keeps the
+  // password out of plain sight in the source.
+  const PASS_HASH = 'd329a1bbc893a352ec921834b6c64e99ce12fa50f3e3ecf1684aa7fd5279efaa';
+  const UNLOCK_KEY = 'gq-unlocked';
+  const DATA_URL = 'geo-quiz/data/';
+  const FILES = { lebanon: 'lebanon.json', munis: 'baladiyat.json', beirut: 'beirut.json' };
+  const NS = 'http://www.w3.org/2000/svg';
+  const PAPER = '#e1dcc3';
+  const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const nf = new Intl.NumberFormat('ar-LB-u-nu-arab');
+  const nf1 = new Intl.NumberFormat('ar-LB-u-nu-arab', { maximumFractionDigits: 1 });
+  const nf2 = new Intl.NumberFormat('ar-LB-u-nu-arab', { maximumFractionDigits: 2 });
+
+  // Hues from city_maps/quarter_colors.json, used as faint tints over the paper.
+  const GOV_COLORS = {
+    beirut: '#C14500', jabal: '#0d8b8f', kj: '#632381', north: '#323f9a', akkar: '#125153',
+    beqaa: '#b5096b', bh: '#56260b', south: '#FFA203', nabatieh: '#635b5b',
+  };
+  const QUARTER_COLORS = {
+    'Marfaa': '#0d8b8f', 'Zuqaq El-Blat': '#632381', 'Achrafieh': '#889807', 'Dar El-Mreisseh': '#323f9a',
+    'Mousaitbeh': '#FFA203', 'Rmeil': '#635b5b', 'Mina El-Hosn': '#125153', 'Bachoura': '#56260b',
+    'Saifi': '#b5096b', 'Ras Beirut': '#8A0000', 'Mazraa': '#053f0d', 'Medawar': '#C14500',
+  };
+  const TIERS = [
+    { key: 'easy', label: 'سهل', base: 50 },
+    { key: 'medium', label: 'متوسط', base: 100 },
+    { key: 'hard', label: 'صعب', base: 500 },
+    { key: 'all', label: 'الكل', base: Infinity },
+  ];
+  const HINTS = {
+    area: 'اضغط على المكان في الخريطة، ثم «تأكيد» أو اضغط عليه مرة ثانية. يمكنك التكبير والسحب.',
+    line: 'اضغط على النهر في الخريطة، ثم «تأكيد» أو اضغط عليه مرة ثانية.',
+    marks: 'اضغط على سلسلة إشارات ^ الخاصة بالجبل، ثم «تأكيد» أو اضغط عليها مرة ثانية.',
+  };
+  const SOURCE = 'الحدود من «أوبن ستريت ماب»، وتقديرات السكان من «وورلد بوب» لعام ٢٠٢٠.';
+
+  // ── small helpers ─────────────────────────────────────────────────────────
+  const $ = (id) => document.getElementById(id);
+
+  function setAttrs(e, a) {
+    for (const k in a || {}) {
+      const v = a[k];
+      if (v == null || v === false) continue;
+      if (k === 'text') e.textContent = v;
+      else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+      else e.setAttribute(k, v);
+    }
+  }
+  function h(tag, attrs, ...kids) {
+    const e = document.createElement(tag);
+    setAttrs(e, attrs);
+    kids.flat().forEach((k) => { if (k != null && k !== false) e.append(k); });
+    return e;
+  }
+  function s(tag, attrs, ...kids) {
+    const e = document.createElementNS(NS, tag);
+    setAttrs(e, attrs);
+    kids.flat().forEach((k) => { if (k != null && k !== false) e.append(k); });
+    return e;
+  }
+  function rgb(hex) {
+    const n = parseInt(hex.slice(1), 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  function mix(hex, t, base) {
+    const a = rgb(hex), b = rgb(base || PAPER);
+    return '#' + a.map((v, i) => Math.round(b[i] + (v - b[i]) * t).toString(16).padStart(2, '0')).join('');
+  }
+  function shuffle(a) {
+    a = a.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+  function fmtPop(p) {
+    if (p == null) return '—';
+    if (p < 100) return 'أقل من ' + nf.format(100);
+    const r = p < 1000 ? 10 : 100;
+    return 'نحو ' + nf.format(Math.round(p / r) * r);
+  }
+  function fmtArea(a) {
+    const v = a < 10 ? nf2.format(a) : a < 100 ? nf1.format(a) : nf.format(Math.round(a));
+    return v + ' كم²';
+  }
+  // Arabic counted noun: plural(5, ['بلدية واحدة', 'بلديتان', 'بلديات', 'بلدية'])
+  function plural(n, forms) {
+    if (n === 1) return forms[0];
+    if (n === 2) return forms[1];
+    const m = n % 100;
+    if (m >= 3 && m <= 10) return nf.format(n) + ' ' + forms[2];
+    return nf.format(n) + ' ' + forms[3];
+  }
+  const MUNI_FORMS = ['بلدية واحدة', 'بلديتان', 'بلديات', 'بلدية'];
+  const Q_FORMS = ['سؤال واحد', 'سؤالين', 'أسئلة', 'سؤالاً'];
+
+  // ── data ──────────────────────────────────────────────────────────────────
+  const store = {};
+  function load(name) {
+    if (!store[name]) {
+      store[name] = fetch(DATA_URL + FILES[name]).then((r) => {
+        if (!r.ok) throw new Error(FILES[name] + ': ' + r.status);
+        return r.json();
+      });
+      store[name].catch(() => { delete store[name]; });
+    }
+    return store[name];
+  }
+  const REF = {};   // resolved lebanon + beirut data, for name lookups
+  const govName = (id) => (REF.L.govs.find((g) => g.id === id) || {}).name || '';
+  const cazaName = (id) => (REF.L.cazas.find((c) => c.id === id) || {}).name || '';
+  const quarterName = (id) => (REF.B.quarters.find((q) => q.id === id) || {}).name || '';
+  const sectorName = (n) => (REF.B.sectors.find((x) => x.num === n) || {}).name || '';
+  const govColor = (id) => GOV_COLORS[id] || '#8a7060';
+
+  // ── screens ───────────────────────────────────────────────────────────────
+  const SCREENS = ['gq-gate', 'gq-menu', 'gq-setup', 'gq-play'];
+  function show(id) {
+    SCREENS.forEach((k) => { $(k).hidden = k !== id; });
+    const inner = id === 'gq-setup' || id === 'gq-play';
+    $('gq-menu-link').hidden = !inner;
+    $('gq-menu-spacer').hidden = inner;
+    window.scrollTo(0, 0);
+  }
+
+  // ── gate ──────────────────────────────────────────────────────────────────
+  async function sha256(text) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+    return Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, '0')).join('');
+  }
+  function isUnlocked() {
+    try { return sessionStorage.getItem(UNLOCK_KEY) === PASS_HASH; } catch (e) { return false; }
+  }
+  function initGate() {
+    $('gq-gate-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const err = $('gq-gate-err');
+      err.textContent = '';
+      let hash;
+      try {
+        hash = await sha256($('gq-pass').value.trim().toLowerCase());
+      } catch (x) {
+        err.textContent = 'تعذّر التحقق من كلمة السر في هذا المتصفح (يلزم اتصال آمن).';
+        return;
+      }
+      if (hash !== PASS_HASH) {
+        err.textContent = 'كلمة السر غير صحيحة';
+        const card = $('gq-gate-card');
+        card.classList.remove('gq-shake');
+        void card.offsetWidth;
+        card.classList.add('gq-shake');
+        $('gq-pass').select();
+        return;
+      }
+      try { sessionStorage.setItem(UNLOCK_KEY, PASS_HASH); } catch (x) { /* private mode: unlock for this page view only */ }
+      openMenu();
+    });
+    if (isUnlocked()) openMenu();
+    else { show('gq-gate'); $('gq-pass').focus(); }
+  }
+
+  // ── menu ──────────────────────────────────────────────────────────────────
+  async function ensureRefs() {
+    if (!REF.L) [REF.L, REF.B] = await Promise.all([load('lebanon'), load('beirut')]);
+  }
+
+  async function openMenu() {
+    show('gq-menu');
+    const cards = $('gq-cards');
+    if (cards.dataset.ready) return;
+    cards.replaceChildren(h('p', { text: 'جارٍ تحميل الخريطة…' }));
+    try { await ensureRefs(); } catch (e) {
+      cards.replaceChildren(h('p', { text: 'تعذّر تحميل بيانات الخريطة. حاول مجدداً لاحقاً.' }));
+      return;
+    }
+    load('munis').catch(() => {});   // warm the cache in the background
+    const L = REF.L, B = REF.B;
+    const defs = [
+      { title: 'المحافظات', count: plural(L.govs.length, ['', '', 'محافظات', 'محافظة']),
+        desc: 'من بيروت إلى عكار، ومن الشمال إلى النبطية.', glyph: glyphGovs(L),
+        go: () => startRound({ mode: 'govs', queue: shuffle(L.govs), label: 'لبنان — المحافظات' }) },
+      { title: 'الأقضية', count: plural(L.cazas.length, ['', '', 'أقضية', 'قضاءً']),
+        desc: 'الأقضية الخمسة والعشرون، ومعها بيروت.', glyph: glyphCazas(L),
+        go: () => startRound({ mode: 'cazas', queue: shuffle(L.cazas), label: 'لبنان — الأقضية' }) },
+      { title: 'البلديات', count: 'نحو ألف بلدية',
+        desc: 'على مستوى لبنان أو محافظة أو قضاء، من الأكبر حسب عدد السكان.', glyph: glyphMunis(L),
+        go: openMuniSetup },
+      { title: 'بيروت', count: `${plural(B.quarters.length, ['', '', 'مناطق', 'منطقة'])} و${plural(B.sectors.length, ['', '', 'أحياء', 'حيّاً'])}`,
+        desc: 'مناطق العاصمة الإدارية وأحياؤها.', glyph: glyphBeirut(B), go: openBeirutSetup },
+      { title: 'الأنهار', count: plural(L.rivers.length, ['', '', 'أنهار', 'نهراً']),
+        desc: 'من النهر الكبير الجنوبي إلى الليطاني والعاصي.', glyph: glyphRivers(L),
+        go: () => startRound({ mode: 'rivers', queue: shuffle(L.rivers), label: 'لبنان — الأنهار' }) },
+      { title: 'الجبال', count: plural(L.mountains.length, ['', '', 'جبال وسلاسل', 'جبلاً']),
+        desc: 'من القرنة السوداء إلى جبل الشيخ.', glyph: glyphMountains(L),
+        go: () => startRound({ mode: 'mountains', queue: shuffle(L.mountains), label: 'لبنان — الجبال' }) },
+    ];
+    cards.replaceChildren(...defs.map((d) => h('button', { type: 'button', class: 'gq-card gq-paper', onclick: d.go },
+      d.glyph, h('h3', { text: d.title }), h('span', { class: 'count', text: d.count }), h('p', { text: d.desc }))));
+    cards.dataset.ready = '1';
+  }
+
+  // mini maps for the menu cards
+  function glyph(view, ...kids) {
+    return s('svg', { class: 'glyph', viewBox: view.join(' '), preserveAspectRatio: 'xMidYMid meet', 'aria-hidden': 'true' }, ...kids);
+  }
+  const ns = { 'vector-effect': 'non-scaling-stroke' };
+  function base(L, fill) {
+    return s('path', { d: L.outline, fill: fill || '#d6cfb1', stroke: '#1a1712', 'stroke-width': 1.2, ...ns });
+  }
+  function glyphGovs(L) {
+    return glyph(L.view, ...L.govs.map((g) => s('path', { d: g.d, fill: mix(govColor(g.id), 0.45), stroke: '#1a1712', 'stroke-width': 0.9, ...ns })));
+  }
+  function glyphCazas(L) {
+    return glyph(L.view, ...L.cazas.map((c) => s('path', { d: c.d, fill: mix(govColor(c.gov), 0.3), stroke: '#1a1712', 'stroke-width': 0.6, ...ns })));
+  }
+  function glyphMunis(L) {
+    return glyph(L.view, base(L, '#ddd6bb'),
+      ...L.cazas.map((c) => s('path', { d: c.d, fill: 'none', stroke: '#8a7060', 'stroke-width': 0.6, 'stroke-dasharray': '2 1.5', ...ns })),
+      ...L.cazas.map((c) => s('circle', { cx: c.l[0], cy: c.l[1], r: 6, fill: '#5a3a18' })));
+  }
+  function glyphBeirut(B) {
+    return glyph(B.view, ...B.quarters.map((q) => s('path', { d: q.d, fill: mix(QUARTER_COLORS[q.id] || '#8a7060', 0.45), stroke: '#1a1712', 'stroke-width': 0.8, ...ns })));
+  }
+  function glyphRivers(L) {
+    return glyph(L.view, base(L),
+      ...L.rivers.map((r) => s('path', { d: r.d, fill: 'none', stroke: '#000', 'stroke-width': 2.6, ...ns })),
+      ...L.rivers.map((r) => s('path', { d: r.d, fill: 'none', stroke: '#7094b8', 'stroke-width': 1.3, ...ns })));
+  }
+  function glyphMountains(L) {
+    const d = L.mountains.map((m) => m.marks.filter((_, i) => i % 2 === 0).map(([x, y]) => `M${x - 9} ${y + 6}l9 -12 9 12`).join('')).join('');
+    return glyph(L.view, base(L), s('path', { d, fill: 'none', stroke: '#5a3a18', 'stroke-width': 1.3, ...ns }));
+  }
+
+  // ── municipalities setup ──────────────────────────────────────────────────
+  function tierCount(n, N, base, whole) {
+    if (base === Infinity) return n;
+    if (whole) return Math.min(base, n);
+    return Math.min(n, Math.max(Math.min(5, n), Math.round(base * n / N)));
+  }
+
+  async function openMuniSetup() {
+    show('gq-setup');
+    $('gq-setup-title').textContent = 'البلديات';
+    $('gq-setup-desc').textContent = 'اختر النطاق ومستوى الصعوبة. تُختار البلديات الأكبر من حيث عدد السكان أولاً.';
+    const body = $('gq-setup-body');
+    body.replaceChildren(h('p', { text: 'جارٍ تحميل البلديات…' }));
+    let Mu;
+    try { [Mu] = await Promise.all([load('munis'), ensureRefs()]); } catch (e) {
+      body.replaceChildren(h('p', { text: 'تعذّر تحميل البلديات.' }));
+      return;
+    }
+    const L = REF.L;
+    const st = { scope: 'all', gov: L.govs[0].id, caza: L.cazas[1].id, tier: 'easy' };
+    const pool = () => Mu.items.filter((m) => st.scope === 'all' || (st.scope === 'gov' ? m.gov === st.gov : m.caza === st.caza));
+    const opt = (label, pressed, onclick, small) =>
+      h('button', { type: 'button', class: 'gq-opt', 'aria-pressed': String(pressed), onclick }, label, small ? h('small', { text: small }) : null);
+
+    function render() {
+      const items = pool();
+      const n = items.length;
+      const scopeSel = st.scope === 'gov'
+        ? h('select', { 'aria-label': 'المحافظة', onchange: (e) => { st.gov = e.target.value; render(); } },
+          ...L.govs.map((g) => h('option', { value: g.id, selected: g.id === st.gov ? '' : null, text: g.name })))
+        : st.scope === 'caza'
+          ? h('select', { 'aria-label': 'القضاء', onchange: (e) => { st.caza = e.target.value; render(); } },
+            ...L.govs.map((g) => h('optgroup', { label: 'محافظة ' + g.name },
+              ...L.cazas.filter((c) => c.gov === g.id).map((c) => h('option', { value: c.id, selected: c.id === st.caza ? '' : null, text: c.name })))))
+          : null;
+      const tiers = TIERS.map((t) => {
+        const c = tierCount(n, Mu.total, t.base, st.scope === 'all');
+        return opt(t.label, st.tier === t.key, () => { st.tier = t.key; render(); }, plural(c, MUNI_FORMS));
+      });
+      body.replaceChildren(
+        h('fieldset', null, h('legend', { text: 'النطاق' }),
+          h('div', { class: 'gq-opts' },
+            opt('لبنان كله', st.scope === 'all', () => { st.scope = 'all'; render(); }),
+            opt('محافظة', st.scope === 'gov', () => { st.scope = 'gov'; render(); }),
+            opt('قضاء', st.scope === 'caza', () => { st.scope = 'caza'; render(); })),
+          scopeSel),
+        h('fieldset', null, h('legend', { text: 'مستوى الصعوبة' }),
+          h('div', { class: 'gq-opts' }, ...tiers),
+          h('p', { class: 'gq-hint', style: 'margin-top:10px', text: `في هذا النطاق ${plural(n, MUNI_FORMS)}.` })),
+        h('div', { class: 'gq-row' },
+          h('button', { type: 'button', class: 'gq-btn primary', text: 'ابدأ', onclick: start }),
+          h('button', { type: 'button', class: 'gq-btn', text: 'رجوع', onclick: openMenu })));
+    }
+
+    function start() {
+      const items = pool();
+      const tier = TIERS.find((t) => t.key === st.tier);
+      const c = tierCount(items.length, Mu.total, tier.base, st.scope === 'all');
+      const where = st.scope === 'all' ? 'لبنان' : st.scope === 'gov' ? 'محافظة ' + govName(st.gov) : 'قضاء ' + cazaName(st.caza);
+      startRound({
+        mode: 'munis', queue: shuffle(items.slice(0, c)),
+        scope: st.scope === 'all' ? null : { kind: st.scope, id: st.scope === 'gov' ? st.gov : st.caza },
+        label: `البلديات — ${where} — ${tier.label}`, replay: start,
+      });
+    }
+    render();
+  }
+
+  // ── Beirut setup ──────────────────────────────────────────────────────────
+  async function openBeirutSetup() {
+    show('gq-setup');
+    $('gq-setup-title').textContent = 'بيروت';
+    $('gq-setup-desc').textContent = 'تنقسم بيروت الإدارية إلى ١٢ منطقة، وتنقسم المناطق إلى ٦٠ حيّاً.';
+    await ensureRefs();
+    const B = REF.B;
+    $('gq-setup-body').replaceChildren(
+      h('fieldset', null, h('legend', { text: 'ماذا تريد أن تلعب؟' }),
+        h('div', { class: 'gq-opts' },
+          h('button', { type: 'button', class: 'gq-opt', onclick: () => startRound({ mode: 'quarters', queue: shuffle(B.quarters), label: 'بيروت — المناطق' }) },
+            'المناطق', h('small', { text: plural(B.quarters.length, ['', '', 'مناطق', 'منطقة']) })),
+          h('button', { type: 'button', class: 'gq-opt', onclick: () => startRound({ mode: 'sectors', queue: shuffle(B.sectors), label: 'بيروت — الأحياء' }) },
+            'الأحياء', h('small', { text: plural(B.sectors.length, ['', '', 'أحياء', 'حيّاً']) })))),
+      h('p', { class: 'gq-hint', text: 'أسماء المناطق والأحياء وفق التقسيم الإداري لمدينة بيروت.' }),
+      h('div', { class: 'gq-row' }, h('button', { type: 'button', class: 'gq-btn', text: 'رجوع', onclick: openMenu })));
+  }
+
+  // ── modes ─────────────────────────────────────────────────────────────────
+  const MODES = {
+    govs: {
+      title: 'المحافظات', map: 'lebanon', kind: 'area', items: () => REF.L.govs,
+      prompt: (it) => `أين تقع محافظة ${it.name}؟`,
+      tint: (it) => govColor(it.id),
+      info: (it) => [['المركز', it.cap], ['المساحة', fmtArea(it.area)], ['عدد السكان (تقدير)', fmtPop(it.pop)],
+        ['الأقضية', it.cazas.map(cazaName).join('، ')]],
+    },
+    cazas: {
+      title: 'الأقضية', map: 'lebanon', kind: 'area', items: () => REF.L.cazas,
+      prompt: (it) => `أين يقع قضاء ${it.name}؟`,
+      tint: (it) => govColor(it.gov),
+      info: (it) => [['المركز', it.seat], ['المحافظة', govName(it.gov)], ['المساحة', fmtArea(it.area)],
+        ['عدد السكان (تقدير)', fmtPop(it.pop)], ['عدد البلديات', nf.format(it.munis)]],
+    },
+    munis: {
+      title: 'البلديات', map: 'lebanon', kind: 'area', items: () => REF.Mu.items,
+      prompt: (it) => `أين تقع بلدية ${it.name}${it.dup ? ` (قضاء ${cazaName(it.caza)})` : ''}؟`,
+      tint: (it) => govColor(it.gov),
+      info: (it) => [['القضاء', cazaName(it.caza)], ['المحافظة', govName(it.gov)], ['المساحة', fmtArea(it.area)],
+        ['عدد السكان (تقدير)', fmtPop(it.pop)], ['الترتيب حسب السكان', `${nf.format(it.rank)} من ${nf.format(REF.Mu.total)}`]],
+    },
+    rivers: {
+      title: 'الأنهار', map: 'lebanon', kind: 'line', items: () => REF.L.rivers,
+      prompt: (it) => `أين يجري ${it.name}؟`,
+      info: (it) => [['الطول داخل لبنان', `نحو ${nf.format(it.len)} كم`], ['المصبّ', it.mouth],
+        ['يمرّ في محافظات', it.govs.map(govName).join('، ')], ['ملاحظة', it.note]],
+    },
+    mountains: {
+      title: 'الجبال', map: 'lebanon', kind: 'marks', items: () => REF.L.mountains,
+      prompt: (it) => `أين ${it.name.startsWith('سلسلة') ? 'تقع' : 'يقع'} ${it.name}؟`,
+      info: (it) => [['أعلى قمة', it.peak ? `${it.peak} (${nf.format(it.ele)} م)` : null],
+        ['المحافظات', it.govs.map(govName).join('، ')], ['ملاحظة', it.note]],
+    },
+    quarters: {
+      title: 'مناطق بيروت', map: 'beirut', kind: 'area', items: () => REF.B.quarters,
+      prompt: (it) => `أين تقع منطقة ${it.name}؟`,
+      tint: (it) => QUARTER_COLORS[it.id],
+      info: (it) => [['المساحة', fmtArea(it.area)], ['عدد السكان (تقدير)', fmtPop(it.pop)],
+        ['عدد الأحياء', nf.format(it.sectors.length)], ['الأحياء', it.sectors.map(sectorName).join('، ')]],
+    },
+    sectors: {
+      title: 'أحياء بيروت', map: 'beirut', kind: 'area', items: () => REF.B.sectors,
+      prompt: (it) => `أين يقع حيّ ${it.name}؟`,
+      tint: (it) => QUARTER_COLORS[it.quarter],
+      // no population here: a 100 m raster is too coarse for half-km² sectors
+      info: (it) => [['المنطقة', quarterName(it.quarter)], ['رقم الحيّ', nf.format(it.num)],
+        ['المساحة', fmtArea(it.area)]],
+    },
+  };
+
+  // ── round state ───────────────────────────────────────────────────────────
+  let G = null;
+
+  async function startRound(rc) {
+    show('gq-play');
+    const wrap = $('gq-mapwrap');
+    wrap.replaceChildren(h('div', { class: 'gq-loading', text: 'جارٍ رسم الخريطة…' }));
+    $('gq-q').replaceChildren();
+    $('gq-side').replaceChildren();
+    const M = MODES[rc.mode];
+    try {
+      await ensureRefs();
+      if (rc.mode === 'munis') REF.Mu = await load('munis');
+    } catch (e) {
+      wrap.replaceChildren(h('div', { class: 'gq-loading', text: 'تعذّر تحميل الخريطة.' }));
+      return;
+    }
+    const items = M.items();
+    G = {
+      rc, M, D: M.map === 'beirut' ? REF.B : REF.L, items,
+      byId: new Map(items.map((it) => [it.id, it])),
+      i: 0, score: 0, results: [], sel: null, phase: 'ask',
+      els: new Map(), labels: new Map(), marks: new Map(), off: new Set(),
+    };
+    buildMap();
+    ask();
+  }
+
+  // ── map construction ──────────────────────────────────────────────────────
+  function pattern(id, w, hgt, rotate, kids) {
+    return s('pattern', { id, width: w, height: hgt, patternUnits: 'userSpaceOnUse', 'data-base': rotate ? `rotate(${rotate})` : '' }, ...kids);
+  }
+
+  function riverEl(r, interactive) {
+    const g = s('g', { class: 'river ' + (interactive ? 'pick' : 'deco'), 'data-id': interactive ? r.id : null });
+    if (interactive) g.append(s('path', { class: 'hit', d: r.d }));
+    g.append(s('path', { class: 'r-out', d: r.d }), s('path', { class: 'r-mid', d: r.d }), s('path', { class: 'r-core', d: r.d }));
+    return g;
+  }
+  function mountainEl(m) {
+    const d = m.marks.map(([x, y]) => `M${(x - 3.2).toFixed(1)} ${(y + 2.3).toFixed(1)}l3.2 -4.6 3.2 4.6`).join('');
+    return s('g', { class: 'mtn pick', 'data-id': m.id }, s('path', { class: 'hit', d: m.hit }), s('path', { class: 'marks', d }));
+  }
+  function areaEl(it, tint) {
+    const c = tint || '#8a7060';
+    return s('path', { class: 'it', d: it.d, 'data-id': it.id, style: `--f:${mix(c, 0.2)};--fh:${mix(c, 0.42)}` });
+  }
+
+  function buildMap() {
+    const { M, D, rc } = G;
+    const wrap = $('gq-mapwrap');
+    const [W, H] = D.size;
+    const svg = s('svg', { class: 'gq-svg', viewBox: D.view.join(' '), preserveAspectRatio: 'xMidYMid meet', role: 'img', 'aria-label': 'خريطة ' + M.title });
+    const patterns = [
+      pattern('gq-sea', 8, 3.4, 0, [s('rect', { width: 8, height: 3.4, fill: PAPER }),
+        s('line', { x1: 0, y1: 1.7, x2: 8, y2: 1.7, stroke: '#7094b8', 'stroke-width': 0.8 })]),
+      pattern('gq-hatch', 5, 5, 45, [s('rect', { width: 5, height: 5, fill: PAPER }),
+        s('line', { x1: 0, y1: 0, x2: 0, y2: 5, stroke: '#000', 'stroke-width': 1.3 })]),
+    ];
+    svg.append(s('defs', null, ...patterns));
+    svg.append(s('rect', { x: -W, y: -H, width: 3 * W, height: 3 * H, fill: 'url(#gq-sea)' }));
+    svg.append(s('path', { class: 'coast-blue', d: D.coast }), s('path', { class: 'coast-black', d: D.coast }),
+      s('path', { class: 'land neigh-land', d: D.land }));
+    if (D.neigh) svg.append(s('path', { class: 'neigh-line', d: D.neigh }));
+
+    const items = s('g', { class: 'items ' + rc.mode });
+    svg.append(items);
+    G.itemLayer = items;
+    if (M.kind === 'area') {
+      G.items.forEach((it) => {
+        const el = areaEl(it, M.tint(it));
+        G.els.set(it.id, el);
+        items.append(el);
+      });
+    } else {
+      // rivers / mountains: Lebanon tinted by mohafaza underneath
+      REF.L.govs.forEach((g) => {
+        const c = govColor(g.id);
+        items.append(s('path', { d: g.d, style: `fill:${mix(c, 0.16)}`, stroke: 'none', 'pointer-events': 'none' }));
+      });
+    }
+
+    if (M.map === 'lebanon') {
+      if (rc.mode === 'munis') {
+        const cz = s('g');
+        REF.L.cazas.forEach((c) => cz.append(s('path', { class: 'caza-line', d: c.d, 'data-caza': c.id })));
+        svg.append(cz);
+      }
+      const gv = s('g');
+      REF.L.govs.forEach((g) => gv.append(s('path', { class: 'gov-line', d: g.d, 'data-gov': g.id })));
+      svg.append(gv);
+      svg.append(s('path', { class: 'outline', d: D.outline }));
+      const rivers = s('g', { class: 'rivers' });
+      REF.L.rivers.forEach((r) => {
+        const el = riverEl(r, rc.mode === 'rivers');
+        if (rc.mode === 'rivers') G.els.set(r.id, el);
+        rivers.append(el);
+      });
+      svg.append(rivers);
+      if (rc.mode === 'mountains') {
+        const mt = s('g', { class: 'mountains' });
+        REF.L.mountains.forEach((m) => {
+          const el = mountainEl(m);
+          G.els.set(m.id, el);
+          mt.append(el);
+        });
+        svg.append(mt);
+      }
+    } else {
+      if (D.river) svg.append(s('g', { class: 'river deco' }, s('path', { class: 'r-out', d: D.river }),
+        s('path', { class: 'r-mid', d: D.river }), s('path', { class: 'r-core', d: D.river })));
+      if (rc.mode === 'sectors') {
+        const ql = s('g');
+        REF.B.quarters.forEach((q) => ql.append(s('path', { class: 'gov-line', d: q.d })));
+        svg.append(ql);
+      }
+      svg.append(s('path', { class: 'outline', d: D.outline }));
+    }
+    svg.append(s('text', { class: 'lbl sea', x: D.sea[0], y: D.sea[1], text: 'البحر الأبيض المتوسط',
+      transform: M.map === 'lebanon' ? `rotate(-62 ${D.sea[0]} ${D.sea[1]})` : null }));
+    G.labelLayer = s('g', { class: 'labels' });
+    svg.append(G.labelLayer);
+
+    // overlays
+    const scale = h('div', { class: 'gq-scale' }, h('i'), h('span'));
+    const zoom = h('div', { class: 'gq-zoom' },
+      h('button', { type: 'button', 'aria-label': 'تكبير', text: '+', onclick: () => G.view.zoomBy(1.7) }),
+      h('button', { type: 'button', 'aria-label': 'تصغير', text: '−', onclick: () => G.view.zoomBy(1 / 1.7) }),
+      h('button', { type: 'button', 'aria-label': 'إعادة الضبط', text: '⟲', onclick: () => G.view.fit(G.home, true) }));
+    const compass = h('div', { class: 'gq-compass', 'aria-hidden': 'true' });
+    compass.innerHTML = '<svg width="34" height="46" viewBox="-17 -26 34 46"><path d="M0-17 6 6 0 1-6 6Z" fill="#1a1712"/><path d="M0-17 0 1-6 6Z" fill="#e1dcc3" stroke="#1a1712" stroke-width="1"/><text y="17" text-anchor="middle" font-family="Amiri,serif" font-weight="700" font-size="13" fill="#1a1712">ش</text></svg>';
+    wrap.replaceChildren(svg, h('div', { class: 'gq-cartouche', text: rc.label || M.title }), zoom, compass, scale);
+
+    // off-scope municipalities + initial view
+    let home = { x: D.view[0], y: D.view[1], w: D.view[2], h: D.view[3] };
+    if (rc.scope) {
+      const sel = rc.scope.kind === 'gov' ? `[data-gov="${rc.scope.id}"]` : `[data-caza="${rc.scope.id}"]`;
+      const el = svg.querySelector(sel);
+      G.items.forEach((it) => {
+        if ((rc.scope.kind === 'gov' ? it.gov : it.caza) !== rc.scope.id) {
+          G.off.add(it.id);
+          G.els.get(it.id).classList.add('off');
+        }
+      });
+      if (el) {
+        const b = el.getBBox();
+        const pad = Math.max(b.width, b.height) * 0.08;
+        home = { x: b.x - pad, y: b.y - pad, w: b.width + 2 * pad, h: b.height + 2 * pad };
+      }
+    }
+    G.home = home;
+    G.svg = svg;
+    G.view = makeView(svg, D, patterns, (u) => updateScale(scale, D, u), onTap);
+    G.view.fit(home, false);
+  }
+
+  function updateScale(el, D, u) {
+    const pxPerKm = D.upk / u;
+    const nice = [0.05, 0.1, 0.2, 0.25, 0.5, 1, 2, 5, 10, 20, 25, 50, 100];
+    let km = nice[0];
+    for (const k of nice) { if (k * pxPerKm <= 120) km = k; }
+    el.firstChild.style.width = Math.round(km * pxPerKm) + 'px';
+    el.lastChild.textContent = km >= 1 ? `${nf.format(km)} كم` : `${nf.format(Math.round(km * 1000))} م`;
+  }
+
+  // ── pan / zoom ────────────────────────────────────────────────────────────
+  function makeView(svg, D, patterns, onChange, onTapCb) {
+    const [W, H] = D.size;
+    let vb = { x: D.view[0], y: D.view[1], w: D.view[2], h: D.view[3] };
+    const minW = D.view[2] / 45;
+    let anim = 0, lastU = 1;
+
+    const rect = () => svg.getBoundingClientRect();
+    const aspect = () => { const r = rect(); return (r.width || 1) / (r.height || 1); };
+    // never zoom out past the drawn data, so the map never shows its own edge
+    const maxW = () => Math.min(W, H * aspect());
+    function upp() {
+      const r = rect();
+      if (!r.width || !r.height) return lastU;
+      return Math.max(vb.w / r.width, vb.h / r.height);
+    }
+    function apply() {
+      const mw = maxW();
+      if (vb.w > mw * 1.0001) {
+        const cx = vb.x + vb.w / 2, cy = vb.y + vb.h / 2, k = mw / vb.w;
+        vb = { x: cx - mw / 2, y: cy - (vb.h * k) / 2, w: mw, h: vb.h * k };
+      }
+      vb.x = vb.w <= W ? Math.min(Math.max(vb.x, 0), W - vb.w) : (W - vb.w) / 2;
+      vb.y = vb.h <= H ? Math.min(Math.max(vb.y, 0), H - vb.h) : (H - vb.h) / 2;
+      svg.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
+      const u = upp();
+      lastU = u;
+      svg.style.setProperty('--u', u);
+      patterns.forEach((p) => p.setAttribute('patternTransform', `${p.dataset.base} scale(${u})`.trim()));
+      onChange(u);
+    }
+    function toUser(cx, cy) {
+      const m = svg.getScreenCTM();
+      if (!m) return { x: vb.x + vb.w / 2, y: vb.y + vb.h / 2 };
+      const p = new DOMPoint(cx, cy).matrixTransform(m.inverse());
+      return { x: p.x, y: p.y };
+    }
+    function zoomAt(f, cx, cy) {
+      cancelAnimationFrame(anim);
+      const p = toUser(cx, cy);
+      const nw = Math.min(maxW(), Math.max(minW, vb.w / f));
+      const k = vb.w / nw;
+      vb = { x: p.x - (p.x - vb.x) / k, y: p.y - (p.y - vb.y) / k, w: nw, h: vb.h / k };
+      apply();
+    }
+    function panPx(dx, dy) {
+      cancelAnimationFrame(anim);
+      const u = upp();
+      vb.x -= dx * u;
+      vb.y -= dy * u;
+      apply();
+    }
+    // fit a user-space box, expanded to the element's aspect ratio
+    function fit(b, animate) {
+      const ar = aspect();
+      let w = Math.max(b.w, minW), hh = b.h;
+      if (w / hh < ar) w = hh * ar; else hh = w / ar;
+      if (w > maxW()) { w = maxW(); hh = w / ar; }
+      const t = { x: b.x + b.w / 2 - w / 2, y: b.y + b.h / 2 - hh / 2, w, h: hh };
+      cancelAnimationFrame(anim);
+      if (!animate || REDUCED) { vb = t; apply(); return; }
+      const s0 = { ...vb }, t0 = performance.now(), dur = 450;
+      const step = (now) => {
+        const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+        vb = { x: s0.x + (t.x - s0.x) * e, y: s0.y + (t.y - s0.y) * e, w: s0.w + (t.w - s0.w) * e, h: s0.h + (t.h - s0.h) * e };
+        apply();
+        if (k < 1) anim = requestAnimationFrame(step);
+      };
+      anim = requestAnimationFrame(step);
+    }
+    function zoomBy(f) {
+      const r = rect();
+      zoomAt(f, r.left + r.width / 2, r.top + r.height / 2);
+    }
+
+    const ptrs = new Map();
+    let moved = 0, multi = false, downEl = null;
+    svg.addEventListener('pointerdown', (e) => {
+      if (e.button > 0) return;
+      ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      try { svg.setPointerCapture(e.pointerId); } catch (x) { /* ignore */ }
+      if (ptrs.size === 1) { moved = 0; multi = false; downEl = e.target; } else multi = true;
+    });
+    svg.addEventListener('pointermove', (e) => {
+      const p = ptrs.get(e.pointerId);
+      if (!p) return;
+      if (ptrs.size === 1) {
+        const dx = e.clientX - p.x, dy = e.clientY - p.y;
+        moved += Math.abs(dx) + Math.abs(dy);
+        if (moved > 3) { svg.classList.add('dragging'); panPx(dx, dy); }
+        p.x = e.clientX; p.y = e.clientY;
+      } else if (ptrs.size === 2) {
+        const [a, b] = [...ptrs.values()];
+        const d0 = Math.hypot(a.x - b.x, a.y - b.y), m0 = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+        p.x = e.clientX; p.y = e.clientY;
+        const d1 = Math.hypot(a.x - b.x, a.y - b.y), m1 = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+        if (d0 > 0) zoomAt(d1 / d0, m1.x, m1.y);
+        panPx(m1.x - m0.x, m1.y - m0.y);
+      }
+    });
+    const end = (e) => {
+      if (!ptrs.has(e.pointerId)) return;
+      ptrs.delete(e.pointerId);
+      if (ptrs.size === 0) {
+        svg.classList.remove('dragging');
+        if (!multi && moved < 8 && e.type === 'pointerup') onTapCb(downEl);
+        multi = false;
+      }
+    };
+    svg.addEventListener('pointerup', end);
+    svg.addEventListener('pointercancel', end);
+    svg.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const k = e.deltaMode === 1 ? 0.05 : e.deltaMode === 2 ? 1 : 0.0018;
+      zoomAt(Math.exp(-e.deltaY * k), e.clientX, e.clientY);
+    }, { passive: false });
+
+    // keep scale and centre when the map box changes size
+    if (window.ResizeObserver) {
+      new ResizeObserver(() => {
+        const r = rect();
+        if (!r.width || !r.height) return;
+        const cx = vb.x + vb.w / 2, cy = vb.y + vb.h / 2;
+        vb = { x: cx - (lastU * r.width) / 2, y: cy - (lastU * r.height) / 2, w: lastU * r.width, h: lastU * r.height };
+        apply();
+      }).observe(svg);
+    }
+    return { fit, zoomBy, current: () => ({ ...vb }) };
+  }
+
+  // ── quiz flow ─────────────────────────────────────────────────────────────
+  const cur = () => G.rc.queue[G.i];
+
+  function onTap(target) {
+    if (!G || G.phase !== 'ask') return;
+    const el = target && target.closest ? target.closest('[data-id]') : null;
+    const id = el ? el.getAttribute('data-id') : null;
+    if (!id || G.off.has(id) || !G.els.has(id)) { select(null); return; }
+    if (G.sel === id) { confirm(); return; }
+    select(id);
+  }
+
+  function setMark(id, cls) {
+    const el = G.els.get(id);
+    if (!el) return;
+    el.classList.remove('sel', 'ok', 'bad');
+    if (cls) {
+      el.classList.add(cls);
+      el.parentNode.append(el);   // bring to front so its outline is not hidden
+    }
+    if (cls) G.marks.set(id, cls); else G.marks.delete(id);
+  }
+  function clearMarks() {
+    [...G.marks.keys()].forEach((id) => setMark(id, null));
+  }
+
+  function select(id) {
+    if (G.sel) setMark(G.sel, null);
+    G.sel = id;
+    if (id) setMark(id, 'sel');
+    if (G.ui && G.ui.confirm) G.ui.confirm.disabled = !id;
+  }
+
+  function showLabel(id, cls) {
+    const it = G.byId.get(id);
+    if (!it) return;
+    let t = G.labels.get(id);
+    if (!t) {
+      t = s('text', { x: it.l[0], y: it.l[1] });
+      t.textContent = it.name;
+      G.labels.set(id, t);
+    }
+    const extra = G.M.kind === 'line' ? ' water' : '';
+    t.setAttribute('class', `lbl ${cls || ''}${extra}${G.rc.mode === 'munis' || G.rc.mode === 'sectors' ? ' small' : ''}`);
+    if (G.M.kind === 'marks') t.setAttribute('dy', '-1.1em');
+    G.labelLayer.append(t);
+  }
+  function hideLabels() {
+    G.labels.forEach((t) => t.remove());
+  }
+
+  function meta() {
+    const total = G.rc.queue.length;
+    return [
+      h('div', { class: 'gq-meta' },
+        h('span', { class: 'mode', text: G.M.title }),
+        h('span', { class: 'tally', text: `السؤال ${nf.format(Math.min(G.i + 1, total))} من ${nf.format(total)} · الصحيح ${nf.format(G.score)}` })),
+      h('div', { class: 'gq-progress' }, h('i', { style: `width:${(100 * G.i) / total}%` })),
+    ];
+  }
+
+  function ask() {
+    G.phase = 'ask';
+    G.sel = null;
+    G.svg.classList.remove('locked');
+    const item = cur();
+    const confirmBtn = h('button', { type: 'button', class: 'gq-btn primary', text: 'تأكيد', disabled: '', onclick: confirm });
+    G.ui = { confirm: confirmBtn };
+    $('gq-q').replaceChildren(...meta(),
+      h('p', { class: 'gq-prompt', text: G.M.prompt(item) }),
+      h('p', { class: 'gq-hint', text: HINTS[G.M.kind] }),
+      h('div', { class: 'gq-actions' }, confirmBtn));
+    $('gq-side').replaceChildren(sideLinks());
+  }
+
+  function sideLinks() {
+    return h('div', { class: 'gq-side-links' },
+      h('button', { type: 'button', class: 'gq-link', text: 'إنهاء الجولة', onclick: endEarly }),
+      h('button', { type: 'button', class: 'gq-link', text: 'القائمة', onclick: openMenu }));
+  }
+
+  function infoTable(item) {
+    const rows = G.M.info(item).filter(([, v]) => v != null && v !== '');
+    return h('div', { class: 'gq-info' },
+      h('h3', { text: item.name }),
+      h('table', null, h('tbody', null, ...rows.map(([k, v]) => h('tr', null, h('th', { scope: 'row', text: k }), h('td', { text: v }))))),
+      /munis|govs|cazas|quarters/.test(G.rc.mode) ? h('p', { class: 'src', text: SOURCE }) : null);
+  }
+
+  function confirm() {
+    if (!G || G.phase !== 'ask' || !G.sel) return;
+    const item = cur();
+    const pick = G.sel;
+    const ok = pick === item.id;
+    G.results.push({ item, pick, ok });
+    if (ok) G.score++;
+    G.phase = 'reveal';
+    G.svg.classList.add('locked');
+    setMark(pick, ok ? 'ok' : 'bad');
+    if (!ok) setMark(item.id, 'ok');
+    showLabel(item.id, 'ok');
+    if (!ok) showLabel(pick, 'bad');
+    reveal([item.id, pick], !ok);
+
+    const last = G.i + 1 >= G.rc.queue.length;
+    const next = h('button', { type: 'button', class: 'gq-btn primary', text: last ? 'عرض النتيجة' : 'التالي', onclick: advance });
+    const pickName = (G.byId.get(pick) || {}).name;
+    $('gq-q').replaceChildren(...meta(),
+      h('p', { class: 'gq-prompt', text: G.M.prompt(item) }),
+      h('p', { class: 'gq-feedback ' + (ok ? 'ok' : 'bad'), text: ok ? 'إجابة صحيحة!' : `خطأ، اخترتَ ${pickName}. الصحيح مظلّل بالأخضر.` }),
+      h('div', { class: 'gq-actions' }, next));
+    $('gq-side').replaceChildren(infoTable(item), sideLinks());
+    next.focus({ preventScroll: true });
+  }
+
+  // make sure the asked item (and a wrong pick) are on screen
+  function reveal(ids, zoomIn) {
+    const boxes = ids.map((id) => G.els.get(id)).filter(Boolean).map((el) => el.getBBox());
+    if (!boxes.length) return;
+    const x0 = Math.min(...boxes.map((b) => b.x)), y0 = Math.min(...boxes.map((b) => b.y));
+    const x1 = Math.max(...boxes.map((b) => b.x + b.width)), y1 = Math.max(...boxes.map((b) => b.y + b.height));
+    const v = G.view.current();
+    const inside = x0 >= v.x && y0 >= v.y && x1 <= v.x + v.w && y1 <= v.y + v.h;
+    const tiny = (x1 - x0) < v.w / 25 && (y1 - y0) < v.h / 25;
+    if (inside && !(zoomIn && tiny && G.rc.mode === 'munis')) return;
+    const w = x1 - x0, hh = y1 - y0;
+    const pad = Math.max(w, hh) * 0.35 + G.D.view[2] / 60;
+    let box = { x: x0 - pad, y: y0 - pad, w: w + 2 * pad, h: hh + 2 * pad };
+    if (inside) {
+      // zooming in to a tiny municipality: never further than ~1/12 of the country
+      const minW = G.D.view[2] / 12;
+      if (box.w < minW) { box = { x: box.x + box.w / 2 - minW / 2, y: box.y + box.h / 2 - minW / 2, w: minW, h: minW }; }
+    } else if (box.w < v.w && box.h < v.h) {
+      // keep the current zoom, just recentre
+      box = { x: (x0 + x1) / 2 - v.w / 2, y: (y0 + y1) / 2 - v.h / 2, w: v.w, h: v.h };
+    }
+    G.view.fit(box, true);
+  }
+
+  function advance() {
+    if (!G || G.phase !== 'reveal') return;
+    clearMarks();
+    hideLabels();
+    G.sel = null;
+    G.i++;
+    if (G.i >= G.rc.queue.length) finish();
+    else ask();
+  }
+
+  function endEarly() {
+    if (!G) return;
+    if (!G.results.length) { openMenu(); return; }
+    if (G.phase === 'reveal') { clearMarks(); hideLabels(); }
+    finish();
+  }
+
+  function remark(p) {
+    if (p === 1) return 'علامة كاملة! أنت خريطة تمشي على قدمين.';
+    if (p >= 0.8) return 'ممتاز! تعرف لبنان جيداً.';
+    if (p >= 0.6) return 'أحسنت، وما زال هناك ما تكتشفه.';
+    if (p >= 0.4) return 'لا بأس، جولة أخرى وتتحسّن.';
+    return 'حان وقت رحلة في ربوع لبنان!';
+  }
+
+  function finish() {
+    G.phase = 'done';
+    G.svg.classList.add('locked');
+    clearMarks();
+    hideLabels();
+    if (G.sel) setMark(G.sel, null);
+    G.results.forEach((r) => {
+      setMark(r.item.id, r.ok ? 'ok' : 'bad');
+      showLabel(r.item.id, r.ok ? 'ok' : 'bad');
+    });
+    G.view.fit(G.home, true);
+
+    const n = G.results.length;
+    const pct = n ? G.score / n : 0;
+    const missed = G.results.filter((r) => !r.ok);
+    const replay = () => {
+      if (G.rc.replay) G.rc.replay();
+      else startRound({ ...G.rc, queue: shuffle(G.rc.queue) });
+    };
+    $('gq-q').replaceChildren(
+      h('div', { class: 'gq-meta' }, h('span', { class: 'mode', text: G.M.title }),
+        h('span', { class: 'tally', text: n < G.rc.queue.length ? `أجبت عن ${plural(n, Q_FORMS)} من ${nf.format(G.rc.queue.length)}` : 'انتهت الجولة' })),
+      h('div', { class: 'gq-progress' }, h('i', { style: 'width:100%' })),
+      h('p', { class: 'gq-score' }, `${nf.format(G.score)} / ${nf.format(n)} `, h('small', { text: `(${nf.format(Math.round(pct * 100))}٪)` })),
+      h('p', { class: 'gq-remark', text: remark(pct) }),
+      h('p', { class: 'gq-hint', text: 'الخريطة تُظهر الإجابات: الأخضر صحيح، والأحمر ما أخطأت فيه.' }),
+      h('div', { class: 'gq-actions' },
+        h('button', { type: 'button', class: 'gq-btn primary', text: 'العب مجدداً', onclick: replay }),
+        h('button', { type: 'button', class: 'gq-btn', text: 'القائمة', onclick: openMenu })));
+    const list = missed.length
+      ? h('div', { class: 'gq-info' }, h('h3', { text: 'ما فاتك' }),
+        h('ul', { class: 'gq-missed' }, ...missed.map((r) => h('li', null,
+          h('button', { type: 'button', class: 'gq-link', text: r.item.name, onclick: () => reveal([r.item.id], true) }),
+          h('span', { text: ` — اخترتَ ${(G.byId.get(r.pick) || {}).name || '—'}` })))))
+      : h('div', { class: 'gq-info' }, h('h3', { text: 'لم تفُتك أي إجابة' }));
+    $('gq-side').replaceChildren(list);
+  }
+
+  // keyboard: Enter confirms / advances, Escape clears the selection
+  document.addEventListener('keydown', (e) => {
+    if (!G || $('gq-play').hidden) return;
+    const tag = (e.target && e.target.tagName) || '';
+    if (/INPUT|SELECT|TEXTAREA/.test(tag)) return;
+    if (e.key === 'Escape' && G.phase === 'ask') select(null);
+    if (e.key === 'Enter' && tag !== 'BUTTON') {
+      if (G.phase === 'ask' && G.sel) confirm();
+      else if (G.phase === 'reveal') advance();
+    }
+  });
+
+  $('gq-menu-link').addEventListener('click', openMenu);
+  initGate();
+})();

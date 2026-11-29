@@ -1,0 +1,37 @@
+"""Overpass queries used by build_lebanon_geo.py.
+
+The cache key is the exact query text: edit a query and it is refetched.
+"""
+LB_AREA = 'area["ISO3166-1"="LB"]["admin_level"="2"]->.lb;'
+# south, west, north, east of the rendered map (Lebanon plus a margin of sea
+# and neighbouring land)
+MAP_BBOX = (32.93, 34.86, 34.82, 36.86)
+_BB = "({},{},{},{})".format(*MAP_BBOX)
+
+COUNTRY = '[out:json][timeout:180];rel["ISO3166-1"="LB"]["admin_level"="2"];out geom;'
+GOV_CAZA = ('[out:json][timeout:300];' + LB_AREA +
+            'rel(area.lb)["boundary"="administrative"]["admin_level"~"^(4|5)$"];out geom;')
+MUNI = ('[out:json][timeout:600];' + LB_AREA +
+        'rel(area.lb)["boundary"="administrative"]["admin_level"="7"];out geom;')
+COAST = '[out:json][timeout:180];way["natural"="coastline"]' + _BB + ';out geom;'
+RIVERS = ('[out:json][timeout:300];(way["waterway"="river"]' + _BB +
+          ';rel["waterway"="river"]' + _BB + ';);out geom;')
+PEAKS = '[out:json][timeout:180];node["natural"~"^(peak|volcano)$"]' + _BB + ';out body;'
+RANGES = ('[out:json][timeout:180];(node["natural"~"^(mountain_range|ridge)$"]' + _BB +
+          ';way["natural"~"^(mountain_range|ridge)$"]' + _BB +
+          ';rel["natural"~"^(mountain_range|ridge)$"]' + _BB + ';);out geom;')
+ALL = {"country": COUNTRY, "gov_caza": GOV_CAZA, "muni": MUNI, "coast": COAST,
+       "rivers": RIVERS, "peaks": PEAKS, "ranges": RANGES}
+# Rivers whose main course OSM tags as stream/other, found by name.
+NAMED_WATERWAYS = ('[out:json][timeout:180];way["waterway"]["name"~"حاصباني|حاصبانی|اسطوان|أسطوان|عرقا|عرقة|الكلب|اللبن|العسل|الصليب|الجوز|Hasbani|Ostou|Ostuene|Arqa|Kalb|Laban|Assal"]' + _BB + ';out geom;')
+ALL["named_waterways"] = NAMED_WATERWAYS
+# Beirut sectors (ahya) are admin_level=8 inside Beirut.
+SECTORS = ('[out:json][timeout:300];' + LB_AREA +
+           'rel(area.lb)["boundary"="administrative"]["admin_level"="8"];out geom;')
+ALL["sectors"] = SECTORS
+# Extent actually rendered (wider than MAP_BBOX so wide/tall screens never run
+# off the data). Only the coastline needs this wider box.
+RENDER_BBOX = (32.70, 34.40, 35.05, 37.40)
+COAST_WIDE = ('[out:json][timeout:180];way["natural"="coastline"]({},{},{},{});out geom;'
+              .format(*RENDER_BBOX))
+ALL["coast_wide"] = COAST_WIDE

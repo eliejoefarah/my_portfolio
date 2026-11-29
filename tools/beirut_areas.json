@@ -1,0 +1,487 @@
+{
+ "source": "https://www.lebanesearabicinstitute.com/areas-beirut/ (names); OpenStreetMap (geometry ids)",
+ "quarters": [
+  {
+   "id": "Marfaa",
+   "ar": "المَرْفَأ",
+   "osm_en": "Port of Beirut"
+  },
+  {
+   "id": "Mina El-Hosn",
+   "ar": "ميناء الحُصن",
+   "osm_en": "Minet el Hosn"
+  },
+  {
+   "id": "Zuqaq El-Blat",
+   "ar": "زْقاق الِبْلاط",
+   "osm_en": "Zuqaq Al Blat"
+  },
+  {
+   "id": "Bachoura",
+   "ar": "الباشورَة",
+   "osm_en": "Bashura"
+  },
+  {
+   "id": "Saifi",
+   "ar": "الصَّيْفي",
+   "osm_en": "Saifi"
+  },
+  {
+   "id": "Dar El-Mreisseh",
+   "ar": "دار الِمْريسِة",
+   "osm_en": "Dar Mreisse"
+  },
+  {
+   "id": "Ras Beirut",
+   "ar": "رأس بيروت",
+   "osm_en": "Ras Beirut"
+  },
+  {
+   "id": "Mousaitbeh",
+   "ar": "الِمْصَيطْبِة",
+   "osm_en": "Moussaitbeh"
+  },
+  {
+   "id": "Mazraa",
+   "ar": "المَزْرَعَة",
+   "osm_en": "Mazraa"
+  },
+  {
+   "id": "Achrafieh",
+   "ar": "الأَشْرَفِيِّة",
+   "osm_en": "Achrafieh"
+  },
+  {
+   "id": "Rmeil",
+   "ar": "الرّميل",
+   "osm_en": "Rmeil"
+  },
+  {
+   "id": "Medawar",
+   "ar": "الِمْدَوَّر",
+   "osm_en": "Medawar"
+  }
+ ],
+ "sectors": [
+  {
+   "num": 11,
+   "osm_id": 7083782,
+   "quarter": "Marfaa",
+   "en": "Nejmeh",
+   "ar": "النِّجْمِة"
+  },
+  {
+   "num": 12,
+   "osm_id": 7094646,
+   "quarter": "Marfaa",
+   "en": "Majidieh",
+   "ar": "المَجيدِيِّة"
+  },
+  {
+   "num": 14,
+   "osm_id": 7094667,
+   "quarter": "Marfaa",
+   "en": "Marfaa",
+   "ar": "المَرْفَأ"
+  },
+  {
+   "num": 15,
+   "osm_id": 7094693,
+   "quarter": "Marfaa",
+   "en": "Nouveau Secteur",
+   "ar": "المَنْطَقة المُسْتَحْدَثِة"
+  },
+  {
+   "num": 20,
+   "osm_id": 7083322,
+   "quarter": "Mina El-Hosn",
+   "en": "Mina El-Hosn",
+   "ar": "ميناء الحصن"
+  },
+  {
+   "num": 21,
+   "osm_id": 7083454,
+   "quarter": "Mina El-Hosn",
+   "en": "Bab Idris",
+   "ar": "باب إدريس"
+  },
+  {
+   "num": 22,
+   "osm_id": 7083411,
+   "quarter": "Mina El-Hosn",
+   "en": "Qantari",
+   "ar": "القِنْطاري"
+  },
+  {
+   "num": 23,
+   "osm_id": 7100514,
+   "quarter": "Zuqaq El-Blat",
+   "en": "Serail",
+   "ar": "السراي"
+  },
+  {
+   "num": 24,
+   "osm_id": 7100524,
+   "quarter": "Zuqaq El-Blat",
+   "en": "Batrakieh",
+   "ar": "البَطْرَكِيِّة"
+  },
+  {
+   "num": 25,
+   "osm_id": 7088627,
+   "quarter": "Bachoura",
+   "en": "Basta El-Tahta",
+   "ar": "البَسْطَة التَحْتا"
+  },
+  {
+   "num": 26,
+   "osm_id": 7097746,
+   "quarter": "Bachoura",
+   "en": "Bachoura",
+   "ar": "الباشورة"
+  },
+  {
+   "num": 27,
+   "osm_id": 7073404,
+   "quarter": "Saifi",
+   "en": "Yesouieh",
+   "ar": "اليَسوعِيِّة"
+  },
+  {
+   "num": 28,
+   "osm_id": 7074036,
+   "quarter": "Saifi",
+   "en": "Mar Maroun",
+   "ar": "مار مارون"
+  },
+  {
+   "num": 29,
+   "osm_id": 7073578,
+   "quarter": "Saifi",
+   "en": "Gemmayzeh",
+   "ar": "الجمّيزِة"
+  },
+  {
+   "num": 30,
+   "osm_id": 7083281,
+   "quarter": "Dar El-Mreisseh",
+   "en": "Ain El-Mreisseh",
+   "ar": "عَيْن الِمْريسِة"
+  },
+  {
+   "num": 31,
+   "osm_id": 7083266,
+   "quarter": "Dar El-Mreisseh",
+   "en": "Jamia",
+   "ar": "الجامْعَة"
+  },
+  {
+   "num": 32,
+   "osm_id": 7120411,
+   "quarter": "Ras Beirut",
+   "en": "Jounblat",
+   "ar": "جُنْبلاط"
+  },
+  {
+   "num": 33,
+   "osm_id": 7120407,
+   "quarter": "Ras Beirut",
+   "en": "Snoubra",
+   "ar": "الصّنوبْرَة"
+  },
+  {
+   "num": 34,
+   "osm_id": 7120346,
+   "quarter": "Ras Beirut",
+   "en": "Hamra",
+   "ar": "الحَمْراء"
+  },
+  {
+   "num": 35,
+   "osm_id": 7083254,
+   "quarter": "Dar El-Mreisseh",
+   "en": "Ras Beirut",
+   "ar": "رأس بيروت"
+  },
+  {
+   "num": 36,
+   "osm_id": 7120371,
+   "quarter": "Ras Beirut",
+   "en": "Manara",
+   "ar": "المَنارَة"
+  },
+  {
+   "num": 37,
+   "osm_id": 7120383,
+   "quarter": "Ras Beirut",
+   "en": "Qoreitem",
+   "ar": "قْريطِم"
+  },
+  {
+   "num": 38,
+   "osm_id": 7120394,
+   "quarter": "Ras Beirut",
+   "en": "Raoucheh",
+   "ar": "الرّوشِة"
+  },
+  {
+   "num": 39,
+   "osm_id": 7120404,
+   "quarter": "Ras Beirut",
+   "en": "Ain El-Tineh",
+   "ar": "عين التّينِة"
+  },
+  {
+   "num": 40,
+   "osm_id": 12301103,
+   "quarter": "Mousaitbeh",
+   "en": "Zarif",
+   "ar": "الظَّريف"
+  },
+  {
+   "num": 41,
+   "osm_id": 12301065,
+   "quarter": "Mousaitbeh",
+   "en": "Sanayeh",
+   "ar": "صَنائِع"
+  },
+  {
+   "num": 42,
+   "osm_id": 7121560,
+   "quarter": "Mousaitbeh",
+   "en": "Tallet El-Drouz",
+   "ar": "تَلِّة الِدْروز"
+  },
+  {
+   "num": 44,
+   "osm_id": 7121559,
+   "quarter": "Mousaitbeh",
+   "en": "Dar El-Fatwa",
+   "ar": "دار الفَتْوى"
+  },
+  {
+   "num": 45,
+   "osm_id": 7121561,
+   "quarter": "Mousaitbeh",
+   "en": "Tallet El-Khayat",
+   "ar": "تَلِّة الخَياط"
+  },
+  {
+   "num": 46,
+   "osm_id": 7121582,
+   "quarter": "Mousaitbeh",
+   "en": "UNESCO",
+   "ar": "الأونيسكو"
+  },
+  {
+   "num": 47,
+   "osm_id": 7083079,
+   "quarter": "Mousaitbeh",
+   "en": "Mar Elias",
+   "ar": "مار إلْياس"
+  },
+  {
+   "num": 48,
+   "osm_id": 7121590,
+   "quarter": "Mousaitbeh",
+   "en": "Wata",
+   "ar": "الوَطى"
+  },
+  {
+   "num": 49,
+   "osm_id": 7121604,
+   "quarter": "Mousaitbeh",
+   "en": "Mousaitbeh",
+   "ar": "الِمْصَيطْبِة"
+  },
+  {
+   "num": 50,
+   "osm_id": 7086501,
+   "quarter": "Mazraa",
+   "en": "Burj Abi Haidar",
+   "ar": "بُرْج أَبي حيدر"
+  },
+  {
+   "num": 51,
+   "osm_id": 7086561,
+   "quarter": "Mazraa",
+   "en": "Basta El-Faouqa",
+   "ar": "البَسْطَة الفَوْقا"
+  },
+  {
+   "num": 52,
+   "osm_id": 7087023,
+   "quarter": "Mazraa",
+   "en": "Ras El-Nabaa",
+   "ar": "رأس النَبِع"
+  },
+  {
+   "num": 53,
+   "osm_id": 7115458,
+   "quarter": "Mazraa",
+   "en": "Mazraa",
+   "ar": "المَزْرَعَة"
+  },
+  {
+   "num": 55,
+   "osm_id": 7115472,
+   "quarter": "Mazraa",
+   "en": "Malaab",
+   "ar": "المَلْعَب"
+  },
+  {
+   "num": 56,
+   "osm_id": 7122723,
+   "quarter": "Mazraa",
+   "en": "Tariq El-Jdideh",
+   "ar": "الطَّريق الجّديدة"
+  },
+  {
+   "num": 57,
+   "osm_id": 7122724,
+   "quarter": "Mazraa",
+   "en": "Horch",
+   "ar": "الحِرْش"
+  },
+  {
+   "num": 58,
+   "osm_id": 7084958,
+   "quarter": "Mazraa",
+   "en": "Parc",
+   "ar": "البارك"
+  },
+  {
+   "num": 59,
+   "osm_id": 7122738,
+   "quarter": "Mazraa",
+   "en": "Amlieh",
+   "ar": "العامْلِيِّة"
+  },
+  {
+   "num": 61,
+   "osm_id": 7073454,
+   "quarter": "Achrafieh",
+   "en": "Furn El-Hayek",
+   "ar": "فُرْن الحايِك"
+  },
+  {
+   "num": 62,
+   "osm_id": 7074881,
+   "quarter": "Achrafieh",
+   "en": "Nasra",
+   "ar": "النّاصْرَة"
+  },
+  {
+   "num": 63,
+   "osm_id": 7074074,
+   "quarter": "Achrafieh",
+   "en": "Achrafieh",
+   "ar": "الأَشْرَفِيِّة"
+  },
+  {
+   "num": 64,
+   "osm_id": 7153780,
+   "quarter": "Achrafieh",
+   "en": "Hôtel Dieu",
+   "ar": "أوتيل ديو"
+  },
+  {
+   "num": 65,
+   "osm_id": 7073430,
+   "quarter": "Achrafieh",
+   "en": "Mar Mitr",
+   "ar": "مار مِتِر"
+  },
+  {
+   "num": 66,
+   "osm_id": 7074138,
+   "quarter": "Achrafieh",
+   "en": "Adlieh",
+   "ar": "العَدْلِيِّة"
+  },
+  {
+   "num": 67,
+   "osm_id": 7153457,
+   "quarter": "Achrafieh",
+   "en": "Sioufi",
+   "ar": "السّيوفي"
+  },
+  {
+   "num": 68,
+   "osm_id": 7153456,
+   "quarter": "Achrafieh",
+   "en": "Ghabi",
+   "ar": "غابي"
+  },
+  {
+   "num": 69,
+   "osm_id": 7153776,
+   "quarter": "Achrafieh",
+   "en": "Corniche El-Nahr",
+   "ar": "كورنيش النَّهْر"
+  },
+  {
+   "num": 71,
+   "osm_id": 7118487,
+   "quarter": "Rmeil",
+   "en": "Mar Nkoula",
+   "ar": "مار نْقولا"
+  },
+  {
+   "num": 72,
+   "osm_id": 7081119,
+   "quarter": "Medawar",
+   "en": "Rmeil",
+   "ar": "الرّميل"
+  },
+  {
+   "num": 73,
+   "osm_id": 7074994,
+   "quarter": "Rmeil",
+   "en": "Hikmeh",
+   "ar": "الحِكْمِة"
+  },
+  {
+   "num": 74,
+   "osm_id": 7074950,
+   "quarter": "Rmeil",
+   "en": "Mustashfa El-Roum",
+   "ar": "مِسْتَشْفى الرّوم"
+  },
+  {
+   "num": 75,
+   "osm_id": 7080256,
+   "quarter": "Medawar",
+   "en": "Mar Mikhael",
+   "ar": "مار مْخايِل"
+  },
+  {
+   "num": 76,
+   "osm_id": 7080255,
+   "quarter": "Medawar",
+   "en": "Khodr",
+   "ar": "الخُضُر"
+  },
+  {
+   "num": 77,
+   "osm_id": 7080257,
+   "quarter": "Medawar",
+   "en": "Jisr",
+   "ar": "الجِسِر"
+  },
+  {
+   "num": 78,
+   "osm_id": 7076199,
+   "quarter": "Rmeil",
+   "en": "Jeitaoui",
+   "ar": "الجَّعيتاوي"
+  },
+  {
+   "num": 79,
+   "osm_id": 7080211,
+   "quarter": "Rmeil",
+   "en": "Qobayat",
+   "ar": "الِقْبَيّات"
+  }
+ ]
+}

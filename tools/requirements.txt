@@ -1,0 +1,5 @@
+shapely>=2.1
+pyproj>=3.6
+requests>=2.31
+rasterio>=1.4
+numpy>=1.26
