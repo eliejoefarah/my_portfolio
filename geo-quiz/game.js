@@ -540,7 +540,7 @@
     const { M, D, rc } = G;
     const wrap = $('gq-mapwrap');
     const [W, H] = D.size;
-    const svg = s('svg', { class: 'gq-svg', viewBox: D.view.join(' '), preserveAspectRatio: 'xMidYMid meet', role: 'img', 'aria-label': 'خريطة ' + M.title });
+    const svg = s('svg', { class: 'gq-svg m-' + rc.mode, viewBox: D.view.join(' '), preserveAspectRatio: 'xMidYMid meet', role: 'img', 'aria-label': 'خريطة ' + M.title });
     const patterns = [
       pattern('gq-sea', 8, 3.4, 0, [s('rect', { width: 8, height: 3.4, fill: PAPER }),
         s('line', { x1: 0, y1: 1.7, x2: 8, y2: 1.7, stroke: '#7094b8', 'stroke-width': 0.8 })]),
@@ -855,7 +855,7 @@
     const extra = G.M.kind === 'line' ? ' water' : '';
     t.setAttribute('class', `lbl ${cls || ''}${extra}${G.rc.mode === 'munis' || G.rc.mode === 'sectors' ? ' small' : ''}`);
     if (G.M.kind === 'marks') t.setAttribute('dy', '-1.1em');
-    if (G.M.kind === 'isle' || G.M.kind === 'dot') t.setAttribute('dy', '-1.2em');
+    if (G.M.kind === 'isle' || G.M.kind === 'dot') t.setAttribute('dy', G.phase === 'done' ? '-1.2em' : '-2.5em');
     G.labelLayer.append(t);
   }
   function hideLabels() {
@@ -877,6 +877,16 @@
     const el = s('g', { class: 'cap-star' }, s('path', { d: starPath(11, 4.6) }),
       name ? s('text', { y: 24, text: name }) : null);
     G.labelLayer.append(el);
+    G.markers.push({ el, x, y });
+    placeMarkers(G.u || 1);
+  }
+  // crosshair circle around an answer (islands, towns), constant on-screen size
+  function addReticle([x, y], cls) {
+    const ticks = 'M0 -31V-14M0 14V31M-31 0H-14M14 0H31';
+    const el = s('g', { class: 'reticle ' + cls }, s('g', { class: 'ret-in' },
+      s('circle', { class: 'halo', r: 21 }), s('path', { class: 'halo', d: ticks }),
+      s('circle', { class: 'ink', r: 21 }), s('path', { class: 'ink', d: ticks })));
+    G.labelLayer.insertBefore(el, G.labelLayer.firstChild);   // under the labels
     G.markers.push({ el, x, y });
     placeMarkers(G.u || 1);
   }
@@ -939,6 +949,10 @@
     showLabel(item.id, 'ok');
     if (!ok) showLabel(pick, 'bad');
     if (G.rc.mode === 'govs' && item.cp) addStar(item.cp, item.cap === item.name ? '' : item.cap);
+    if (G.M.kind === 'isle' || G.M.kind === 'dot') {
+      if (!ok && G.byId.get(pick)) addReticle(G.byId.get(pick).c, 'bad');
+      addReticle(item.c, 'ok');
+    }
     reveal([item.id, pick], !ok);
 
     const last = G.i + 1 >= G.rc.queue.length;

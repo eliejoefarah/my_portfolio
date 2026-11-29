@@ -296,6 +296,24 @@
 .gq-svg .isle.bad .mark { stroke: var(--bad); stroke-width: 2.8px; fill: var(--bad-soft); fill-opacity: .7; }
 .gq-svg .isle.bad .shape { fill: var(--bad); }
 
+/* islands / towns: fade everything that is not a target so the targets stand out */
+.gq-svg.m-islands .items, .gq-svg.m-islands .rivers, .gq-svg.m-islands .gov-line,
+.gq-svg.m-islands .outline { opacity: .28; }
+.gq-svg.m-islands .neigh-land { fill: #ece8d8; }
+.gq-svg.m-islands .coast-blue, .gq-svg.m-islands .coast-black { opacity: .35; }
+.gq-svg.m-islands .isle .shape { fill: #5a3a18; }
+.gq-svg.m-towns .items, .gq-svg.m-towns .rivers { opacity: .45; }
+.gq-svg.m-towns .gov-line, .gq-svg.m-towns .outline { opacity: .55; }
+
+/* crosshair circle marking the answer after confirming (islands, towns) */
+.gq-svg .reticle { pointer-events: none; }
+.gq-svg .reticle .halo { fill: none; stroke: var(--map-paper); stroke-width: 6.5px; stroke-linecap: round; }
+.gq-svg .reticle .ink { fill: none; stroke-width: 2.8px; stroke-linecap: round; }
+.gq-svg .reticle.ok .ink { stroke: var(--ok); }
+.gq-svg .reticle.bad .ink { stroke: var(--bad); }
+.gq-svg .reticle .ret-in { transform-box: fill-box; transform-origin: center; animation: gq-pop .4s cubic-bezier(.2, .8, .3, 1); }
+@keyframes gq-pop { from { transform: scale(2.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
 /* labels: Amiri with a paper halo, constant on-screen size via --u */
 .gq-svg .lbl {
   font-family: var(--ar-serif); font-weight: 700;
@@ -356,6 +374,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .gq-shake, .gq-gate-map path { animation: none; }
+  .gq-shake, .gq-gate-map path, .gq-svg .reticle .ret-in { animation: none; }
   .gq-card, .gq-progress > i { transition: none; }
 }
