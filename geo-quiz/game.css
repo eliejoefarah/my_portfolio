@@ -189,6 +189,14 @@
 
 .gq-side-links { display: flex; gap: 18px; margin-top: 18px; }
 
+/* town card (cities & towns mode) */
+.gq-about { margin: 14px 0 4px; font: 400 17px/1.75 var(--ar-serif); color: var(--ink); }
+.gq-sec { margin-top: 14px; }
+.gq-sec h4 { margin: 0 0 6px; font: 700 15px var(--ar-sans); color: var(--accent); }
+.gq-sec ul { margin: 0; padding: 0 18px 0 0; font-size: 14.5px; line-height: 1.6; color: var(--ink); }
+.gq-sec li { margin: 2px 0; }
+.gq-sec li::marker { color: var(--ink-3); }
+
 /* result panel */
 .gq-score { font: 700 clamp(44px, 5vw, 64px)/1.1 var(--ar-serif); margin: 4px 0; color: var(--ink); }
 .gq-score small { font-size: .45em; color: var(--ink-2); font-weight: 400; }
@@ -272,6 +280,20 @@
 .gq-svg .mtn.ok .hit { fill: var(--ok-soft); fill-opacity: .55; }
 .gq-svg .mtn.bad .marks { stroke: var(--bad); stroke-width: 3.2px; }
 .gq-svg .mtn.bad .hit { fill: var(--bad-soft); fill-opacity: .55; }
+
+/* islands: outline + constant-size ring (ring group is scaled by 1/zoom) */
+.gq-svg .isle .shape { fill: #c9c19f; stroke: #000; stroke-width: 1px; }
+.gq-svg .isle .hit { fill: transparent; }
+.gq-svg .isle .mark { fill: none; stroke: var(--map-ink); stroke-width: 1.6px; }
+.gq-svg .town .mark { fill: var(--map-paper); stroke-width: 1.5px; }
+.gq-svg .isle.pick { cursor: pointer; }
+.gq-svg .isle.pick:hover .mark { stroke-width: 2.6px; fill: rgba(26, 23, 18, .12); }
+.gq-svg .isle.sel .mark { stroke: #000; stroke-width: 2.6px; fill: rgba(0, 0, 0, .45); }
+.gq-svg .isle.sel .shape { fill: #000; }
+.gq-svg .isle.ok .mark { stroke: var(--ok); stroke-width: 2.8px; fill: var(--ok-soft); fill-opacity: .7; }
+.gq-svg .isle.ok .shape { fill: var(--ok); }
+.gq-svg .isle.bad .mark { stroke: var(--bad); stroke-width: 2.8px; fill: var(--bad-soft); fill-opacity: .7; }
+.gq-svg .isle.bad .shape { fill: var(--bad); }
 
 /* labels: Amiri with a paper halo, constant on-screen size via --u */
 .gq-svg .lbl {

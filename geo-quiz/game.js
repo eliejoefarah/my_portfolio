@@ -12,7 +12,7 @@
   const PASS_HASH = 'd329a1bbc893a352ec921834b6c64e99ce12fa50f3e3ecf1684aa7fd5279efaa';
   const UNLOCK_KEY = 'gq-unlocked';
   const DATA_URL = 'geo-quiz/data/';
-  const FILES = { lebanon: 'lebanon.json', munis: 'baladiyat.json', beirut: 'beirut.json' };
+  const FILES = { lebanon: 'lebanon.json', munis: 'baladiyat.json', beirut: 'beirut.json', towns: 'towns.json' };
   const NS = 'http://www.w3.org/2000/svg';
   const PAPER = '#e1dcc3';
   const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -38,11 +38,14 @@
     { key: 'all', label: 'الكل', base: Infinity },
   ];
   const HINTS = {
-    area: 'اضغط على المكان في الخريطة، ثم «تأكيد» أو اضغط عليه مرة ثانية. يمكنك التكبير والسحب.',
+    area: 'اضغط على المكان في الخريطة، ثم «تأكيد» أو اضغط عليه مرة ثانية.',
+    isle: 'اضغط على الجزيرة، ثم «تأكيد» أو اضغط عليها مرة ثانية.',
+    dot: 'اضغط على النقطة التي تمثّل البلدة، ثم «تأكيد» أو اضغط عليها مرة ثانية.',
     line: 'اضغط على النهر في الخريطة، ثم «تأكيد» أو اضغط عليه مرة ثانية.',
     marks: 'اضغط على سلسلة إشارات ^ الخاصة بالجبل، ثم «تأكيد» أو اضغط عليها مرة ثانية.',
   };
   const SOURCE = 'الحدود من «أوبن ستريت ماب»، وتقديرات السكان من «وورلد بوب» لعام ٢٠٢٠.';
+  const TOWN_SOURCE = 'المصدر: الكتيّبات السياحية للأقضية اللبنانية. الموقع من «أوبن ستريت ماب».';
 
   // ── small helpers ─────────────────────────────────────────────────────────
   const $ = (id) => document.getElementById(id);
@@ -197,7 +200,7 @@
     const L = REF.L, B = REF.B;
     const defs = [
       { title: 'المحافظات', count: plural(L.govs.length, ['', '', 'محافظات', 'محافظة']),
-        desc: 'من بيروت إلى عكار، ومن الشمال إلى النبطية.', glyph: glyphGovs(L),
+        desc: 'من بيروت إلى عكار، ومن الهرمل إلى النبطية.', glyph: glyphGovs(L),
         go: () => startRound({ mode: 'govs', queue: shuffle(L.govs), label: 'لبنان — المحافظات' }) },
       { title: 'الأقضية', count: plural(L.cazas.length, ['', '', 'أقضية', 'قضاءً']),
         desc: 'الأقضية الخمسة والعشرون، ومعها بيروت.', glyph: glyphCazas(L),
@@ -214,6 +217,16 @@
         desc: 'من القرنة السوداء إلى جبل الشيخ.', glyph: glyphMountains(L),
         go: () => startRound({ mode: 'mountains', queue: shuffle(L.mountains), label: 'لبنان — الجبال' }) },
     ];
+    if (L.townsCount) {
+      defs.splice(4, 0, { title: 'المدن والبلدات', count: plural(L.townsCount, ['بلدة واحدة', 'بلدتان', 'بلدات', 'بلدة']),
+        desc: 'دليل سياحي من كتيّبات الأقضية: المعالم والطبيعة وما تشتهر به كل بلدة.', glyph: glyphTowns(L),
+        go: openTownsSetup });
+    }
+    if (L.islands && L.islands.length) {
+      defs.push({ title: 'الجزر', count: plural(L.islands.length, ['جزيرة واحدة', 'جزيرتان', 'جزر', 'جزيرة']),
+        desc: 'الجزر الصغيرة قبالة الساحل اللبناني.', glyph: glyphIslands(L),
+        go: () => startRound({ mode: 'islands', queue: shuffle(L.islands), label: 'لبنان — الجزر' }) });
+    }
     cards.replaceChildren(...defs.map((d) => h('button', { type: 'button', class: 'gq-card gq-paper', onclick: d.go },
       d.glyph, h('h3', { text: d.title }), h('span', { class: 'count', text: d.count }), h('p', { text: d.desc }))));
     cards.dataset.ready = '1';
@@ -246,6 +259,12 @@
       ...L.rivers.map((r) => s('path', { d: r.d, fill: 'none', stroke: '#000', 'stroke-width': 2.6, ...ns })),
       ...L.rivers.map((r) => s('path', { d: r.d, fill: 'none', stroke: '#7094b8', 'stroke-width': 1.3, ...ns })));
   }
+  function glyphTowns(L) {
+    return glyph(L.view, base(L), ...L.govs.map((g) => s('circle', { cx: g.cp[0], cy: g.cp[1], r: 8, fill: '#9c102a', stroke: '#e1dcc3', 'stroke-width': 1.2, ...ns })));
+  }
+  function glyphIslands(L) {
+    return glyph(L.view, base(L), ...L.islands.map((i) => s('circle', { cx: i.c[0], cy: i.c[1], r: 7, fill: 'none', stroke: '#1a1712', 'stroke-width': 1.4, ...ns })));
+  }
   function glyphMountains(L) {
     const d = L.mountains.map((m) => m.marks.filter((_, i) => i % 2 === 0).map(([x, y]) => `M${x - 9} ${y + 6}l9 -12 9 12`).join('')).join('');
     return glyph(L.view, base(L), s('path', { d, fill: 'none', stroke: '#5a3a18', 'stroke-width': 1.3, ...ns }));
@@ -270,7 +289,9 @@
       return;
     }
     const L = REF.L;
-    const st = { scope: 'all', gov: L.govs[0].id, caza: L.cazas[1].id, tier: 'easy' };
+    const govs = L.govs.filter((g) => Mu.items.some((m) => m.gov === g.id));
+    const cazas = L.cazas.filter((c) => Mu.items.some((m) => m.caza === c.id));
+    const st = { scope: 'all', gov: govs[0].id, caza: cazas[0].id, tier: 'easy' };
     const pool = () => Mu.items.filter((m) => st.scope === 'all' || (st.scope === 'gov' ? m.gov === st.gov : m.caza === st.caza));
     const opt = (label, pressed, onclick, small) =>
       h('button', { type: 'button', class: 'gq-opt', 'aria-pressed': String(pressed), onclick }, label, small ? h('small', { text: small }) : null);
@@ -280,11 +301,11 @@
       const n = items.length;
       const scopeSel = st.scope === 'gov'
         ? h('select', { 'aria-label': 'المحافظة', onchange: (e) => { st.gov = e.target.value; render(); } },
-          ...L.govs.map((g) => h('option', { value: g.id, selected: g.id === st.gov ? '' : null, text: g.name })))
+          ...govs.map((g) => h('option', { value: g.id, selected: g.id === st.gov ? '' : null, text: g.name })))
         : st.scope === 'caza'
           ? h('select', { 'aria-label': 'القضاء', onchange: (e) => { st.caza = e.target.value; render(); } },
-            ...L.govs.map((g) => h('optgroup', { label: 'محافظة ' + g.name },
-              ...L.cazas.filter((c) => c.gov === g.id).map((c) => h('option', { value: c.id, selected: c.id === st.caza ? '' : null, text: c.name })))))
+            ...govs.map((g) => h('optgroup', { label: 'محافظة ' + g.name },
+              ...cazas.filter((c) => c.gov === g.id).map((c) => h('option', { value: c.id, selected: c.id === st.caza ? '' : null, text: c.name })))))
           : null;
       const tiers = TIERS.map((t) => {
         const c = tierCount(n, Mu.total, t.base, st.scope === 'all');
@@ -302,7 +323,7 @@
           h('p', { class: 'gq-hint', style: 'margin-top:10px', text: `في هذا النطاق ${plural(n, MUNI_FORMS)}.` })),
         h('div', { class: 'gq-row' },
           h('button', { type: 'button', class: 'gq-btn primary', text: 'ابدأ', onclick: start }),
-          h('button', { type: 'button', class: 'gq-btn', text: 'رجوع', onclick: openMenu })));
+          h('button', { type: 'button', class: 'gq-btn', text: 'ارجع', onclick: openMenu })));
     }
 
     function start() {
@@ -315,6 +336,48 @@
         scope: st.scope === 'all' ? null : { kind: st.scope, id: st.scope === 'gov' ? st.gov : st.caza },
         label: `البلديات — ${where} — ${tier.label}`, replay: start,
       });
+    }
+    render();
+  }
+
+  // ── cities & towns setup ─────────────────────────────────────────────────
+  async function openTownsSetup() {
+    show('gq-setup');
+    $('gq-setup-title').textContent = 'المدن والبلدات';
+    $('gq-setup-desc').textContent = 'بلدات من الكتيّبات السياحية للأقضية. بعد كل إجابة تظهر بطاقة عن البلدة: معالمها وطبيعتها وما تشتهر به.';
+    const body = $('gq-setup-body');
+    body.replaceChildren(h('p', { text: 'جارٍ التحميل…' }));
+    let T;
+    try { [T] = await Promise.all([load('towns'), ensureRefs()]); } catch (e) {
+      body.replaceChildren(h('p', { text: 'تعذّر تحميل البلدات.' }));
+      return;
+    }
+    const govs = REF.L.govs.filter((g) => T.items.some((t) => t.gov === g.id));
+    const st = { scope: 'all', gov: govs[0].id };
+    const opt = (label, pressed, onclick, small) =>
+      h('button', { type: 'button', class: 'gq-opt', 'aria-pressed': String(pressed), onclick }, label, small ? h('small', { text: small }) : null);
+    const pool = () => T.items.filter((t) => st.scope === 'all' || t.gov === st.gov);
+    function render() {
+      const n = pool().length;
+      body.replaceChildren(
+        h('fieldset', null, h('legend', { text: 'النطاق' }),
+          h('div', { class: 'gq-opts' },
+            opt('لبنان كله', st.scope === 'all', () => { st.scope = 'all'; render(); }, plural(T.items.length, ['بلدة واحدة', 'بلدتان', 'بلدات', 'بلدة'])),
+            opt('محافظة', st.scope === 'gov', () => { st.scope = 'gov'; render(); })),
+          st.scope === 'gov'
+            ? h('select', { 'aria-label': 'المحافظة', onchange: (e) => { st.gov = e.target.value; render(); } },
+              ...govs.map((g) => h('option', { value: g.id, selected: g.id === st.gov ? '' : null,
+                text: `${g.name} (${nf.format(T.items.filter((t) => t.gov === g.id).length)})` })))
+            : null,
+          h('p', { class: 'gq-hint', style: 'margin-top:10px', text: `في هذا النطاق ${plural(n, ['بلدة واحدة', 'بلدتان', 'بلدات', 'بلدة'])}.` })),
+        h('div', { class: 'gq-row' },
+          h('button', { type: 'button', class: 'gq-btn primary', text: 'ابدأ', onclick: start }),
+          h('button', { type: 'button', class: 'gq-btn', text: 'ارجع', onclick: openMenu })));
+    }
+    function start() {
+      const where = st.scope === 'all' ? 'لبنان' : 'محافظة ' + govName(st.gov);
+      startRound({ mode: 'towns', queue: shuffle(pool()), scope: st.scope === 'all' ? null : { kind: 'gov', id: st.gov },
+        label: `المدن والبلدات — ${where}`, replay: start });
     }
     render();
   }
@@ -334,7 +397,7 @@
           h('button', { type: 'button', class: 'gq-opt', onclick: () => startRound({ mode: 'sectors', queue: shuffle(B.sectors), label: 'بيروت — الأحياء' }) },
             'الأحياء', h('small', { text: plural(B.sectors.length, ['', '', 'أحياء', 'حيّاً']) })))),
       h('p', { class: 'gq-hint', text: 'أسماء المناطق والأحياء وفق التقسيم الإداري لمدينة بيروت.' }),
-      h('div', { class: 'gq-row' }, h('button', { type: 'button', class: 'gq-btn', text: 'رجوع', onclick: openMenu })));
+      h('div', { class: 'gq-row' }, h('button', { type: 'button', class: 'gq-btn', text: 'ارجع', onclick: openMenu })));
   }
 
   // ── modes ─────────────────────────────────────────────────────────────────
@@ -369,8 +432,26 @@
     mountains: {
       title: 'الجبال', map: 'lebanon', kind: 'marks', items: () => REF.L.mountains,
       prompt: (it) => `أين ${it.name.startsWith('سلسلة') ? 'تقع' : 'يقع'} ${it.name}؟`,
-      info: (it) => [['أعلى قمة', it.peak ? `${it.peak} (${nf.format(it.ele)} م)` : null],
+      info: (it) => [['أعلى قمة', it.peak ? `${it.peak} (${nf.format(it.ele)} م)` : it.ele ? `${nf.format(it.ele)} م` : null],
         ['المحافظات', it.govs.map(govName).join('، ')], ['ملاحظة', it.note]],
+    },
+    towns: {
+      title: 'المدن والبلدات', map: 'lebanon', kind: 'dot', items: () => REF.T.items,
+      prompt: (it) => `أين تقع ${it.name}؟`,
+      info: (it) => [['القضاء', cazaName(it.caza)], ['المحافظة', govName(it.gov)],
+        ['الارتفاع عن سطح البحر', it.altr ? `${nf.format(it.altr[0])}–${nf.format(it.altr[1])} م` : it.alt != null ? `${nf.format(it.alt)} م` : null],
+        ['البعد عن بيروت', it.dist ? `${nf.format(it.dist)} كم` : null]],
+      extra: (it) => [
+        it.about ? h('p', { class: 'gq-about', text: it.about }) : null,
+        ...it.sections.map((sec) => h('div', { class: 'gq-sec' }, h('h4', { text: sec.h }),
+          h('ul', null, ...sec.items.map((x) => h('li', { text: x }))))),
+      ],
+      source: TOWN_SOURCE,
+    },
+    islands: {
+      title: 'الجزر', map: 'lebanon', kind: 'isle', items: () => REF.L.islands,
+      prompt: (it) => `أين تقع ${it.name}؟`,
+      info: (it) => [['قبالة', it.near], ['المحافظة', govName(it.gov)], ['المساحة', fmtArea(it.area)], ['ملاحظة', it.note]],
     },
     quarters: {
       title: 'مناطق بيروت', map: 'beirut', kind: 'area', items: () => REF.B.quarters,
@@ -402,6 +483,7 @@
     try {
       await ensureRefs();
       if (rc.mode === 'munis') REF.Mu = await load('munis');
+      if (rc.mode === 'towns') REF.T = await load('towns');
     } catch (e) {
       wrap.replaceChildren(h('div', { class: 'gq-loading', text: 'تعذّر تحميل الخريطة.' }));
       return;
@@ -411,7 +493,7 @@
       rc, M, D: M.map === 'beirut' ? REF.B : REF.L, items,
       byId: new Map(items.map((it) => [it.id, it])),
       i: 0, score: 0, results: [], sel: null, phase: 'ask',
-      els: new Map(), labels: new Map(), marks: new Map(), off: new Set(), markers: [], u: 1,
+      els: new Map(), labels: new Map(), marks: new Map(), off: new Set(), markers: [], scaled: [], u: 1,
     };
     buildMap();
     ask();
@@ -431,6 +513,18 @@
   function mountainEl(m) {
     const d = m.marks.map(([x, y]) => `M${(x - 3.2).toFixed(1)} ${(y + 2.3).toFixed(1)}l3.2 -4.6 3.2 4.6`).join('');
     return s('g', { class: 'mtn pick', 'data-id': m.id }, s('path', { class: 'hit', d: m.hit }), s('path', { class: 'marks', d }));
+  }
+  // island: its real outline plus a ring kept at a constant on-screen size, so
+  // islets a few hundred metres across can still be seen and clicked
+  function islandEl(it) {
+    const ring = s('g', { class: 'ring' }, s('circle', { class: 'hit', r: 13 }), s('circle', { class: 'mark', r: 6.5 }));
+    G.scaled.push({ el: ring, x: it.c[0], y: it.c[1] });
+    return s('g', { class: 'isle pick', 'data-id': it.id }, s('path', { class: 'shape', d: it.d }), ring);
+  }
+  function townEl(it) {
+    const ring = s('g', { class: 'ring' }, s('circle', { class: 'hit', r: 9 }), s('circle', { class: 'mark', r: 4.2 }));
+    G.scaled.push({ el: ring, x: it.c[0], y: it.c[1] });
+    return s('g', { class: 'isle town pick', 'data-id': it.id }, ring);
   }
   function areaEl(it, tint) {
     const c = tint || '#8a7060';
@@ -488,6 +582,25 @@
         rivers.append(el);
       });
       svg.append(rivers);
+      if (rc.mode === 'towns') {
+        const tl = s('g', { class: 'towns' });
+        REF.T.items.forEach((it) => {
+          if (rc.scope && it.gov !== rc.scope.id) return;
+          const el = townEl(it);
+          G.els.set(it.id, el);
+          tl.append(el);
+        });
+        svg.append(tl);
+      }
+      if (rc.mode === 'islands') {
+        const il = s('g', { class: 'islands' });
+        REF.L.islands.forEach((it) => {
+          const el = islandEl(it);
+          G.els.set(it.id, el);
+          il.append(el);
+        });
+        svg.append(il);
+      }
       if (rc.mode === 'mountains') {
         const mt = s('g', { class: 'mountains' });
         REF.L.mountains.forEach((m) => {
@@ -524,13 +637,20 @@
 
     // off-scope municipalities + initial view
     let home = { x: D.view[0], y: D.view[1], w: D.view[2], h: D.view[3] };
+    if (rc.mode === 'islands' && G.items.length) {
+      const xs = G.items.map((i) => i.c[0]), ys = G.items.map((i) => i.c[1]);
+      const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+      const pad = Math.max(x1 - x0, y1 - y0) * 0.2 + 18;
+      home = { x: x0 - pad, y: y0 - pad, w: x1 - x0 + 2 * pad, h: y1 - y0 + 2 * pad };
+    }
     if (rc.scope) {
       const sel = rc.scope.kind === 'gov' ? `[data-gov="${rc.scope.id}"]` : `[data-caza="${rc.scope.id}"]`;
       const el = svg.querySelector(sel);
       G.items.forEach((it) => {
         if ((rc.scope.kind === 'gov' ? it.gov : it.caza) !== rc.scope.id) {
           G.off.add(it.id);
-          G.els.get(it.id).classList.add('off');
+          const el = G.els.get(it.id);
+          if (el) el.classList.add('off');
         }
       });
       if (el) {
@@ -730,6 +850,7 @@
     const extra = G.M.kind === 'line' ? ' water' : '';
     t.setAttribute('class', `lbl ${cls || ''}${extra}${G.rc.mode === 'munis' || G.rc.mode === 'sectors' ? ' small' : ''}`);
     if (G.M.kind === 'marks') t.setAttribute('dy', '-1.1em');
+    if (G.M.kind === 'isle' || G.M.kind === 'dot') t.setAttribute('dy', '-1.2em');
     G.labelLayer.append(t);
   }
   function hideLabels() {
@@ -756,7 +877,7 @@
   }
   function placeMarkers(u) {
     if (!G) return;
-    G.markers.forEach((m) => m.el.setAttribute('transform', `translate(${m.x} ${m.y}) scale(${u})`));
+    G.markers.concat(G.scaled).forEach((m) => m.el.setAttribute('transform', `translate(${m.x} ${m.y}) scale(${u})`));
   }
 
   function meta() {
@@ -764,7 +885,7 @@
     return [
       h('div', { class: 'gq-meta' },
         h('span', { class: 'mode', text: G.M.title }),
-        h('span', { class: 'tally', text: `السؤال ${nf.format(Math.min(G.i + 1, total))} من ${nf.format(total)} · الصحيح ${nf.format(G.score)}` })),
+        h('span', { class: 'tally', text: `السؤال ${nf.format(Math.min(G.i + 1, total))} من ${nf.format(total)}` })),
       h('div', { class: 'gq-progress' }, h('i', { style: `width:${(100 * G.i) / total}%` })),
     ];
   }
@@ -794,7 +915,9 @@
     return h('div', { class: 'gq-info' },
       h('h3', { text: item.name }),
       h('table', null, h('tbody', null, ...rows.map(([k, v]) => h('tr', null, h('th', { scope: 'row', text: k }), h('td', { text: v }))))),
-      /munis|govs|cazas|quarters/.test(G.rc.mode) ? h('p', { class: 'src', text: SOURCE }) : null);
+      G.M.extra ? G.M.extra(item) : null,
+      G.M.source ? h('p', { class: 'src', text: G.M.source })
+        : /munis|govs|cazas|quarters/.test(G.rc.mode) ? h('p', { class: 'src', text: SOURCE }) : null);
   }
 
   function confirm() {
@@ -818,7 +941,7 @@
     const pickName = (G.byId.get(pick) || {}).name;
     $('gq-q').replaceChildren(...meta(),
       h('p', { class: 'gq-prompt', text: G.M.prompt(item) }),
-      h('p', { class: 'gq-feedback ' + (ok ? 'ok' : 'bad'), text: ok ? 'إجابة صحيحة!' : `خطأ، اخترتَ ${pickName}. الصحيح مظلّل بالأخضر.` }),
+      h('p', { class: 'gq-feedback ' + (ok ? 'ok' : 'bad'), text: ok ? 'إجابة صحيحة!' : `خطأ، اخترتَ ${pickName}.` }),
       h('p', { class: 'gq-hint', text: 'اضغط على الخريطة مرة أخرى أو «التالي» للمتابعة.' }),
       h('div', { class: 'gq-actions' }, next));
     $('gq-side').replaceChildren(infoTable(item), sideLinks());
@@ -833,8 +956,10 @@
     const x1 = Math.max(...boxes.map((b) => b.x + b.width)), y1 = Math.max(...boxes.map((b) => b.y + b.height));
     const v = G.view.current();
     const inside = x0 >= v.x && y0 >= v.y && x1 <= v.x + v.w && y1 <= v.y + v.h;
-    const tiny = (x1 - x0) < v.w / 25 && (y1 - y0) < v.h / 25;
-    if (inside && !(zoomIn && tiny && G.rc.mode === 'munis')) return;
+    // dot-like targets (islands, towns) carry a click ring, so "tiny" is judged more loosely
+    const frac = /islands|towns/.test(G.rc.mode) ? 8 : 25;
+    const tiny = (x1 - x0) < v.w / frac && (y1 - y0) < v.h / frac;
+    if (inside && !(zoomIn && tiny && /munis|islands|towns/.test(G.rc.mode))) return;
     const w = x1 - x0, hh = y1 - y0;
     const pad = Math.max(w, hh) * 0.35 + G.D.view[2] / 60;
     let box = { x: x0 - pad, y: y0 - pad, w: w + 2 * pad, h: hh + 2 * pad };

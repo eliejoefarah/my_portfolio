@@ -30,7 +30,7 @@ import rasterio
 import rasterio.features
 import shapely
 from pyproj import Geod, Transformer
-from shapely.geometry import LineString, MultiLineString, Point, box
+from shapely.geometry import LineString, MultiLineString, Point, Polygon, box
 from shapely.ops import linemerge, nearest_points, polylabel, polygonize, unary_union
 
 HERE = Path(__file__).resolve().parent
@@ -94,6 +94,7 @@ MED = "البحر الأبيض المتوسط"
 RIVERS = [
     ("kabir", "النهر الكبير الجنوبي", r"الكبير", r"Kabir|Kebir", MED + " عند الحدود مع سوريا",
      "يشكّل جزءاً من الحدود الشمالية بين لبنان وسوريا", lambda c: c.y > 34.5),
+    ("arqa", "نهر عرقا", r"عرقة|عرقا", r"Arqa|Aarqa", MED + " في سهل عكار", "", None),
     ("bared", "نهر البارد", r"البارد", r"Bared", MED + " شمال طرابلس", "", None),
     ("abuali", "نهر أبو علي", r"ابو علي|قاديشا", r"Abou Aali|Abu Ali|Kadisha|Qadisha", MED + " في طرابلس",
      "ينحدر عبر وادي قاديشا ويقسم مدينة طرابلس", None),
@@ -104,9 +105,11 @@ RIVERS = [
      "يتغذى من مغارة جعيتا", None),
     ("beirut", "نهر بيروت", r"نهر بيروت", r"Beirut River", MED + " في بيروت",
      "يشكّل الحدود الشرقية لمدينة بيروت", None),
+    ("ghadir", "نهر الغدير", r"الغدير", r"Ghadir", MED + " جنوب بيروت", "", None),
     ("damour", "نهر الدامور", r"الدامور", r"Damour", MED + " عند الدامور", "", None),
     ("awali", "نهر الأولي", r"الاولي|الباروك", r"Awali|Aouali|Barouk", MED + " شمال صيدا",
      "يُعرف في أعاليه بنهر الباروك", None),
+    ("sainiq", "نهر سينيق", r"سينيق", r"Sainiq|Sayniq", MED + " جنوب صيدا", "", None),
     ("zahrani", "نهر الزهراني", r"الزهراني", r"Zahrani", MED + " جنوب صيدا", "", None),
     ("litani", "نهر الليطاني", r"الليطاني", r"Litani", MED + " شمال صور، حيث يُعرف بنهر القاسمية",
      "أطول نهر في لبنان (نحو ١٧٠ كم)، ينبع من البقاع قرب بعلبك ويجري كله داخل لبنان", None),
@@ -121,8 +124,14 @@ MOUNTAINS = [
     ("makmal", "جبل المكمل", [(36.035, 34.255), (36.056, 34.270), (36.080, 34.282), (36.115, 34.301),
                               (36.149, 34.326), (36.175, 34.360), (36.195, 34.395)],
      ("القرنة السوداء", 3088), "يضم أعلى قمة في لبنان"),
-    ("moussa", "جبل موسى", [(35.735, 34.040), (35.765, 34.047), (35.795, 34.051), (35.825, 34.055)],
+    ("moussa", "جبل موسى", [(35.735, 34.040), (35.760, 34.046), (35.786, 34.050), (35.812, 34.053)],
      None, "محمية جبل موسى للمحيط الحيوي (يونسكو)"),
+    ("mnaitra", "جبل المنيطرة", [(35.862, 34.050), (35.871, 34.063), (35.879, 34.075), (35.888, 34.088),
+                                (35.897, 34.100)],
+     ("", 2911), ""),
+    ("maqlsaab", "عريض مقل صعب", [(36.258, 34.466), (36.267, 34.479), (36.276, 34.491), (36.285, 34.504),
+                                 (36.293, 34.517)],
+     ("", 1462), ""),
     ("sannine", "جبل صنين", [(35.845, 33.915), (35.862, 33.935), (35.879, 33.950), (35.900, 33.972),
                             (35.925, 34.000)],
      ("قمة صنين", 2628), ""),
@@ -358,7 +367,7 @@ def build_munis(land, cazas):
         if g.is_empty or g.area < 1e-7:
             continue
         if beirut.contains(g.representative_point()):
-            continue  # Beirut's 12 quarters are replaced by one Beirut municipality
+            continue  # Beirut is one municipality; it is left out of this mode
         best, best_a = None, 0
         for cid in tree_ids:
             a = g.intersection(cazas[cid]).area if g.intersects(cazas[cid]) else 0
@@ -367,7 +376,6 @@ def build_munis(land, cazas):
         if best is None:
             continue
         out.append({"osm": el["id"], "name": name, "en": t.get("name:en", ""), "caza": best, "g": g})
-    out.append({"osm": 316552, "name": "بيروت", "en": "Beirut", "caza": "beirut", "g": beirut})
     return out
 
 
@@ -500,9 +508,53 @@ def bridge_gaps(rid, lines, adj):
     return lines + extra
 
 
+RIVER_TYPES = {"river", "stream", "canal", "wadi", "drain"}
+# rivers OSM names only along part of their course: follow the water downstream
+# (OSM waterway ways point in the direction of flow) until it reaches the sea
+EXTEND_TO_SEA = {"arqa"}
+
+
+def _downstream_index(elements):
+    idx = {}
+    for e in elements:
+        if e["type"] == "way" and e.get("geometry") and e.get("tags", {}).get("waterway") in RIVER_TYPES:
+            cs = [(p["lon"], p["lat"]) for p in e["geometry"] if p]
+            if len(cs) > 1:
+                idx.setdefault(_key(cs[0]), []).append(cs)
+    return idx
+
+
+def extend_downstream(rid, lines, down, lebanon_ll):
+    have = {_key(c) for ln in lines for c in ln.coords}
+    best = []
+    for ln in lines:
+        cur, path, seen = _key(ln.coords[-1]), [], set()
+        while cur in down and cur not in seen and len(path) < 300:
+            seen.add(cur)
+            outs = [cs for cs in down[cur] if not all(_key(c) in have for c in cs)]
+            if not outs:
+                break
+            nxt = max(outs, key=len)
+            path.append(nxt)
+            cur = _key(nxt[-1])
+        if sum(len(x) for x in path) > sum(len(x) for x in best):
+            best = path
+    if not best:
+        print(f"    {rid}: nothing downstream")
+        return lines
+    ext = [LineString(cs) for cs in best]
+    end = Point(best[-1][-1])
+    km = sum(GEOD.geometry_length(x) for x in ext) / 1000
+    print(f"    {rid}: extended {km:.1f} km downstream, ends {end.distance(lebanon_ll.boundary) * 100:.2f} km from the coast/border")
+    return lines + ext
+
+
 def build_rivers(lebanon_ll):
-    src = overpass(Q.RIVERS)["elements"] + overpass(Q.NAMED_WATERWAYS)["elements"]
-    adj = _waterway_graph(src + overpass(Q.GAP_WATERWAYS)["elements"])
+    src = (overpass(Q.RIVERS)["elements"] + overpass(Q.NAMED_WATERWAYS)["elements"]
+           + overpass(Q.EXTRA_RIVERS)["elements"])
+    akkar = overpass(Q.AKKAR_WATERWAYS)["elements"]
+    adj = _waterway_graph(src + overpass(Q.GAP_WATERWAYS)["elements"] + akkar)
+    down = _downstream_index(src + akkar)
     clip = lebanon_ll.buffer(0.012)
     out = []
     for rid, name, ar_re, en_re, mouth, note, extra in RIVERS:
@@ -523,6 +575,8 @@ def build_rivers(lebanon_ll):
             hit = ar_rx.search(ar) or en_rx.search(t.get("name:en", "") or "")
             if not hit:
                 continue
+            if e["type"] == "way" and t.get("waterway") not in RIVER_TYPES:
+                continue   # dams, weirs, riverbanks...
             if e["type"] == "way":
                 take([(p["lon"], p["lat"]) for p in e["geometry"]], e["id"])
             elif e["type"] == "relation":
@@ -533,6 +587,8 @@ def build_rivers(lebanon_ll):
             print(f"  river {rid}: NOT FOUND")
             continue
         lines = bridge_gaps(rid, lines, adj)
+        if rid in EXTEND_TO_SEA:
+            lines = extend_downstream(rid, lines, down, lebanon_ll)
         merged = linemerge(unary_union(lines))
         inside = merged.intersection(clip)
         stem = _main_stem_km(merged.intersection(lebanon_ll))
@@ -555,6 +611,193 @@ def border_line(lebanon_ll, lat0, lat1, inset_km, step=0.015):
     k = 3
     sm = np.convolve(np.pad(xs, k, mode="edge"), np.ones(2 * k + 1) / (2 * k + 1), mode="valid")
     return [(float(x), y) for x, (_, y) in zip(sm, pts) if lebanon_ll.contains(Point(x, y))]
+
+
+# ── Islands ──────────────────────────────────────────────────────────────────
+PALM_ISLANDS = re.compile(r"النخيل|النخل|رمكين|رامكين|السناني|السنني")   # Palm Islands Nature Reserve
+# OSM names that are Latin-only or mixed
+ISLAND_NAMES = {"Bellane": "جزيرة البلان", "Fadous-فدعوس": "جزيرة فدعوس"}
+# other names, from Wikipedia's "List of islands of Lebanon"
+ISLAND_ALIASES = {"جزيرة النخيل": "تُعرف أيضاً بجزيرة الأرانب", "جزيرة رمكين": "تُعرف أيضاً بجزيرة الفنار"}
+
+
+def build_islands(land, lebanon_ll, munis, P):
+    """Islands = coastline land pieces off the Lebanese coast, named from OSM
+    place=island/islet features (polygons or points)."""
+    named = []
+    for e in overpass(Q.ISLANDS)["elements"]:
+        t = e.get("tags", {})
+        name = ISLAND_NAMES.get(t.get("name")) or ar_name(t)
+        if not name or not re.search(r"[\u0600-\u06FF]", name):
+            continue
+        if e["type"] == "node":
+            g = Point(e["lon"], e["lat"])
+        elif e["type"] == "way":
+            cs = [(q["lon"], q["lat"]) for q in e["geometry"]]
+            g = Polygon(cs) if len(cs) >= 4 and cs[0] == cs[-1] else LineString(cs)
+        else:
+            g = relation_to_geometry(e)
+        if g is not None and not g.is_empty:
+            named.append((name, g.buffer(0) if g.geom_type == "Polygon" else g))
+    pieces = sorted(parts(land, "poly"), key=lambda q: q.area, reverse=True)
+    near_coast = lebanon_ll.buffer(0.06)
+    out, used = [], set()
+    for poly in pieces[1:]:
+        c = poly.representative_point()
+        # 33.10..34.64: between the Naqoura and Nahr al-Kabir borders (keeps out Achziv and Arwad)
+        if not (33.10 < c.y < 34.64) or not poly.intersects(near_coast):
+            continue
+        hits = [(n, g) for n, g in named if g.intersects(poly) or g.distance(poly) < 0.002]
+        if not hits:
+            continue
+        name = min(hits, key=lambda ng: ng[1].distance(poly.centroid))[0]
+        if not name.startswith(("جزيرة", "جزر", "صخرة")):
+            name = "جزيرة " + name
+        if name in used:
+            continue
+        used.add(name)
+        m = min(munis, key=lambda mm: mm["g"].distance(poly))
+        pp = P(poly)
+        cpt = P(c)
+        out.append({
+            "id": f"i{len(out) + 1}", "name": name, "d": path_d(pp.simplify(0.01), 100),
+            "c": [r1(cpt.x), r1(cpt.y)], "l": [r1(cpt.x), r1(cpt.y)],
+            "area": round(area_km2(poly), 3), "near": m["name"], "gov": CAZAS[m["caza"]][3],
+            "note": "؛ ".join(x for x in ("ضمن محمية جزر النخيل الطبيعية" if PALM_ISLANDS.search(name) else "",
+                                         ISLAND_ALIASES.get(name, "")) if x),
+        })
+        print(f"  island {name:22s} {area_km2(poly):6.3f} km²  off {m['name']}")
+    return sorted(out, key=lambda i: -i["c"][1])
+
+
+# ── Cities & towns (from the caza tourism brochures) ─────────────────────────
+# tools/towns/<brochure>.json, extracted from the bilingual caza brochures
+BROCHURE_CAZA = {
+    "akkar": "akkar", "minieh": "minieh", "tripoli": "tripoli", "zgharta": "zgharta", "batroun": "batroun",
+    "bcharre": "bsharri", "koura": "koura", "jbeil": "jbeil", "keserwan": "keserwan", "metn": "matn",
+    "aley": "aley", "baabda": "baabda", "chouf": "chouf", "baalbeck": ("baalbek", "hermel"), "rachaya": "rashaya",
+    "westbekaa": "wbeqaa", "zahle": "zahle", "bintjbeil": "bintjbeil", "hasbaya": "hasbaya",
+    "jezzine": "jezzine", "nabatieh": "nabatieh", "saida": "saida", "sour": "tyre",
+}
+
+
+# brochure name -> the name OSM uses
+TOWN_ALIASES = {"راشيا الوادي": "راشيا", "بطلون": "بتلون", "مشموشة": "دير مشموشة",
+                "راس مسقا الشمالية": "رأس مسقا"}
+# towns OSM has no place node for: a nearby named OSM feature (lon, lat)
+TOWN_POINTS = {
+    "عنايا": (35.7604, 34.1160),          # Hermitage of St. Charbel, Annaya (OSM)
+    "وادي قنوبين": (35.9439, 34.2556),    # Hermit of Wadi Qannoubine (OSM)
+    "وجه الحجر": (35.6806, 34.2826),      # Wajh al-Hajar airfield, on the cape (OSM)
+}
+
+
+def _town_ar(s):
+    s = norm_ar(s).replace("ـ", "").replace("ذ", "ز")
+    # Lebanese place names end in ة / ا / ه interchangeably (بقعاتة، بقعاتا)
+    s = " ".join(re.sub(r"[اةهى]$", "ه", w) for w in s.split())
+    s = re.sub(r"[\s\-–—()]", "", s)
+    return s[2:] if s.startswith("ال") and len(s) > 4 else s
+
+
+def _town_en(s):
+    s = (s or "").lower()
+    s = re.sub(r"\(.*?\)", "", s)
+    s = re.sub(r"\b(al|el|ed|es|ech|er|ez|at|az|as|ash)[-\s]", "", s)
+    s = re.sub(r"[^a-z]", "", s)
+    return s
+
+
+def _skeleton(s):
+    s = _town_en(s).replace("kh", "k").replace("sh", "s").replace("ch", "s").replace("dh", "d").replace("th", "t")
+    s = re.sub(r"[aeiouyw]", "", s)
+    return re.sub(r"(.)\1+", r"\1", s)
+
+
+def _similar(a, b):
+    import difflib
+    return difflib.SequenceMatcher(None, a, b).ratio() if a and b else 0.0
+
+
+def build_towns(cazas, munis, P):
+    src = sorted((HERE / "towns").glob("*.json"))
+    if not src:
+        print("  no tools/towns/*.json yet; skipping")
+        return []
+    places = [pl for pl in overpass(Q.PLACES)["elements"] if pl.get("tags")]
+    try:
+        places += [pl for pl in overpass(Q.PLACES_MINOR)["elements"] if pl.get("tags")]
+    except RuntimeError:
+        print("  (minor places unavailable)")
+    out, missed = [], []
+    for f in src:
+        data = json.loads(f.read_text(encoding="utf-8"))
+        cids = BROCHURE_CAZA[data["brochure"]]
+        cids = cids if isinstance(cids, tuple) else (cids,)
+        region = unary_union([cazas[c] for c in cids])
+        home = region.buffer(0.01)
+        area = region.buffer(0.05)   # brochures sometimes cover a town just over the caza line
+        far = region.buffer(0.12)    # ...or further: allowed only for an exact Arabic match
+        cand = []   # (kind, Arabic name, English name, point)
+        for pl in places:
+            pt = Point(pl["lon"], pl["lat"])
+            if far.contains(pt):
+                cand.append(("place", ar_name(pl["tags"]) or "", pl["tags"].get("name:en", ""), pt))
+        for m in munis:
+            if far.contains(m["g"].representative_point()):
+                cand.append(("muni", m["name"], m["en"], m["g"].representative_point()))
+        seen = set()
+        for t in data["towns"]:
+            ar, en = t.get("name_ar", ""), t.get("name_en", "")
+            # "X & Y" / "X و Y" entries: also try the first place on its own
+            ars = {ar, re.split(r"\s+و", ar)[0], re.split(r"\s+أو\s+", ar)[0]}
+            ens = {en, re.split(r"\s*(?:&|and|/|\bor\b)\s*", en)[0]}
+            best, score = None, 0.0
+            fixed = next((TOWN_POINTS[k] for k in TOWN_POINTS if _town_ar(k) == _town_ar(ar)), None)
+            if fixed:
+                best, score = ("fixed", ar, Point(*fixed)), 1.0
+            for kind, car, cen, pt in ([] if fixed else cand):
+                for a_ in ars:
+                    for e_ in ens:
+                        a_ = TOWN_ALIASES.get(a_, a_)
+                        en_sim = max(_similar(_town_en(e_), _town_en(cen)),
+                                     _similar(_skeleton(e_), _skeleton(cen)) - 0.05)
+                        if _town_ar(a_) and _town_ar(car):
+                            ar_sim = 1.0 if _town_ar(a_) == _town_ar(car) else _similar(_town_ar(a_), _town_ar(car))
+                            # both names in Arabic: the Arabic decides (English spellings vary too much)
+                            sc = ar_sim if ar_sim >= 0.8 else min(en_sim, ar_sim + 0.25)
+                        else:
+                            sc = en_sim
+                        sc += 0.02 if kind == "place" else 0.0
+                        sc -= 0.0 if home.contains(pt) else 0.04
+                        if not area.contains(pt) and sc < 0.95:
+                            sc = 0.0
+                        if sc > score:
+                            best, score = (kind, car, pt), sc
+            if best is None or score < 0.84:
+                missed.append(f"{data['brochure']}:{en}/{ar}  (closest: {best[1] if best else '-'} {score:.2f})")
+                continue
+            key = (round(best[2].x, 4), round(best[2].y, 4), _town_ar(ar))
+            if key in seen:
+                continue
+            seen.add(key)
+            # the town's caza is wherever it actually lies
+            cid = min(cazas, key=lambda c: cazas[c].distance(best[2]))
+            if score < 0.97:
+                print(f"    check: {data['brochure']}: {en} / {ar}  ->  {best[1]} ({best[0]}, {score:.2f})")
+            c = P(best[2])
+            secs = [{"h": sc_["heading_ar"], "items": [i for i in sc_.get("items_ar", []) if i]}
+                    for sc_ in t.get("sections", []) if sc_.get("items_ar")]
+            out.append({
+                "id": f"t{len(out) + 1}", "name": re.sub(r"\s+", " ", ar).strip(), "caza": cid,
+                "gov": CAZAS[cid][3], "c": [r1(c.x), r1(c.y)], "l": [r1(c.x), r1(c.y)],
+                "alt": t.get("altitude_m"), "altr": t.get("altitude_range_m"), "dist": t.get("distance_beirut_km"),
+                "about": (t.get("about_ar") or "").strip(), "sections": secs,
+            })
+    print(f"  {len(out)} towns placed, {len(missed)} not found on the map")
+    for m_ in missed:
+        print("    unplaced:", m_)
+    return out
 
 
 # ── Assembly ─────────────────────────────────────────────────────────────────
@@ -612,7 +855,7 @@ def main():
     pad = 22
     view = [r1(lb[0] - pad), r1(lb[1] - pad), r1(lb[2] - lb[0] + 2 * pad), r1(lb[3] - lb[1] + 2 * pad)]
 
-    muni_count = {}
+    muni_count = {"beirut": 1}   # Beirut itself, not part of the municipalities mode
     for m in munis:
         muni_count[m["caza"]] = muni_count.get(m["caza"], 0) + 1
 
@@ -671,12 +914,20 @@ def main():
         })
         print(f"  {mid_:8s} marks={len(marks):3d} govs={mountains_out[-1]['govs']}")
 
+    print("islands")
+    islands_out = build_islands(land, lebanon_ll, munis, P)
+    print("towns")
+    towns_out = build_towns(cazas, munis, P)
+    if towns_out:
+        write("towns.json", {"items": towns_out})
+
     sea_lbl = P.pt(35.22, 33.80)
     lebanon = {
         "size": [r1(P.W), r1(P.H)], "view": view, "upk": round(P.units_per_km(), 4),
         "land": path_d(land_s, 100), "coast": path_d(coast_s, 100), "outline": path_d(leb_s, 100),
         "sea": [r1(sea_lbl[0]), r1(sea_lbl[1])],
-        "govs": govs_out, "cazas": cazas_out, "rivers": rivers_out, "mountains": mountains_out,
+        "govs": govs_out, "cazas": cazas_out, "rivers": rivers_out, "mountains": mountains_out, "islands": islands_out,
+        "townsCount": len(towns_out),
     }
     write("lebanon.json", lebanon)
 

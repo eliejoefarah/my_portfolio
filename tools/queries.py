@@ -46,3 +46,23 @@ ALL["gap_waterways"] = GAP_WATERWAYS
 PLACES = ('[out:json][timeout:180];node["place"~"^(city|town|village|suburb)$"]'
           '(33.0,35.0,34.75,36.7);out body;')
 ALL["places"] = PLACES
+# Remaining rivers from Wikipedia's "List of rivers of Lebanon", searched by name
+# across every waterway type.
+EXTRA_RIVERS = ('[out:json][timeout:240];(way["waterway"]["name"~"سطوان|عرقا|عرقة|غدير|سينيق|صنيق|Ostou|Ostu|Estou|Arqa|Aarqa|Arka|Ghadir|Ghadeer|Sainiq|Sayniq|Siniq|Saniq"]'
+                + _BB + ';rel["waterway"]["name"~"سطوان|عرقا|عرقة|غدير|سينيق|صنيق|Ostou|Ostu|Estou|Arqa|Aarqa|Arka|Ghadir|Ghadeer|Sainiq|Sayniq|Siniq|Saniq"]'
+                + _BB + ';way["waterway"]["name:en"~"Ostou|Ostu|Estou|Arqa|Aarqa|Arka|Ghadir|Ghadeer|Sainiq|Sayniq|Siniq|Saniq"]' + _BB + ';);out geom;')
+ALL["extra_rivers"] = EXTRA_RIVERS
+# All waterways in coastal Akkar (Arqa / Ostouene basins), used to follow
+# partly-named rivers downstream to the sea.
+AKKAR_WATERWAYS = '[out:json][timeout:240];way["waterway"](34.45,35.93,34.68,36.30);out geom;'
+ALL["akkar_waterways"] = AKKAR_WATERWAYS
+# Islands and islets off the Lebanese coast
+ISLANDS = ('[out:json][timeout:180];(node["place"~"^(island|islet)$"](33.0,35.0,34.75,36.1);'
+           'way["place"~"^(island|islet)$"](33.0,35.0,34.75,36.1);'
+           'rel["place"~"^(island|islet)$"](33.0,35.0,34.75,36.1);'
+           'way["natural"="coastline"]["name"](33.0,35.0,34.75,36.1););out geom;')
+ALL["islands"] = ISLANDS
+# Smaller named places (hamlets, localities: monasteries, passes, quarters) for town placement
+PLACES_MINOR = ('[out:json][timeout:180];node["place"~"^(hamlet|locality|neighbourhood|isolated_dwelling|quarter)$"]["name"]'
+                '(33.0,35.0,34.75,36.7);out body;')
+ALL["places_minor"] = PLACES_MINOR
