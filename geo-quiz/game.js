@@ -128,6 +128,7 @@
   const SCREENS = ['gq-gate', 'gq-menu', 'gq-setup', 'gq-play'];
   function show(id) {
     SCREENS.forEach((k) => { $(k).hidden = k !== id; });
+    $('gq-top').hidden = id === 'gq-gate';
     const inner = id === 'gq-setup' || id === 'gq-play';
     $('gq-menu-link').hidden = !inner;
     $('gq-menu-spacer').hidden = inner;
@@ -156,18 +157,26 @@
       }
       if (hash !== PASS_HASH) {
         err.textContent = 'كلمة السر غير صحيحة';
-        const card = $('gq-gate-card');
-        card.classList.remove('gq-shake');
-        void card.offsetWidth;
-        card.classList.add('gq-shake');
+        const form = $('gq-gate-form');
+        form.classList.remove('gq-shake');
+        void form.offsetWidth;
+        form.classList.add('gq-shake');
         $('gq-pass').select();
         return;
       }
       try { sessionStorage.setItem(UNLOCK_KEY, PASS_HASH); } catch (x) { /* private mode: unlock for this page view only */ }
       openMenu();
     });
-    if (isUnlocked()) openMenu();
-    else { show('gq-gate'); $('gq-pass').focus(); }
+    if (isUnlocked()) { openMenu(); return; }
+    show('gq-gate');
+    $('gq-pass').focus();
+    // Lebanon's outline behind the seal (the same file the game needs anyway)
+    load('lebanon').then((L) => {
+      const map = $('gq-gate-map');
+      map.setAttribute('viewBox', L.view.join(' '));
+      map.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+      map.replaceChildren(s('path', { d: L.outline }));
+    }).catch(() => {});
   }
 
   // ── menu ──────────────────────────────────────────────────────────────────
@@ -402,7 +411,7 @@
       rc, M, D: M.map === 'beirut' ? REF.B : REF.L, items,
       byId: new Map(items.map((it) => [it.id, it])),
       i: 0, score: 0, results: [], sel: null, phase: 'ask',
-      els: new Map(), labels: new Map(), marks: new Map(), off: new Set(),
+      els: new Map(), labels: new Map(), marks: new Map(), off: new Set(), markers: [], u: 1,
     };
     buildMap();
     ask();
@@ -532,7 +541,7 @@
     }
     G.home = home;
     G.svg = svg;
-    G.view = makeView(svg, D, patterns, (u) => updateScale(scale, D, u), onTap);
+    G.view = makeView(svg, D, patterns, (u) => { G.u = u; updateScale(scale, D, u); placeMarkers(u); }, onTap);
     G.view.fit(home, false);
   }
 
@@ -679,6 +688,7 @@
   const cur = () => G.rc.queue[G.i];
 
   function onTap(target) {
+    if (G && G.phase === 'reveal') { advance(); return; }   // third click = next
     if (!G || G.phase !== 'ask') return;
     const el = target && target.closest ? target.closest('[data-id]') : null;
     const id = el ? el.getAttribute('data-id') : null;
@@ -724,6 +734,29 @@
   }
   function hideLabels() {
     G.labels.forEach((t) => t.remove());
+    G.markers.forEach((m) => m.el.remove());
+    G.markers = [];
+  }
+
+  // star on a capital (markaz); kept at a constant on-screen size
+  function starPath(R, r) {
+    let d = '';
+    for (let i = 0; i < 10; i++) {
+      const a = -Math.PI / 2 + (i * Math.PI) / 5, rad = i % 2 ? r : R;
+      d += (i ? 'L' : 'M') + (rad * Math.cos(a)).toFixed(2) + ' ' + (rad * Math.sin(a)).toFixed(2);
+    }
+    return d + 'Z';
+  }
+  function addStar([x, y], name) {
+    const el = s('g', { class: 'cap-star' }, s('path', { d: starPath(11, 4.6) }),
+      name ? s('text', { y: 24, text: name }) : null);
+    G.labelLayer.append(el);
+    G.markers.push({ el, x, y });
+    placeMarkers(G.u || 1);
+  }
+  function placeMarkers(u) {
+    if (!G) return;
+    G.markers.forEach((m) => m.el.setAttribute('transform', `translate(${m.x} ${m.y}) scale(${u})`));
   }
 
   function meta() {
@@ -777,6 +810,7 @@
     if (!ok) setMark(item.id, 'ok');
     showLabel(item.id, 'ok');
     if (!ok) showLabel(pick, 'bad');
+    if (G.rc.mode === 'govs' && item.cp) addStar(item.cp, item.cap === item.name ? '' : item.cap);
     reveal([item.id, pick], !ok);
 
     const last = G.i + 1 >= G.rc.queue.length;
@@ -785,6 +819,7 @@
     $('gq-q').replaceChildren(...meta(),
       h('p', { class: 'gq-prompt', text: G.M.prompt(item) }),
       h('p', { class: 'gq-feedback ' + (ok ? 'ok' : 'bad'), text: ok ? 'إجابة صحيحة!' : `خطأ، اخترتَ ${pickName}. الصحيح مظلّل بالأخضر.` }),
+      h('p', { class: 'gq-hint', text: 'اضغط على الخريطة مرة أخرى أو «التالي» للمتابعة.' }),
       h('div', { class: 'gq-actions' }, next));
     $('gq-side').replaceChildren(infoTable(item), sideLinks());
     next.focus({ preventScroll: true });
@@ -831,13 +866,6 @@
     finish();
   }
 
-  function remark(p) {
-    if (p === 1) return 'علامة كاملة! أنت خريطة تمشي على قدمين.';
-    if (p >= 0.8) return 'ممتاز! تعرف لبنان جيداً.';
-    if (p >= 0.6) return 'أحسنت، وما زال هناك ما تكتشفه.';
-    if (p >= 0.4) return 'لا بأس، جولة أخرى وتتحسّن.';
-    return 'حان وقت رحلة في ربوع لبنان!';
-  }
 
   function finish() {
     G.phase = 'done';
@@ -862,18 +890,17 @@
       h('div', { class: 'gq-meta' }, h('span', { class: 'mode', text: G.M.title }),
         h('span', { class: 'tally', text: n < G.rc.queue.length ? `أجبت عن ${plural(n, Q_FORMS)} من ${nf.format(G.rc.queue.length)}` : 'انتهت الجولة' })),
       h('div', { class: 'gq-progress' }, h('i', { style: 'width:100%' })),
-      h('p', { class: 'gq-score' }, `${nf.format(G.score)} / ${nf.format(n)} `, h('small', { text: `(${nf.format(Math.round(pct * 100))}٪)` })),
-      h('p', { class: 'gq-remark', text: remark(pct) }),
+      h('p', { class: 'gq-score' }, `${nf.format(G.score)} من ${nf.format(n)} `, h('small', { text: `(${nf.format(Math.round(pct * 100))}٪)` })),
       h('p', { class: 'gq-hint', text: 'الخريطة تُظهر الإجابات: الأخضر صحيح، والأحمر ما أخطأت فيه.' }),
       h('div', { class: 'gq-actions' },
         h('button', { type: 'button', class: 'gq-btn primary', text: 'العب مجدداً', onclick: replay }),
         h('button', { type: 'button', class: 'gq-btn', text: 'القائمة', onclick: openMenu })));
     const list = missed.length
-      ? h('div', { class: 'gq-info' }, h('h3', { text: 'ما فاتك' }),
+      ? h('div', { class: 'gq-info' }, h('h3', { text: 'الأخطاء' }),
         h('ul', { class: 'gq-missed' }, ...missed.map((r) => h('li', null,
           h('button', { type: 'button', class: 'gq-link', text: r.item.name, onclick: () => reveal([r.item.id], true) }),
           h('span', { text: ` — اخترتَ ${(G.byId.get(r.pick) || {}).name || '—'}` })))))
-      : h('div', { class: 'gq-info' }, h('h3', { text: 'لم تفُتك أي إجابة' }));
+      : h('div', { class: 'gq-info' }, h('h3', { text: 'لا أخطاء' }));
     $('gq-side').replaceChildren(list);
   }
 

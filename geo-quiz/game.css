@@ -70,7 +70,7 @@
 .gq-btn.primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); color: var(--on-accent); }
 .gq-btn:disabled { opacity: .38; cursor: not-allowed; }
 
-.gq-screen { max-width: var(--maxw); margin: 0 auto; padding: clamp(20px, 4vw, 48px) var(--pad); }
+.gq-screen { max-width: var(--maxw); margin: 0 auto; padding: clamp(20px, 4vw, 48px) var(--pad); border-top: 0; }
 
 /* ---------- vintage card (gate, menu, setup) ---------- */
 .gq-paper {
@@ -80,29 +80,37 @@
   margin: 5px;
 }
 
-/* ---------- gate ---------- */
-.gq-gate { display: grid; place-items: center; min-height: calc(100dvh - var(--top-h) - 96px); }
-.gq-gate .gq-paper { width: min(440px, 100%); padding: 36px 30px 30px; text-align: center; }
-.gq-gate h2 { font: 700 34px/1.3 var(--ar-serif); margin: 0 0 6px; }
-.gq-gate p { margin: 0 0 22px; color: #57504a; }
-.gq-gate form { display: flex; flex-direction: column; gap: 12px; }
-.gq-gate input {
-  font: 500 17px var(--ar-sans); padding: 13px 14px; text-align: center;
-  border: 1px solid var(--map-ink); background: #f1ecd8; color: var(--map-ink);
-  direction: ltr;
+/* ---------- gate: Lebanon outline + seal, then the password ---------- */
+.gq-gate {
+  min-height: 100vh; min-height: 100dvh;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px;
 }
-.gq-gate input:focus { outline: 2px solid var(--frame); outline-offset: 2px; }
-.gq-gate .gq-btn { border-color: var(--map-ink); color: var(--map-ink); }
-.gq-gate .gq-btn:hover { background: var(--map-ink); color: var(--map-paper); }
-.gq-gate .err { color: var(--bad); font-weight: 600; min-height: 1.5em; margin: 4px 0 0; }
+.gq-gate-art {
+  position: relative; display: grid; place-items: center;
+  width: min(460px, 88vw); height: min(58vh, 560px);
+}
+.gq-gate-map { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.gq-gate-map path {
+  fill: var(--rule-2); stroke: var(--ink); stroke-width: 1.6px; stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  animation: gq-fade .6s ease both;
+}
+.gq-gate-logo { position: relative; width: 66%; max-width: 320px; height: auto; }
+:root[data-theme="dark"] .gq-gate-logo { filter: brightness(2.1) saturate(.85); }
+.gq-gate-form { display: flex; gap: 10px; width: min(460px, 88vw); }
+.gq-gate-form input {
+  flex: 1 1 auto; min-width: 0;
+  font: 500 17px var(--ar-sans); padding: 13px 14px; text-align: center;
+  border: 1px solid var(--ink); background: var(--surface); color: var(--ink);
+}
+.gq-gate-form input:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+.gq-gate .err { color: var(--bad); font-weight: 600; min-height: 1.5em; margin: -12px 0 0; }
 .gq-shake { animation: gq-shake .4s; }
 @keyframes gq-shake {
   20%, 60% { transform: translateX(-8px); }
   40%, 80% { transform: translateX(8px); }
 }
-.gq-seal {
-  width: 74px; height: 74px; margin: 0 auto 14px; display: block;
-}
+@keyframes gq-fade { from { opacity: 0; } to { opacity: 1; } }
 
 /* ---------- menu ---------- */
 .gq-head { margin: 0 0 26px; }
@@ -184,7 +192,6 @@
 /* result panel */
 .gq-score { font: 700 clamp(44px, 5vw, 64px)/1.1 var(--ar-serif); margin: 4px 0; color: var(--ink); }
 .gq-score small { font-size: .45em; color: var(--ink-2); font-weight: 400; }
-.gq-remark { font: 700 20px var(--ar-serif); color: var(--accent); margin: 0 0 14px; }
 .gq-missed { list-style: none; padding: 0; margin: 0; font-size: 14.5px; }
 .gq-missed li { padding: 7px 0; border-bottom: 1px solid var(--rule-2); }
 .gq-missed b { color: var(--ink); }
@@ -281,6 +288,14 @@
 .gq-svg .lbl.bad { fill: #5a0000; }
 .gq-svg .lbl.sea { fill: var(--water-ink); font-size: calc(17px * var(--u)); letter-spacing: .04em; stroke-width: 0; font-weight: 400; }
 
+/* capital (markaz) star, drawn in screen pixels (its group is scaled by 1/zoom) */
+.gq-svg .cap-star { pointer-events: none; }
+.gq-svg .cap-star path { fill: #9c102a; stroke: var(--map-paper); stroke-width: 1.8px; stroke-linejoin: round; }
+.gq-svg .cap-star text {
+  font: 700 14px var(--ar-serif); fill: var(--map-ink); text-anchor: middle; dominant-baseline: middle;
+  stroke: var(--map-paper); stroke-width: 4px; stroke-linejoin: round; paint-order: stroke;
+}
+
 /* map overlays */
 .gq-cartouche {
   position: absolute; top: 12px; right: 12px; pointer-events: none;
@@ -318,6 +333,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .gq-shake { animation: none; }
+  .gq-shake, .gq-gate-map path { animation: none; }
   .gq-card, .gq-progress > i { transition: none; }
 }

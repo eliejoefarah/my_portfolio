@@ -31,7 +31,7 @@ import rasterio.features
 import shapely
 from pyproj import Geod, Transformer
 from shapely.geometry import LineString, MultiLineString, Point, box
-from shapely.ops import linemerge, polylabel, polygonize, unary_union
+from shapely.ops import linemerge, nearest_points, polylabel, polygonize, unary_union
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -86,6 +86,9 @@ CAZAS = {
     "hasbaya":   ("حاصبيا", "Hasbaya District", "حاصبيا", "nabatieh"),
     "bintjbeil": ("بنت جبيل", "Bint Jbeil District", "بنت جبيل", "nabatieh"),
 }
+# OSM place node (name:en) marking each governorate capital
+CAPITAL_PLACE = {"beirut": "Beirut", "jabal": "Baabda", "kj": "Jounieh", "north": "Tripoli", "akkar": "Halba",
+                 "beqaa": "Zahle", "bh": "Baalbek", "south": "Sidon", "nabatieh": "Nabatieh"}
 MED = "البحر الأبيض المتوسط"
 # id, Arabic name, Arabic name regex, English name regex, mouth, note, extra filter
 RIVERS = [
@@ -409,8 +412,97 @@ def _main_stem_km(geom):
     return best
 
 
+def _key(c):
+    return (round(c[0], 6), round(c[1], 6))
+
+
+def _waterway_graph(elements):
+    """Adjacency over every waterway way (OSM shares nodes, so equal coordinates = joined)."""
+    adj = {}
+    for e in elements:
+        if e["type"] != "way" or not e.get("geometry"):
+            continue
+        ks = [_key((p["lon"], p["lat"])) for p in e["geometry"] if p]
+        for a, b in zip(ks, ks[1:]):
+            if a != b:
+                d = GEOD.inv(a[0], a[1], b[0], b[1])[2] / 1000
+                adj.setdefault(a, []).append((b, d))
+                adj.setdefault(b, []).append((a, d))
+    return adj
+
+
+def _shortest(adj, src, dst, limit_km):
+    dist, prev = {k: 0.0 for k in src}, {}
+    pq = [(0.0, k) for k in src]
+    heapq.heapify(pq)
+    while pq:
+        d, u = heapq.heappop(pq)
+        if d > dist.get(u, 1e18) or d > limit_km:
+            continue
+        if u in dst:
+            path = [u]
+            while path[-1] in prev:
+                path.append(prev[path[-1]])
+            return path[::-1]
+        for v, w in adj.get(u, ()):
+            if d + w < dist.get(v, 1e18):
+                dist[v], prev[v] = d + w, u
+                heapq.heappush(pq, (d + w, v))
+    return None
+
+
+def _components(lines, tol=0.0004):
+    """Group lines that touch (within ~40 m) into pieces, largest first."""
+    par = list(range(len(lines)))
+
+    def find(i):
+        while par[i] != i:
+            par[i] = par[par[i]]
+            i = par[i]
+        return i
+    tree = shapely.STRtree(lines)
+    for i, ln in enumerate(lines):
+        for j in tree.query(ln, predicate="dwithin", distance=tol):
+            par[find(i)] = find(int(j))
+    groups = {}
+    for i, ln in enumerate(lines):
+        groups.setdefault(find(i), []).append(ln)
+    return sorted((unary_union(g) for g in groups.values()), key=lambda u: -u.length)
+
+
+def bridge_gaps(rid, lines, adj):
+    """OSM names some rivers only in stretches (e.g. Nahr al-Kalb around Jeita).
+    Join the pieces along the real watercourse through unnamed waterways; fall
+    back to a short straight link only for small gaps."""
+    comps = _components(lines)
+    if len(comps) < 2:
+        return lines
+    main, extra, rest = comps[0], [], comps[1:]
+    while rest:
+        # always join the piece nearest to what is already connected
+        comp = min(rest, key=main.distance)
+        rest.remove(comp)
+        gap_km = main.distance(comp) * 100
+        src = {_key(c) for ln in parts(main, "line") for c in ln.coords} & adj.keys()
+        dst = {_key(c) for ln in parts(comp, "line") for c in ln.coords} & adj.keys()
+        path = _shortest(adj, src, dst, gap_km * 3 + 2) if src and dst else None
+        if path and len(path) > 1:
+            link, how = LineString(path), "along waterways"
+        elif gap_km < 1.6:
+            a, b = nearest_points(main, comp)
+            link, how = LineString([a, b]), "straight"
+        else:
+            link, how = None, "LEFT OPEN"
+        print(f"    {rid}: gap {gap_km:.2f} km bridged {how}")
+        if link is not None:
+            extra.append(link)
+        main = unary_union([main, comp] + ([link] if link is not None else []))
+    return lines + extra
+
+
 def build_rivers(lebanon_ll):
     src = overpass(Q.RIVERS)["elements"] + overpass(Q.NAMED_WATERWAYS)["elements"]
+    adj = _waterway_graph(src + overpass(Q.GAP_WATERWAYS)["elements"])
     clip = lebanon_ll.buffer(0.012)
     out = []
     for rid, name, ar_re, en_re, mouth, note, extra in RIVERS:
@@ -440,6 +532,7 @@ def build_rivers(lebanon_ll):
         if not lines:
             print(f"  river {rid}: NOT FOUND")
             continue
+        lines = bridge_gaps(rid, lines, adj)
         merged = linemerge(unary_union(lines))
         inside = merged.intersection(clip)
         stem = _main_stem_km(merged.intersection(lebanon_ll))
@@ -523,10 +616,17 @@ def main():
     for m in munis:
         muni_count[m["caza"]] = muni_count.get(m["caza"], 0) + 1
 
+    places = overpass(Q.PLACES)["elements"]
     govs_out = []
     for gid, (name, _, cap) in GOVS.items():
+        node = next((pl for pl in places if pl["tags"].get("name:en") == CAPITAL_PLACE[gid]
+                     and pl["tags"].get("place") in ("city", "town")), None)
+        if node is None:
+            raise SystemExit(f"capital place node not found: {CAPITAL_PLACE[gid]}")
+        cx, cy = P.pt(node["lon"], node["lat"])
         govs_out.append({
-            "id": gid, "name": name, "cap": cap, "d": path_d(gov_s[gid], 100), "l": label_pt(gov_s[gid]),
+            "id": gid, "name": name, "cap": cap, "cp": [r1(cx), r1(cy)],
+            "d": path_d(gov_s[gid], 100), "l": label_pt(gov_s[gid]),
             "area": round(area_km2(govs_ll[gid])), "pop": round(gov_pop[gid], -2),
             "cazas": [c for c, v in CAZAS.items() if v[3] == gid],
         })

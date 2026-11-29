@@ -35,3 +35,14 @@ RENDER_BBOX = (32.70, 34.40, 35.05, 37.40)
 COAST_WIDE = ('[out:json][timeout:180];way["natural"="coastline"]({},{},{},{});out geom;'
               .format(*RENDER_BBOX))
 ALL["coast_wide"] = COAST_WIDE
+# Every waterway (any name, any type) around the rivers OSM leaves broken
+# (Kalb, Jawz, Hasbani); used only to bridge gaps along the real watercourse.
+GAP_WATERWAYS = ('[out:json][timeout:240];('
+                 'way["waterway"](33.92,35.56,34.06,35.86);'
+                 'way["waterway"](34.14,35.62,34.36,35.96);'
+                 'way["waterway"](33.22,35.58,33.47,35.78););out geom;')
+ALL["gap_waterways"] = GAP_WATERWAYS
+# Town centres, for the mohafaza capital stars
+PLACES = ('[out:json][timeout:180];node["place"~"^(city|town|village|suburb)$"]'
+          '(33.0,35.0,34.75,36.7);out body;')
+ALL["places"] = PLACES
