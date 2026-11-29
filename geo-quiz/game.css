@@ -305,14 +305,14 @@
 .gq-svg.m-towns .items, .gq-svg.m-towns .rivers { opacity: .45; }
 .gq-svg.m-towns .gov-line, .gq-svg.m-towns .outline { opacity: .55; }
 
-/* crosshair circle marking the answer after confirming (islands, towns) */
+/* soft halo marking the answer after confirming (islands, towns) */
 .gq-svg .reticle { pointer-events: none; }
-.gq-svg .reticle .halo { fill: none; stroke: var(--map-paper); stroke-width: 6.5px; stroke-linecap: round; }
-.gq-svg .reticle .ink { fill: none; stroke-width: 2.8px; stroke-linecap: round; }
-.gq-svg .reticle.ok .ink { stroke: var(--ok); }
-.gq-svg .reticle.bad .ink { stroke: var(--bad); }
-.gq-svg .reticle .ret-in { transform-box: fill-box; transform-origin: center; animation: gq-pop .4s cubic-bezier(.2, .8, .3, 1); }
-@keyframes gq-pop { from { transform: scale(2.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.gq-svg .reticle.ok { color: var(--ok); }
+.gq-svg .reticle.bad { color: var(--bad); }
+.gq-svg .reticle .glow { fill: none; stroke: currentColor; stroke-width: 10px; stroke-opacity: .22; }
+.gq-svg .reticle .disc { fill: currentColor; fill-opacity: .2; stroke: currentColor; stroke-width: 1.6px; stroke-opacity: .75; }
+.gq-svg .reticle .ret-in { transform-box: fill-box; transform-origin: center; animation: gq-halo .6s ease-out; }
+@keyframes gq-halo { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
 /* labels: Amiri with a paper halo, constant on-screen size via --u */
 .gq-svg .lbl {

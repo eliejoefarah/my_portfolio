@@ -855,7 +855,7 @@
     const extra = G.M.kind === 'line' ? ' water' : '';
     t.setAttribute('class', `lbl ${cls || ''}${extra}${G.rc.mode === 'munis' || G.rc.mode === 'sectors' ? ' small' : ''}`);
     if (G.M.kind === 'marks') t.setAttribute('dy', '-1.1em');
-    if (G.M.kind === 'isle' || G.M.kind === 'dot') t.setAttribute('dy', G.phase === 'done' ? '-1.2em' : '-2.5em');
+    if (G.M.kind === 'isle' || G.M.kind === 'dot') t.setAttribute('dy', G.phase === 'done' ? '-1.2em' : '-2.2em');
     G.labelLayer.append(t);
   }
   function hideLabels() {
@@ -880,12 +880,10 @@
     G.markers.push({ el, x, y });
     placeMarkers(G.u || 1);
   }
-  // crosshair circle around an answer (islands, towns), constant on-screen size
+  // soft halo highlighting an answer (islands, towns), constant on-screen size
   function addReticle([x, y], cls) {
-    const ticks = 'M0 -31V-14M0 14V31M-31 0H-14M14 0H31';
     const el = s('g', { class: 'reticle ' + cls }, s('g', { class: 'ret-in' },
-      s('circle', { class: 'halo', r: 21 }), s('path', { class: 'halo', d: ticks }),
-      s('circle', { class: 'ink', r: 21 }), s('path', { class: 'ink', d: ticks })));
+      s('circle', { class: 'glow', r: 21 }), s('circle', { class: 'disc', r: 16 })));
     G.labelLayer.insertBefore(el, G.labelLayer.firstChild);   // under the labels
     G.markers.push({ el, x, y });
     placeMarkers(G.u || 1);
