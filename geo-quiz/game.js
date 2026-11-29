@@ -707,6 +707,10 @@
       const u = upp();
       lastU = u;
       svg.style.setProperty('--u', u);
+      // names grow gently when zoomed in past the full-map view (x1.2 at 2x, x1.5 at 4x, max x1.9)
+      const r = rect();
+      const refU = r.width && r.height ? Math.max(D.view[2] / r.width, D.view[3] / r.height) : u;
+      svg.style.setProperty('--lz', Math.min(1.9, Math.max(1, Math.pow(refU / u, 0.3))).toFixed(3));
       patterns.forEach((p) => p.setAttribute('patternTransform', `${p.dataset.base} scale(${u})`.trim()));
       onChange(u);
     }

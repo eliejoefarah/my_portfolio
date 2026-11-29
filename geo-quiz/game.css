@@ -317,17 +317,17 @@
 /* labels: Amiri with a paper halo, constant on-screen size via --u */
 .gq-svg .lbl {
   font-family: var(--ar-serif); font-weight: 700;
-  font-size: calc(15px * var(--u));
+  font-size: calc(15px * var(--u) * var(--lz, 1));
   fill: var(--map-ink);
-  stroke: var(--map-paper); stroke-width: calc(4px * var(--u)); stroke-linejoin: round;
+  stroke: var(--map-paper); stroke-width: calc(4px * var(--u) * var(--lz, 1)); stroke-linejoin: round;
   paint-order: stroke; text-anchor: middle; dominant-baseline: middle;
   pointer-events: none;
 }
-.gq-svg .lbl.small { font-size: calc(12.5px * var(--u)); }
-.gq-svg .lbl.water { fill: var(--water-ink); font-size: calc(14px * var(--u)); }
+.gq-svg .lbl.small { font-size: calc(12.5px * var(--u) * var(--lz, 1)); }
+.gq-svg .lbl.water { fill: var(--water-ink); font-size: calc(14px * var(--u) * var(--lz, 1)); }
 .gq-svg .lbl.ok { fill: #24410f; }
 .gq-svg .lbl.bad { fill: #5a0000; }
-.gq-svg .lbl.sea { fill: var(--water-ink); font-size: calc(17px * var(--u)); letter-spacing: .04em; stroke-width: 0; font-weight: 400; }
+.gq-svg .lbl.sea { fill: var(--water-ink); font-size: calc(17px * var(--u) * var(--lz, 1)); letter-spacing: .04em; stroke-width: 0; font-weight: 400; }
 
 /* capital (markaz) star, drawn in screen pixels (its group is scaled by 1/zoom) */
 .gq-svg .cap-star { pointer-events: none; }
