@@ -13,10 +13,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="color-scheme" content="light dark" />
 <title>Elie-Joe Farah | Software Engineer</title>
-<meta name="description" content="Software engineer working on backends, database internals, and data systems, based in Brussels." />
+<meta name="description" content="Elie-Joe Farah builds software and data systems for energy research. Student researcher at EVERGi (VUB), based in Brussels." />
 <link rel="canonical" href="https://eliejoefarah.com/" />
 <meta property="og:title" content="Elie-Joe Farah | Software Engineer" />
-<meta property="og:description" content="Software engineer working on backends, database internals, and data systems, based in Brussels." />
+<meta property="og:description" content="Software and data systems for energy research. Student researcher at EVERGi (VUB), based in Brussels." />
 <meta property="og:image" content="https://eliejoefarah.com/og-preview.png" />
 <meta property="og:url" content="https://eliejoefarah.com/" />
 <meta property="og:type" content="website" />
@@ -36,8 +36,8 @@
     <div class="header-right">
       <nav class="top" id="site-nav" aria-label="Main">
         <a href="/#work">work</a>
-        <a href="/#experience">experience</a>
         <a href="/research/">research</a>
+        <a href="/#experience">experience</a>
         <a href="/lebanon/">lebanon</a>
         <a href="/#contact">contact</a>
       </nav>
@@ -72,8 +72,12 @@
     <div class="hero-grid">
       <div>
         <p class="lead">Software Engineer · Brussels, BE</p>
-        <h1><span class="name-lat">Elie-Joe<br>Farah</span></h1>
-        <p class="desc">I build backends, databases, and data systems, and I'm moving into renewable energy research. Currently a Master's student in computer science at the Université Libre de Bruxelles.</p>
+        <h1>
+          <span class="name-lat">Elie-Joe<br>Farah</span>
+          <span class="name-ar" lang="ar" dir="rtl">إيلي جو فرح</span>
+        </h1>
+        <p class="headline">Software and data systems for energy research.</p>
+        <p class="desc">Student researcher at EVERGi (VUB) and Master's student in computer science at the Université Libre de Bruxelles.</p>
         <div class="actions">
           <a class="btn primary" href="#work">View work</a>
           <a class="btn" href="/cv.pdf" download>Download CV</a>
@@ -92,7 +96,7 @@
       <div class="cell"><dt class="label">Focus</dt><dd>Systems / Data</dd></div>
       <div class="cell"><dt class="label">Research</dt><dd>Renewable Energy</dd></div>
       <div class="cell"><dt class="label">Based</dt><dd>Brussels, BE</dd></div>
-      <div class="cell"><dt class="label">Status</dt><dd>Open to work</dd></div>
+      <div class="cell"><dt class="label">Publications</dt><dd><a href="/research/rewind/">Int J LCA (2026)</a></dd></div>
     </dl>
   </div>
 </section>
@@ -103,23 +107,16 @@
     <h2 class="eyebrow sc" id="about-h"><span class="idx" aria-hidden="true">01</span>About</h2>
     <div class="prose about-grid">
       <div>
-        <p>I'm a software engineer working on backends, data modeling, and database systems, with a growing focus on renewable energy research. My BE is in Computer Engineering from the Lebanese American University (Dean's Honor List), and I'm now finishing a Master's in Computer Science &amp; Engineering at the Université Libre de Bruxelles.</p>
-        <p class="muted">So far I've worked across QA and testing, backend APIs, database internals, and analytical platforms — through three internships in Beirut and a set of personal projects. Outside work I read maps and walk them: cartography and hiking are how I spend most of my time away from a screen.</p>
+        <p>I build data systems and software for energy research. My BE is in Computer Engineering from the Lebanese American University (Dean's Honor List), and I'm doing a Master's in Computer Science &amp; Engineering at the Université Libre de Bruxelles.</p>
+        <p class="muted">Before that I did three internships in Beirut, in QA, backend development and hospital information systems. Outside work I read maps and walk them: cartography and hiking take up most of my time away from a screen.</p>
       </div>
       <div class="skillset">
         <div>
           <h3 class="sc">Software</h3>
           <ul class="chips">
-            <li class="chip">Java</li><li class="chip">Python</li><li class="chip">C++</li>
-            <li class="chip">React</li><li class="chip">Node.js</li><li class="chip">PostgreSQL</li>
-            <li class="chip">Machine Learning</li>
-          </ul>
-        </div>
-        <div>
-          <h3 class="sc">Hardware &amp; Systems</h3>
-          <ul class="chips">
-            <li class="chip">System Design</li><li class="chip">VHDL</li>
-            <li class="chip">Verilog</li><li class="chip">FPGA</li><li class="chip">Assembly</li>
+            <li class="chip">Python</li><li class="chip">Java</li><li class="chip">C++</li>
+            <li class="chip">PostgreSQL</li><li class="chip">React</li><li class="chip">Node.js</li>
+            <li class="chip">PyTorch</li><li class="chip">scikit-learn</li>
           </ul>
         </div>
       </div>
@@ -127,11 +124,140 @@
   </div>
 </section>
 
+<!-- SELECTED WORK -->
+<section id="work" aria-labelledby="work-h">
+  <div class="wrap">
+    <div class="row work-head">
+      <h2 class="eyebrow sc" id="work-h"><span class="idx" aria-hidden="true">02</span>Selected work</h2>
+    </div>
+    <div class="proj-list">
+
+      <article class="proj">
+        <div><span class="pno" aria-hidden="true">P—01</span><span class="ptype sc">Full-stack · Energy</span></div>
+        <div>
+          <h3><a href="/projects/batterylcatool/">BatteryLCATool</a></h3>
+          <div class="lines">
+            <p><span class="k">Problem</span>Battery life-cycle inventory data lived in Excel workbooks, with no version history or access control. The tool is for the manufacturers who supply that data and the admins who map it to ecoinvent.</p>
+            <p><span class="k">Built</span>A multi-tenant web platform with Excel import, revisions, row-level security, per-exchange validation, ecoinvent flow mapping and a Monte Carlo engine.</p>
+            <p><span class="k">Outcome</span>Running in production on Supabase Cloud, Railway and Vercel, with CI on GitHub Actions.</p>
+          </div>
+          <ul class="stack"><li>FastAPI</li><li>PostgreSQL</li><li>Supabase</li><li>React</li><li>TypeScript</li><li>NumPy/SciPy</li></ul>
+          <a class="plink" href="/projects/batterylcatool/">Case study<span class="visually-hidden">: BatteryLCATool</span> →</a>
+        </div>
+      </article>
+
+      <article class="proj">
+        <div><span class="pno" aria-hidden="true">P—02</span><span class="ptype sc">Database internals · C</span></div>
+        <div>
+          <h3><a href="/projects/dna-extension/">PostgreSQL DNA Extension</a></h3>
+          <div class="lines">
+            <p><span class="k">Problem</span>PostgreSQL has no type for DNA. Stored as text, a sequence takes a byte per base and k-mer searches scan every row. Built for a database course at ULB.</p>
+            <p><span class="k">Built</span>With two classmates, a C extension that adds <i>dna</i>, <i>kmer</i> and <i>qkmer</i> types, k-mer generation, and an SP-GiST trie index for exact, prefix and pattern queries.</p>
+            <p><span class="k">Outcome</span>Sequences are stored at 2 bits per base, and k-mer lookups can use the index directly from SQL.</p>
+          </div>
+          <ul class="stack"><li>C</li><li>PostgreSQL</li><li>SP-GiST</li></ul>
+          <a class="plink" href="/projects/dna-extension/">Case study<span class="visually-hidden">: PostgreSQL DNA Extension</span> →</a>
+        </div>
+      </article>
+
+      <article class="proj">
+        <div><span class="pno" aria-hidden="true">P—03</span><span class="ptype sc">Machine learning · Forecasting</span></div>
+        <div>
+          <h3><a href="/projects/narx-forecasting/">NARX Forecasting</a></h3>
+          <div class="lines">
+            <p><span class="k">Problem</span>Forecast a nonlinear system with two outputs many steps ahead, where each prediction feeds the next one and errors build up. A machine learning course project at ULB.</p>
+            <p><span class="k">Built</span>With two classmates, a pipeline that selects the lag structure, compares four multi-step strategies, and ends in an ensemble of PyTorch MLPs.</p>
+            <p><span class="k">Outcome</span>The recursive strategy gave the lowest error on both simulated test systems, so the final model uses it. <span class="todo">TODO: final NMSE on the real data</span></p>
+          </div>
+          <ul class="stack"><li>Python</li><li>PyTorch</li><li>scikit-learn</li><li>Time series</li></ul>
+          <a class="plink" href="/projects/narx-forecasting/">Case study<span class="visually-hidden">: NARX Forecasting</span> →</a>
+        </div>
+      </article>
+
+      <article class="proj">
+        <div><span class="pno" aria-hidden="true">P—04</span><span class="ptype sc">Compiler · Java</span></div>
+        <div>
+          <h3><a href="/projects/yalcc-compiler/">yaLcc Compiler</a></h3>
+          <div class="lines">
+            <p><span class="k">Problem</span>Compile yaLcc, a small teaching language, from source code to LLVM IR. A compilers course project at ULB.</p>
+            <p><span class="k">Built</span>With a classmate, a JFlex lexer, an LL(1) parser whose First/Follow sets and action table are generated from the grammar file, LaTeX parse trees, and an LLVM IR generator.</p>
+            <p><span class="k">Outcome</span>Programs with loops, conditionals and input/output (a five-number sort, for example) compile to LLVM IR; invalid programs stop with an error that gives its position.</p>
+          </div>
+          <ul class="stack"><li>Java</li><li>JFlex</li><li>LL(1) parsing</li><li>LLVM IR</li></ul>
+          <a class="plink" href="/projects/yalcc-compiler/">Case study<span class="visually-hidden">: yaLcc Compiler</span> →</a>
+        </div>
+      </article>
+
+      <article class="proj">
+        <div><span class="pno" aria-hidden="true">P—05</span><span class="ptype sc">EdTech · Applied AI</span></div>
+        <div>
+          <h3><a href="/projects/ai-course-platform/">AI Course Platform</a></h3>
+          <div class="lines">
+            <p><span class="k">Problem</span><span class="todo">TODO: the problem and who it was for</span></p>
+            <p><span class="k">Built</span>A web platform (React, Node.js) that uses the OpenAI API to work with course material.</p>
+            <p><span class="k">Outcome</span><span class="todo">TODO: one concrete outcome</span></p>
+          </div>
+          <ul class="stack"><li>React</li><li>Node.js</li><li>OpenAI API</li></ul>
+          <a class="plink" href="/projects/ai-course-platform/">Case study<span class="visually-hidden">: AI Course Platform</span> →</a>
+        </div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<!-- RESEARCH -->
+<section id="research" aria-labelledby="research-h">
+  <div class="wrap row">
+    <h2 class="eyebrow sc" id="research-h"><span class="idx" aria-hidden="true">03</span>Research</h2>
+    <div class="pub-list">
+
+      <article class="pub">
+        <div class="py">2026 · Journal article · Open access</div>
+        <h3 class="pt"><a href="/research/rewind/">Integrating geographic data into life cycle assessment: a spatial analysis of European wind turbines</a></h3>
+        <p class="pm">Huber D, <b>Farah EJ</b>, Lavigne Philippot M, Ramirez Camargo L, Coosemans T, Messagie M. <i>The International Journal of Life Cycle Assessment</i> 31:211.</p>
+        <p class="summary">REWIND is a turbine-specific LCA model that assessed 77,552 wind turbines (160 GW, 38 countries) across six environmental impact categories. Impacts are driven mainly by material demand and design choices, and turbines modelled with floating semi-submersible foundations show higher impacts per kWh than monopiles despite being larger.</p>
+        <div class="highlight">
+          <span class="sc">My part</span>
+          <p>Cut the evaluation of Denmark's 4,328 turbines from an estimated ~32 hours to about 20 seconds, setup included.</p>
+        </div>
+        <ul class="btn-row" aria-label="Links for this paper">
+          <li><a class="btn sm" href="https://doi.org/10.1007/s11367-026-02781-3">Paper</a></li>
+          <li><a class="btn sm" href="https://github.com/EVERGi/ReWind">Code</a></li>
+          <li><a class="btn sm" href="https://doi.org/10.5281/zenodo.22043427">Data</a></li>
+          <li><a class="btn sm" href="https://map.wimby.eu">Live demo</a></li>
+          <li><button type="button" class="btn sm" data-cite aria-expanded="false" aria-controls="cite-home">Cite</button></li>
+        </ul>
+        <div class="cite" id="cite-home" hidden>
+          <div class="cite-box">
+            <p data-cite-text>Huber D, Farah EJ, Lavigne Philippot M, Ramirez Camargo L, Coosemans T, Messagie M (2026). Integrating geographic data into life cycle assessment: a spatial analysis of European wind turbines. The International Journal of Life Cycle Assessment 31:211. https://doi.org/10.1007/s11367-026-02781-3</p>
+            <div class="btn-row">
+              <button type="button" class="btn sm" data-cite-copy>Copy citation</button>
+              <a class="btn sm" href="/research/rewind/huber2026rewind.bib" download>Download .bib</a>
+              <span class="cite-status" data-cite-status role="status"></span>
+            </div>
+          </div>
+        </div>
+        <p><a class="plink" href="/research/rewind/">Case study<span class="visually-hidden">: REWIND</span> →</a></p>
+      </article>
+
+      <article class="pub">
+        <div class="py">Master's thesis · ULB · Expected June 2027</div>
+        <h3 class="pt">Price Signals for Shifting the Electricity Demand of Electrified Belgian Dwellings</h3>
+        <p class="summary">Designing a price-signal algorithm that steers heat pumps, water heaters and EV chargers in 500 simulated Belgian dwellings toward periods of high renewable output, while accounting for forecast uncertainty. I built the experiment harness and an emissions pipeline that combines ENTSO-E generation-mix data with sourced emission factors to measure grid carbon intensity across the dwelling fleet.</p>
+        <p><span class="tag">In progress</span></p>
+      </article>
+
+      <p><a class="plink" href="/research/">All research →</a></p>
+    </div>
+  </div>
+</section>
+
 <!-- EXPERIENCE -->
 <section id="experience" aria-labelledby="experience-h">
   <div class="wrap row">
-    <h2 class="eyebrow sc" id="experience-h"><span class="idx" aria-hidden="true">02</span>Experience</h2>
-    <div class="xp-list">
+    <h2 class="eyebrow sc" id="experience-h"><span class="idx" aria-hidden="true">04</span>Experience</h2>
+    <div>
       <div class="xp">
         <div class="when">Sep 2026 – Present</div>
         <h3>Student Researcher (Software Development)</h3>
@@ -142,109 +268,13 @@
           <li>Deployed the tools on a VUB VM with Docker and systemd, and worked with researchers and the external vendor on data formats and bug reports.</li>
         </ul>
       </div>
-      <div class="xp">
-        <div class="when">Jun 2025 – Jul 2025</div>
-        <h3>QA Intern</h3>
-        <div class="co">FOO · Beirut</div>
+      <div class="earlier">
+        <h3 class="sc">Earlier</h3>
         <ul>
-          <li>Ran 2,500+ mobile and web test cases and caught regressions before they reached production.</li>
-          <li>Filed 25+ critical bugs in Jira, improving coverage and workflow clarity.</li>
+          <li><span class="when">Jun – Jul 2025</span><span class="what"><b>QA Intern, FOO</b>, Beirut. Ran 2,500+ mobile and web test cases and filed 25+ critical bugs in Jira.</span></li>
+          <li><span class="when">Jun – Aug 2024</span><span class="what"><b>Software Dev &amp; QA Intern, ITG · ITB</b>, Beirut. Built a PHP/Laravel backend demo with a REST API and authentication.</span></li>
+          <li><span class="when">Jun – Aug 2023</span><span class="what"><b>Hospital Info System Intern, Hôtel-Dieu de France</b>, Beirut. Wrote and optimized SAP/Oracle SQL reports for clinical analytics.</span></li>
         </ul>
-      </div>
-      <div class="xp">
-        <div class="when">Jun 2024 – Aug 2024</div>
-        <h3>Software Dev &amp; QA Intern</h3>
-        <div class="co">ITG · ITB · Beirut</div>
-        <ul>
-          <li>Built a PHP/Laravel backend demo with a REST API and authentication.</li>
-          <li>Did data-driven testing and found 20+ major issues.</li>
-        </ul>
-      </div>
-      <div class="xp">
-        <div class="when">Jun 2023 – Aug 2023</div>
-        <h3>Hospital Info System Intern</h3>
-        <div class="co">Hôtel-Dieu de France · Beirut</div>
-        <ul>
-          <li>Wrote SAP/Oracle SQL reports for clinical analytics and optimized the queries behind them.</li>
-        </ul>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- PROJECTS -->
-<section id="work" aria-labelledby="work-h">
-  <div class="wrap">
-    <div class="row" style="margin-bottom:30px;">
-      <h2 class="eyebrow sc" id="work-h"><span class="idx" aria-hidden="true">03</span>Selected work</h2><div></div>
-    </div>
-    <div class="proj-list">
-      <article class="proj">
-        <div><span class="pno" aria-hidden="true">P—01</span><span class="ptype sc">Full-stack · Energy</span></div>
-        <div>
-          <h3>BatteryLCATool</h3>
-          <div class="lines"><p>A multi-tenant platform for battery life-cycle inventory modeling. Manufacturers enter process inventories by hand or import them from three Excel formats, with revision control and role-based access enforced by Supabase Auth and PostgreSQL Row-Level Security. An async FastAPI pipeline persists processes and exchanges atomically and runs a parametric validation engine that tracks issues per exchange; admins map flows to the ecoinvent database with trigram search and export VUB-format workbooks. It includes a Monte Carlo engine with parameterized uncertainty distributions and Spearman correlation sensitivity analysis. Runs in production on Supabase Cloud, Railway and Vercel with GitHub Actions CI, and is being migrated to a self-hosted VUB VM (Docker Compose, self-hosted Supabase, TLS reverse proxy).</p></div>
-          <ul class="stack"><li>FastAPI</li><li>PostgreSQL</li><li>Supabase</li><li>React</li><li>TypeScript</li><li>NumPy/SciPy</li><li>Docker</li></ul>
-          <a class="plink" href="/battery-lca.html">View project →</a>
-        </div>
-      </article>
-      <article class="proj">
-        <div><span class="pno" aria-hidden="true">P—02</span><span class="ptype sc">Machine learning · Forecasting</span></div>
-        <div>
-          <h3>Multi-Step Forecasting of Nonlinear Systems (NARX)</h3>
-          <div class="lines"><p>A system identification pipeline for a two-output nonlinear (NARX) system. A wrapper-based grid search with time-series cross-validation selects the lag structure, checked against simulated systems with known dynamics. Recursive, Direct, DirRec and DIRMO multi-step strategies are compared against tuned Gradient Boosting and Ridge baselines in a scikit-learn pipeline with custom scaling and predictor steps that avoid data leakage. The final model is a PyTorch MLP ensemble that forecasts both outputs together with the recursive strategy, trained with AdamW, cosine annealing and Gaussian input-noise injection to limit error build-up.</p></div>
-          <ul class="stack"><li>Python</li><li>PyTorch</li><li>scikit-learn</li><li>Time Series</li></ul>
-        </div>
-      </article>
-      <article class="proj">
-        <div><span class="pno" aria-hidden="true">P—03</span><span class="ptype sc">Database internals · C</span></div>
-        <div>
-          <h3>PostgreSQL DNA Extension</h3>
-          <div class="lines"><p>A PostgreSQL extension in C that adds native DNA sequence types with bit-packed storage (2 bits per nucleotide) and k-mer substring indexing through an SP-GiST trie. You get typed DNA columns, alignment queries, and index-accelerated k-mer lookups directly in SQL.</p></div>
-          <ul class="stack"><li>C</li><li>PostgreSQL</li><li>Database Internals</li></ul>
-          <a class="plink" href="https://github.com/eliejoefarah/Dna_PostgreSQL_Extension" rel="noopener">View source →</a>
-        </div>
-      </article>
-      <article class="proj">
-        <div><span class="pno" aria-hidden="true">P—04</span><span class="ptype sc">Compiler · Java</span></div>
-        <div>
-          <h3>yaLcc Compiler</h3>
-          <div class="lines"><p>A compiler for a C-like language, built from scratch in Java. Lexical analysis with JFlex feeds a recursive descent parser, a symbol table with type checking, and IR code generation. Handles functions, control flow, arrays, and structs.</p></div>
-          <ul class="stack"><li>Java</li><li>Compiler Design</li><li>JFlex</li></ul>
-          <a class="plink" href="https://github.com/eliejoefarah/CompilerProjectULB" rel="noopener">View source →</a>
-        </div>
-      </article>
-      <article class="proj">
-        <div><span class="pno" aria-hidden="true">P—05</span><span class="ptype sc">EdTech · Applied AI</span></div>
-        <div>
-          <h3>AI Course Platform</h3>
-          <div class="lines"><p>An educational platform using generative AI to create personalized course content and quizzes. Deployed and tested in a real classroom, where environmental and interaction data were collected through sensors on a Raspberry Pi and sent over a REST API, enabling context-aware learning experiences.</p></div>
-          <ul class="stack"><li>React</li><li>Node.js</li><li>OpenAI API</li><li>Raspberry Pi</li><li>REST API</li></ul>
-        </div>
-      </article>
-    </div>
-  </div>
-</section>
-
-<!-- RESEARCH -->
-<section id="research" aria-labelledby="research-h">
-  <div class="wrap row">
-    <h2 class="eyebrow sc" id="research-h"><span class="idx" aria-hidden="true">04</span>Research</h2>
-    <div class="pub-list">
-      <div class="pub">
-        <div class="py">2025 – present · Master's thesis, ULB</div>
-        <h3 class="pt">Price Signals for Shifting the Electricity Demand of Electrified Belgian Dwellings</h3>
-        <p class="pm">E-J. Farah. Université Libre de Bruxelles.</p>
-        <p class="summary">Designing a price-signal algorithm that steers heat pumps, water heaters and EV chargers in 500 simulated Belgian dwellings toward periods of high renewable output, while accounting for forecast uncertainty. Built the experiment harness and an emissions pipeline that combines ENTSO-E generation-mix data with sourced emission factors to measure grid carbon intensity across the dwelling fleet.</p>
-        <ul class="stack"><li>Python</li><li>ENTSO-E</li><li>Demand Response</li><li>Simulation</li><li>Energy Systems</li></ul>
-        <p><span class="tag">In progress</span></p>
-      </div>
-      <div class="pub">
-        <div class="py">2026 · Submitted</div>
-        <h3 class="pt">REWIND: European Wind Fleet LCA</h3>
-        <p class="pm">E-J. Farah, co-authors. International Journal of Life Cycle Assessment.</p>
-        <p class="summary">A co-authored study introducing REWIND, a life-cycle assessment model that estimates the environmental impact of every wind turbine installed in Europe (77,552 of them) from each turbine's own size and location rather than country-level averages.</p>
-        <p><span class="tag">Submitted</span></p>
       </div>
     </div>
   </div>
@@ -256,7 +286,7 @@
     <h2 class="eyebrow sc" id="contact-h"><span class="idx" aria-hidden="true">05</span>Contact</h2>
     <div>
       <p class="big">Get in touch</p>
-      <p>I'm looking for new opportunities. Email is the best way to reach me.</p>
+      <p>Email is the best way to reach me.</p>
       <ul class="links">
         <li><a href="mailto:eliejoefarah@gmail.com">Email</a></li>
         <li><a href="https://www.linkedin.com/in/elie-joe-farah-7b1586230/" rel="noopener">LinkedIn</a></li>

@@ -426,6 +426,7 @@ h2.eyebrow {
 @media (max-width: 560px) { .earlier li { grid-template-columns: 1fr; } }
 
 /* ---------- Project cards ---------- */
+.work-head { margin-bottom: 28px; }
 .proj-list { display: grid; gap: 0; }
 .proj {
   border-top: 1px solid var(--rule); padding: 32px 0;
