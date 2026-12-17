@@ -359,7 +359,9 @@ h2.eyebrow {
 .hero h1 .name-lat > span:last-child  { grid-area: 2 / 1; }
 .hero h1 .name-ar > span:first-child  { grid-area: 1 / 2; }
 .hero h1 .name-ar > span:last-child   { grid-area: 2 / 2; }
-.hero h1 .name-ar > span { justify-self: end; font-weight: 400; letter-spacing: 0; color: var(--accent); }
+.hero h1 .name-ar > span { justify-self: end; font-weight: 400; letter-spacing: 0; color: var(--accent);
+  /* Amiri's baseline reads low beside Source Serif; lift it to line up optically. */
+  position: relative; top: -.07em; }
 .hero .headline {
   font-size: clamp(1.375rem, 1rem + 1.2vw, 2rem);
   line-height: 1.3;
