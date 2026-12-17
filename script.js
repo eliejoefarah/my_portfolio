@@ -29,10 +29,13 @@
   var here = location.pathname.replace(/index\.html$/, '');
   var all = Array.prototype.slice.call(document.querySelectorAll('nav.top a'));
   var sectionLinks = [];
+  // Pages that belong to a home-page section: its menu item stays lit on them.
+  var owner = { '#work': '/projects/', '#research': '/research/', '#lebanon': '/lebanon/' };
 
   all.forEach(function (a) {
     var path = a.pathname.replace(/index\.html$/, '');
-    if (a.hash && path === here) sectionLinks.push(a);
+    if (a.hash && path === '/' && owner[a.hash] && here.indexOf(owner[a.hash]) === 0) a.classList.add('active');
+    else if (a.hash && path === here) sectionLinks.push(a);
     else if (!a.hash && path === here) a.setAttribute('aria-current', 'page');
     else if (!a.hash && path !== '/' && here.indexOf(path) === 0) a.classList.add('active');
   });
