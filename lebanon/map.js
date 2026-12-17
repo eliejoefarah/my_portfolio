@@ -89,7 +89,8 @@
       '<div class="pcard-body">' +
       '<h2 id="pc-' + i + '" tabindex="-1">' + place + '</h2>' +
       (p.date ? '<p class="pcard-date"><time datetime="' + esc(p.date) + '">' + fmtDate(p.date) + '</time></p>' : '') +
-      '<p class="coord">' + fmtCoord(p.lat, p.lng) + '</p>' +
+      '<p class="coord">' + (p.approx ? '<span title="Approximate: the landmark, not where the photo was taken">≈ </span>' : '') +
+        fmtCoord(p.lat, p.lng) + (p.approx ? '<span class="visually-hidden"> (approximate)</span>' : '') + '</p>' +
       (p.caption ? '<p class="pcard-cap">' + esc(p.caption) + '</p>' : '') +
       '</div></article>';
   }

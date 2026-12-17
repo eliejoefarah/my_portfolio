@@ -17,12 +17,13 @@ For every JPEG/PNG/WebP in the source folder it:
 
 Name each photo after its place and that name becomes its "place": "Byblos.jpg"
 -> "Byblos". Add a number for several photos of one place ("Byblos 2.jpg",
-"Byblos (2).jpg"). Camera names such as IMG_1234.JPG get no place.
+"Byblos (2).jpg"); "DowntownBeirut.jpg" reads as "Downtown Beirut". Camera names such as IMG_1234.JPG get no place.
 
 Manual edits survive re-runs: for an entry that already exists in trips.json, any
 non-empty field you set (place, caption, alt, lat, lng, date) is kept as is. To
 re-read a value from EXIF, delete that field (or set it to null) and re-run.
-Photos with no GPS are listed at the end; add "lat" and "lng" to their entries by hand.
+Photos with no GPS are listed at the end; add "lat" and "lng" to their entries by hand,
+and "approx": true if the point is the landmark rather than where you stood.
 
 The source folder is not published (photos-src/ is gitignored): the originals carry
 exact GPS and camera metadata.
@@ -47,7 +48,7 @@ LAND_SVG = ROOT / "img" / "lebanon-outline.svg"
 DISPLAY_EDGE = 1200
 THUMB_SIZE = 200
 COORD_DECIMALS = 5          # ~1 m; lower it to blur exact spots
-EDITABLE = ("place", "caption", "alt", "lat", "lng", "date")
+EDITABLE = ("place", "caption", "alt", "lat", "lng", "date", "approx")
 EXTS = {".jpg", ".jpeg", ".png", ".webp"}
 try:  # iPhone HEIC photos, if pillow-heif is installed (pip install pillow-heif)
     from pillow_heif import register_heif_opener
@@ -63,6 +64,7 @@ def place_from_name(stem):
     if CAMERA_NAME.fullmatch(stem):
         return None
     name = re.sub(r"[\s_-]*(\(\d+\)|\d+)$", "", stem).replace("_", " ").strip()
+    name = re.sub(r"(?<=[a-z])(?=[A-Z])", " ", name)  # DowntownBeirut -> Downtown Beirut
     return name or None
 
 GPS_IFD, EXIF_IFD = 0x8825, 0x8769
@@ -214,6 +216,7 @@ def main():
             "place": place_from_name(path.stem),
             "caption": None,
             "alt": None,
+            "approx": None,
         }
         prev = old.get(pid, {})
         for key in EDITABLE:

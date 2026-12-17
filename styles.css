@@ -341,18 +341,25 @@ h2.eyebrow {
   letter-spacing: -.02em;
   margin: 0 0 26px;
 }
-.hero h1 .name-lat { display: block; }
-/* Arabic name: a secondary line. Amiri sits optically larger than Latin at the same
-   size, so it is set at roughly a third of the Latin name and given extra line height. */
-.hero h1 .name-ar {
-  display: block;
+/* Name lockup: English reads left to right and Arabic right to left, so the Arabic
+   name sits to the right of the English one, on the baseline of "Farah". If the
+   column is too narrow it wraps below, flush right. */
+.hero h1 {
+  display: flex; flex-wrap: wrap; column-gap: .22em;
+  align-items: flex-end; align-items: last baseline;
   width: fit-content;
+}
+.hero h1 .name-lat { display: block; white-space: nowrap; }
+/* Amiri sits optically larger than Latin at the same size, so it is set at about a
+   third of the Latin name. */
+.hero h1 .name-ar {
+  margin-left: auto;
+  white-space: nowrap;
   font-weight: 400;
-  font-size: max(1.625rem, .33em);
-  line-height: 1.5;
+  font-size: max(1.5rem, .3em);
+  line-height: 1.2;
   letter-spacing: 0;
   color: var(--accent);
-  margin-top: .3em;
 }
 .hero .headline {
   font-size: clamp(1.375rem, 1rem + 1.2vw, 2rem);
