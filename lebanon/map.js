@@ -314,7 +314,10 @@
   }
   function markCaza(i) {
     var c = i != null && i >= 0 && photos[i] ? photos[i].caza : null;
-    if (c) selPath.setAttribute('d', c.getAttribute('d'));
+    if (c) {
+      selPath.setAttribute('d', c.getAttribute('d'));
+      svg.style.setProperty('--sel-gov', getComputedStyle(c).getPropertyValue('--gov').trim());
+    }
     selPath.toggleAttribute('hidden', !c);
   }
 

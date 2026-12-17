@@ -43,9 +43,12 @@ body.map-page { height: 100vh; height: 100dvh; display: flex; flex-direction: co
 .lb-cazas .g-nabatieh { --gov: #0a8a3a; }   /* the game has #635b5b; a green here, less grey */
 
 /* The district of the open photo, marked as the secret game marks a clicked district:
-   diagonal hatching on plain land and a 2px border. map.js keeps the hatching 5px apart
+   diagonal hatching and a 2px border, over a darker shade of the district's own colour
+   (map.js sets --sel-gov). map.js keeps the hatching 5px apart
    at any zoom. */
-.lb-hatch-bg { fill: var(--lb-paper); }
+.lb-hatch-bg { fill: color-mix(in srgb, var(--sel-gov, transparent) var(--sel-tint), var(--lb-paper)); }
+#map-svg { --sel-tint: 42%; }
+:root[data-theme="dark"] #map-svg { --sel-tint: 48%; }
 .lb-hatch-line { stroke: var(--lb-ink); stroke-width: 1.3; }
 .lb-sel { fill: url(#lb-hatch); stroke: var(--lb-ink); stroke-width: 2; stroke-linejoin: round; }
 .lb-sel[hidden] { display: none; }
