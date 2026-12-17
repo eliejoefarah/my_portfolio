@@ -478,6 +478,7 @@ h2.eyebrow {
   max-width: var(--measure);
 }
 .highlight p { margin: 0; }
+.highlight p + p { margin-top: 8px; }
 .highlight .sc { display: block; font-size: var(--fs-sm); }
 
 /* Cite panel */

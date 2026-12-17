@@ -1,0 +1,5 @@
+# GitHub Pages: files kept in the repo but not published on the site.
+exclude:
+  - main.tex
+  - tools/
+  - README.md
