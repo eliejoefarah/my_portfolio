@@ -71,7 +71,7 @@
   </section>
 
   <section class="cs" aria-labelledby="built">
-    <h2 id="built">What I built</h2>
+    <h2 id="built">What we built</h2>
     <div class="cs-body">
 
       <ul>
@@ -110,7 +110,16 @@ store i32 %t2, i32* %z
 call i32 (i8*, ...) @printf(…, i32 %t3)
 ret i32 0
 }</code></pre>
-      <figure class="fig"><div class="slot" role="img" aria-label="Image placeholder: Parse tree of a small program, exported to LaTeX by the parser"><b>TODO · figure</b><span>Parse tree of a small program, exported to LaTeX by the parser</span></div></figure>
+      <figure class="diagram wide">
+        <svg viewBox="0 0 667 398" role="img" aria-labelledby="pt-cap">
+  <g class="d-line"><path d="M334.6 25.0 L19.4 49.0"/><path d="M334.6 25.0 L62.1 49.0"/><path d="M334.6 25.0 L96.6 49.0"/><path d="M334.6 25.0 L411.9 49.0"/><path d="M411.9 71.0 L217.2 95.0"/><path d="M217.2 117.0 L217.2 141.0"/><path d="M217.2 163.0 L117.0 187.0"/><path d="M217.2 163.0 L135.8 187.0"/><path d="M217.2 163.0 L317.4 187.0"/><path d="M317.4 209.0 L218.7 233.0"/><path d="M218.7 255.0 L179.6 279.0"/><path d="M179.6 301.0 L179.6 325.0"/><path d="M218.7 255.0 L257.8 279.0"/><path d="M257.8 301.0 L257.8 325.0"/><path d="M317.4 209.0 L416.1 233.0"/><path d="M416.1 255.0 L311.1 279.0"/><path d="M416.1 255.0 L394.0 279.0"/><path d="M394.0 301.0 L354.9 325.0"/><path d="M354.9 347.0 L354.9 371.0"/><path d="M394.0 301.0 L433.1 325.0"/><path d="M433.1 347.0 L433.1 371.0"/><path d="M416.1 255.0 L521.0 279.0"/><path d="M521.0 301.0 L521.0 325.0"/><path d="M411.9 71.0 L573.0 95.0"/><path d="M411.9 71.0 L606.6 95.0"/><path d="M606.6 117.0 L606.6 141.0"/><path d="M334.6 25.0 L649.8 49.0"/></g>
+  <g class="d-box"><rect x="149.2" y="279.0" width="60.7" height="22"/><rect x="218.0" y="279.0" width="79.7" height="22"/><rect x="179.7" y="233.0" width="78.0" height="22"/><rect x="324.6" y="325.0" width="60.7" height="22"/><rect x="393.3" y="325.0" width="79.7" height="22"/><rect x="355.0" y="279.0" width="78.0" height="22"/><rect x="481.0" y="279.0" width="80.0" height="22"/><rect x="376.0" y="233.0" width="80.0" height="22"/><rect x="278.2" y="187.0" width="78.3" height="22"/><rect x="191.0" y="141.0" width="52.4" height="22"/><rect x="177.7" y="95.0" width="79.0" height="22"/><rect x="584.9" y="95.0" width="43.3" height="22"/><rect x="390.2" y="49.0" width="43.3" height="22"/><rect x="302.4" y="3.0" width="64.4" height="22"/></g>
+  <g class="d-txt" text-anchor="middle" font-size="13"><text x="179.6" y="294.5">A_Atom</text><text x="257.8" y="294.5">P_ExpArith'</text><text x="218.7" y="248.5">P_ExpArith</text><text x="354.9" y="340.5">A_Atom</text><text x="433.1" y="340.5">P_ExpArith'</text><text x="394.0" y="294.5">P_ExpArith</text><text x="521.0" y="294.5">S_ExpArith'</text><text x="416.1" y="248.5">S_ExpArith'</text><text x="317.4" y="202.5">S_ExpArith</text><text x="217.2" y="156.5">Assign</text><text x="217.2" y="110.5">Instruction</text><text x="606.6" y="110.5">Code</text><text x="411.9" y="64.5">Code</text><text x="334.6" y="18.5">Program</text></g>
+  <g class="d-tok" text-anchor="middle" font-size="14"><text x="19.4" y="64.5">Prog</text><text x="62.1" y="64.5">Demo</text><text x="96.6" y="64.5">Is</text><text x="117.0" y="202.5">y</text><text x="135.8" y="202.5">=</text><text x="179.6" y="340.5">x</text><text x="311.1" y="294.5">+</text><text x="354.9" y="386.5">1</text><text x="573.0" y="110.5">;</text><text x="649.8" y="64.5">End</text></g>
+  <g class="d-cap" text-anchor="middle" font-size="13"><text x="257.8" y="340.5">ε</text><text x="433.1" y="386.5">ε</text><text x="521.0" y="340.5">ε</text><text x="606.6" y="156.5">ε</text></g>
+</svg>
+        <figcaption id="pt-cap">Parse tree for <code>Prog Demo Is y = x + 1; End</code>, drawn from the tree the parser exports to LaTeX. Boxes are grammar variables, crimson symbols are tokens, and ε marks an empty production.</figcaption>
+      </figure>
     </div>
   </section>
 

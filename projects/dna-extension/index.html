@@ -57,7 +57,7 @@
     <p class="plabel sc"><span aria-hidden="true">P—02 · </span>Database internals · C</p>
     <h1>PostgreSQL DNA Extension</h1>
     <p class="pitch">A PostgreSQL extension in C that adds DNA sequence and k-mer types with compact storage, k-mer functions and operators, and an SP-GiST index for k-mer queries.</p>
-    <p class="meta">Course project for Database Systems Architecture (INFO-H417), ULB, 2025–2026. Built in a team of three. <span class="todo">TODO: which parts were mine</span></p>
+    <p class="meta">Course project for Database Systems Architecture (INFO-H417), ULB, 2025–2026. Built as a group of four students.</p>
     <ul class="stack" aria-label="Stack"><li>C</li><li>PostgreSQL</li><li>SP-GiST</li><li>Docker</li></ul>
   </header>
 
@@ -71,7 +71,7 @@
   </section>
 
   <section class="cs" aria-labelledby="built">
-    <h2 id="built">What I built</h2>
+    <h2 id="built">What we built</h2>
     <div class="cs-body">
 
       <ul>
@@ -132,9 +132,9 @@ SELECT id, kmer FROM kmers WHERE kmer ^@ 'ACG';</code></pre>
 
       <ul>
         <li>Sequences take 2 bits per base instead of 8 as text.</li>
-        <li><span class="todo">TODO: measured query times with and without the SP-GiST index (EXPLAIN ANALYZE)</span></li>
+        <li>A <i>kmer</i> takes 9 bytes and a <i>qkmer</i> 17, whatever the text length.</li>
+        <li>Equality, prefix and pattern queries can use the SP-GiST index; the test script checks each one with <code>EXPLAIN ANALYZE</code>.</li>
       </ul>
-      <figure class="fig"><div class="slot" role="img" aria-label="Image placeholder: EXPLAIN ANALYZE output showing the SP-GiST index scan"><b>TODO · screenshot</b><span>EXPLAIN ANALYZE output showing the SP-GiST index scan</span></div></figure>
     </div>
   </section>
 

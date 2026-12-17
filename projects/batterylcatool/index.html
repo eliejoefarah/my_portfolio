@@ -103,7 +103,48 @@
         <li><b>Deployment:</b> the API and a Caddy server for the frontend run as Docker containers next to a self-hosted Supabase stack on a VUB virtual machine. Caddy routes <code>/api</code> to FastAPI and the auth, REST, storage and function paths to Supabase.</li>
         <li><b>CI:</b> GitHub Actions runs lint and tests for the frontend, and the API tests against a PostgreSQL 15 service container, on every push.</li>
       </ul>
-      <figure class="fig"><div class="slot" role="img" aria-label="Image placeholder: Architecture diagram: browser, Caddy, FastAPI, Supabase (PostgreSQL, Auth, Storage, Edge Functions)"><b>TODO · diagram</b><span>Architecture diagram: browser, Caddy, FastAPI, Supabase (PostgreSQL, Auth, Storage, Edge Functions)</span></div></figure>
+      <figure class="diagram wide">
+        <svg viewBox="0 0 680 280" role="img" aria-labelledby="arch-cap">
+  <defs><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="d-head" d="M0 0 L8 4 L0 8 z"/></marker></defs>
+  <g class="d-frame"><rect x="238" y="14" width="434" height="258"/></g>
+  <text class="d-cap" x="250" y="34" font-size="13">VUB virtual machine (Docker Compose)</text>
+  <g class="d-box">
+    <rect x="8" y="122" width="92" height="40"/>
+    <rect x="124" y="122" width="96" height="40"/>
+    <rect x="254" y="122" width="96" height="40"/>
+    <rect x="404" y="54" width="112" height="40"/>
+    <rect x="404" y="190" width="112" height="40"/>
+    <rect x="546" y="178" width="114" height="64"/>
+  </g>
+  <g class="d-acc"><rect x="546" y="54" width="114" height="40"/></g>
+  <g class="d-txt" text-anchor="middle" font-size="14">
+    <text x="54" y="147">Browser</text>
+    <text x="172" y="140">F5</text>
+    <text x="302" y="140">Caddy</text>
+    <text x="460" y="79">FastAPI</text>
+    <text x="460" y="208">Supabase</text><text x="460" y="224">gateway</text>
+    <text x="603" y="79">PostgreSQL</text>
+    <text x="603" y="198">Auth · REST</text><text x="603" y="216">Storage</text><text x="603" y="234">Edge Functions</text>
+  </g>
+  <g class="d-cap" text-anchor="middle" font-size="12">
+    <text x="172" y="155">TLS</text>
+    <text x="302" y="155">frontend</text>
+    <text x="372" y="98" text-anchor="end">/api</text>
+    <text x="368" y="194" text-anchor="end">/auth /rest</text><text x="368" y="208" text-anchor="end">/storage /functions</text>
+  </g>
+  <g class="d-line">
+    <path d="M100 142 H122" marker-end="url(#ah)"/>
+    <path d="M220 142 H252" marker-end="url(#ah)"/>
+    <path d="M350 132 L402 82" marker-end="url(#ah)"/>
+    <path d="M350 152 L402 204" marker-end="url(#ah)"/>
+    <path d="M460 94 V188" marker-end="url(#ah)"/>
+    <path d="M516 210 H544" marker-end="url(#ah)"/>
+    <path d="M603 178 V96" marker-end="url(#ah)"/>
+  </g>
+</svg>
+
+        <figcaption id="arch-cap">The VUB deployment. Caddy serves the frontend and routes <code>/api</code> to FastAPI and the auth, REST, storage and function paths to the Supabase gateway. FastAPI also reaches the database through the gateway.</figcaption>
+      </figure>
     </div>
   </section>
 
@@ -112,9 +153,8 @@
     <div class="cs-body">
 
       <ul>
-        <li>The platform first ran on Supabase Cloud, Railway and Vercel. I moved it to a VUB-run virtual machine with self-hosted Supabase and Docker Compose, so no third-party hosting is involved. <span class="todo">TODO: confirm the VUB cutover is complete and the cloud services are retired</span></li>
+        <li>The platform runs on Supabase Cloud, Railway and Vercel. I am moving it to a VUB-run virtual machine with self-hosted Supabase and Docker Compose, so that no third-party hosting is involved. That work is still in progress.</li>
         <li>Before the VUB deployment I hardened it: a formula evaluator limited to an allowlist instead of <code>asteval</code>, bounded spreadsheet parsing against decompression bombs, password lockout after six failed attempts, and user deactivation enforced in every row-level security policy.</li>
-        <li><span class="todo">TODO: usage: how many manufacturers, projects or inventories are in the system</span></li>
       </ul>
     </div>
   </section>

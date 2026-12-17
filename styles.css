@@ -609,6 +609,33 @@ pre.code code { font: inherit; background: none; border: 0; padding: 0; font-sty
 .diagram .d-txt text { fill: var(--ink); }
 .diagram .d-cap { fill: var(--ink-3); font-style: italic; }
 .diagram figcaption { font-size: var(--fs-sm); color: var(--ink-3); margin-top: 8px; max-width: var(--measure); }
+.diagram .d-tok text { fill: var(--accent); }
+.diagram .d-frame rect { fill: none; stroke: var(--ink-3); stroke-width: 1; stroke-dasharray: 4 4; }
+.diagram .d-head { fill: var(--ink-3); }
+
+/* Charts (inline SVG). Measured/context series in ink-3, the highlighted series in the accent. */
+.chart { margin: 24px 0; max-width: 720px; }
+.chart svg { display: block; width: 100%; height: auto; }
+.chart text { font-family: var(--serif); font-size: 12px; fill: var(--ink-3); }
+.chart .c-lab, .chart .c-leg text { font-size: 13px; fill: var(--ink-2); }
+.chart .c-val { font-size: 13px; fill: var(--ink); font-variant-numeric: tabular-nums; }
+.chart .c-grid { stroke: var(--rule); stroke-width: 1; }
+.chart .c-meas { fill: none; stroke: var(--ink-3); stroke-width: 1; stroke-linejoin: round; }
+.chart .c-pred { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-linejoin: round; }
+.chart .c-bar { fill: var(--ink-3); }
+.chart .c-bar.c-hi { fill: var(--accent); }
+.chart figcaption { font-size: var(--fs-sm); color: var(--ink-3); margin-top: 8px; max-width: var(--measure); }
+/* Wide figures keep a readable size on phones and scroll sideways instead of shrinking. */
+.wide { overflow-x: auto; }
+.wide svg { min-width: 600px; }
+.wide figcaption { position: sticky; left: 0; }
+
+table.num { border-collapse: collapse; margin: 20px 0; font-variant-numeric: tabular-nums; font-size: var(--fs-sm); }
+table.num caption { caption-side: bottom; text-align: left; color: var(--ink-3); padding-top: 8px; }
+table.num th, table.num td { padding: 6px 14px 6px 0; border-bottom: 1px solid var(--rule); text-align: right; }
+table.num th:first-child { text-align: left; font-weight: 400; }
+table.num thead th { font-variant-caps: all-small-caps; letter-spacing: .04em; color: var(--ink-2); font-weight: 600; }
+table.num td b { color: var(--accent); }
 
 .pd-links { border-top: 1px solid var(--rule); padding: 40px 0 88px; display: flex; gap: 14px; flex-wrap: wrap; }
 

@@ -153,7 +153,7 @@
 
       <p>REWIND is a regionalized, cradle-to-grave life cycle assessment (LCA) model for onshore and offshore wind turbines. It combines each turbine's technical parameters with geographically resolved inventory data (grid-connection distance, transport distance, sea depth and foundation type) and evaluates impacts per turbine.</p>
       <p>The study applied it to 77,552 turbines (160 GW) in 38 countries, across six environmental impact categories.</p>
-      <figure class="fig"><div class="slot" role="img" aria-label="Image placeholder: Fig. 2 of the paper: system boundaries and modelling flow chart. Figure from Huber et al. (2026), CC BY 4.0."><b>TODO · figure</b><span>Fig. 2 of the paper: system boundaries and modelling flow chart. Figure from Huber et al. (2026), CC BY 4.0.</span></div></figure>
+      <figure class="fig"><img src="/img/rewind-fig2.webp" width="1600" height="1056" alt="Flow chart of the REWIND model. Each turbine's longitude and latitude are used to look up its country, whether it is onshore or offshore, the sea depth, the nearest grid connection and the production location, from Natural Earth, a bathymetry map, a PyPSA-Earth EU grid layer and Wind-power.net. These give the ISO code, installation type, foundation type, cable lengths and transport distance, which feed the life cycle stages inside the system boundaries: resource extraction, component manufacturing (foundation, tower, nacelle, rotor), installation, operation and end-of-life treatment. Wind speed from the Global Wind Atlas gives the long-term energy production, which is the functional unit for the impact results." loading="lazy" decoding="async" /><figcaption>Fig. 2 of the paper: system boundaries, refined inventory data and the modelling flow chart. Figure from Huber et al. (2026), CC BY 4.0.</figcaption></figure>
     </div>
   </section>
 
@@ -179,7 +179,11 @@
     <div class="cs-body">
 
       <p>REWIND is a turbine-specific LCA model that assessed 77,552 wind turbines (160 GW, 38 countries) across six environmental impact categories. Impacts are driven mainly by material demand and design choices, and turbines modelled with floating semi-submersible foundations show higher impacts per kWh than monopiles despite being larger.</p>
-      <p><span class="todo">TODO: one or two headline numbers from the paper's results, if you want them here</span></p>
+      <ul>
+        <li>Median climate change impacts were 19 gCO₂eq/kWh for onshore and 15 gCO₂eq/kWh for offshore turbines; production-weighted means were 22 and 18 gCO₂eq/kWh.</li>
+        <li>Turbines on floating semi-submersible foundations were larger than those on monopiles (6.0 versus 3.6 MW) but had comparable capacity factors, about 34%.</li>
+        <li>Foundation mass dominated offshore impacts, while grid connections influenced human toxicity (non-cancer) and mineral resource use.</li>
+      </ul>
     </div>
   </section>
 
