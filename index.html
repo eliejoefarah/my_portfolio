@@ -220,7 +220,7 @@
         <div class="highlight">
           <span class="sc">My part</span>
           <p>Second author. I co-developed the model's code, curated the turbine register and the geospatial inputs, built the grid-connection pipeline, worked on the analysis and figures, and co-wrote the paper.</p>
-          <p>Cut the evaluation of Denmark's 4,328 turbines from an estimated ~32 hours to about 20 seconds, setup included.</p>
+          <p>Made the turbine-by-turbine assessment of all 77,552 turbines in 38 countries feasible: with the model rebuilt on <code>lca_algebraic</code>, each turbine is computed in a fraction of a second instead of re-solving the full technosphere matrix for every one.</p>
         </div>
         <ul class="btn-row" aria-label="Links for this paper">
           <li><a class="btn sm" href="https://doi.org/10.1007/s11367-026-02781-3">Paper</a></li>
@@ -266,7 +266,8 @@
         <ul>
           <li>Built a Python validation library and a Streamlit web app that catch malformed scenario files for EVERGi's Tabletop energy simulator.</li>
           <li>Built a pipeline that turns energy optimisation model output into validated Tabletop scenarios.</li>
-          <li>Deployed the tools on a VUB VM with Docker and systemd, and worked with researchers and the external vendor on data formats and bug reports.</li>
+          <li>Built a scenario editor that changes a scenario one checked step at a time, from the web app or in a conversation with Claude through an MCP server.</li>
+          <li>Packaged it all as a local tool for Linux, macOS and Windows, with a setup guide and a user manual.</li>
         </ul>
       </div>
       <div class="earlier">

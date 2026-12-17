@@ -164,16 +164,16 @@
       <p>Second of six authors. The paper's author contributions list me for software, data curation, formal analysis, investigation, visualization, writing the original draft, and review &amp; editing.</p>
       <ul>
         <li><b>Model code.</b> Co-developed the REWIND code with the first author.</li>
-        <li><b>Impact engine.</b> Rebuilt it on <code>lca_algebraic</code>, so impacts are symbolic formulas evaluated per turbine instead of re-solving the technosphere matrix each time.</li>
+        <li><b>Impact engine.</b> Rebuilt it on <code>lca_algebraic</code>: each exchange is a formula of the turbine's parameters, and the background matrix is inverted once per database and reused for every turbine.</li>
         <li><b>Grid connection.</b> Built the pipeline that finds each turbine's grid connection: OpenStreetMap substations, country-specific transmission voltage thresholds (capped at 220 kV), and a vectorized haversine nearest-substation search, validated against geopy (~0.4% maximum error).</li>
         <li><b>Data.</b> Curated the register of 77,552 turbines and the geospatial inputs.</li>
         <li><b>Analysis and figures.</b> Worked on the fleet-wide analysis and the paper's figures.</li>
         <li><b>Writing.</b> Co-wrote the original draft and took part in review and editing.</li>
       </ul>
       <div class="result">
-        <p>Cut the evaluation of Denmark's 4,328 turbines from an estimated ~32 hours to about 20 seconds, setup included.<sup><a href="#fn1" id="fnref1" aria-describedby="fn-label">1</a></sup></p>
+        <p>Made the turbine-by-turbine assessment of all 77,552 turbines in 38 countries feasible: with the model rebuilt on <code>lca_algebraic</code>, each turbine is computed in a fraction of a second instead of re-solving the full technosphere matrix for every one.</p>
       </div>
-      <p class="fn" id="fn1"><span id="fn-label" class="visually-hidden">Footnote</span><sup>1</sup> The baseline is extrapolated from a measured 50-turbine run (26.7 s per turbine); the impact calculation itself takes ~0.1 s as a single vectorized operation. <a href="#fnref1" aria-label="Back to the text">↩</a></p>
+
     </div>
   </section>
 
