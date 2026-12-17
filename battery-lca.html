@@ -15,25 +15,23 @@
 <meta property="og:title" content="BatteryLCATool | Elie-Joe Farah" />
 <meta property="og:description" content="Full-stack platform for battery life-cycle inventory modeling, replacing research spreadsheets with structured data and statistical simulation." />
 <meta property="og:image" content="https://eliejoefarah.com/screenshots/lca-admin-dashboard.png" />
-<link rel="icon" type="image/png" sizes="256x256" href="logo/seal_favicon_256.png" />
-<link rel="apple-touch-icon" href="logo/seal_favicon_256.png" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@400;500;600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css" />
+<link rel="icon" type="image/png" sizes="256x256" href="/logo/seal_favicon_256.png" />
+<link rel="apple-touch-icon" href="/logo/seal_favicon_256.png" />
+<link rel="preload" href="/fonts/source-serif-4-roman.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
 
 <header class="site">
   <div class="site-inner">
-    <a href="index.html" class="brand"><img class="brand-seal" src="logo/seal_crimson_deepest.png" alt="" />EJF<b>.</b></a>
+    <a href="/" class="brand"><img class="brand-seal" src="/img/seal-96.webp" alt="" /><span>EJF<b>.</b></span></a>
     <div class="header-right">
-      <nav class="top" id="site-nav">
-        <a href="index.html#about">about</a>
-        <a href="index.html#experience">experience</a>
-        <a href="index.html#projects">projects</a>
-        <a href="index.html#research">research</a>
-        <a href="index.html#contact">contact</a>
+      <nav class="top" id="site-nav" aria-label="Main">
+        <a href="/#work">work</a>
+        <a href="/#experience">experience</a>
+        <a href="/research/">research</a>
+        <a href="/lebanon/">lebanon</a>
+        <a href="/#contact">contact</a>
       </nav>
       <button class="theme-toggle" id="theme-toggle" aria-label="Toggle color theme">
         <span class="glyph">◐</span><span class="txt">light</span>
@@ -46,7 +44,7 @@
 </header>
 
 <main class="proj-page">
-  <a href="index.html#projects" class="proj-back">← Back to projects</a>
+  <a href="/#projects" class="proj-back">← Back to projects</a>
 
   <div class="proj-hero">
     <div class="plabel">P—01 · Full-stack · Energy</div>
@@ -54,7 +52,7 @@
     <p class="pitch">A multi-tenant research platform for battery life-cycle inventory modeling, replacing shared spreadsheets with structured data, role-based access, and built-in statistical simulation.</p>
     <div class="stack"><span>FastAPI</span><span>PostgreSQL</span><span>Supabase</span><span>React</span><span>TypeScript</span><span>NumPy/SciPy</span><span>Docker</span></div>
     <figure class="shot">
-      <img src="screenshots/lca-admin-dashboard.png" alt="BatteryLCATool admin dashboard" />
+      <img src="/screenshots/lca-admin-dashboard.png" alt="BatteryLCATool admin dashboard" />
     </figure>
     <p class="shot-cap">Admin dashboard — entry point for managing projects, users, flow mapping, export, and Monte Carlo runs.</p>
   </div>
@@ -73,7 +71,7 @@
         <h3>Excel Import Flow</h3>
         <p>Manufacturers upload existing inventory workbooks. The backend parses structured sheets, validates unit compatibility, and maps flows to the ecoinvent schema — surfacing conflicts as actionable errors rather than silently discarding data.</p>
       </div>
-      <img src="screenshots/lca-import-complete.png" alt="Excel import completed with auto-mapping" />
+      <img src="/screenshots/lca-import-complete.png" alt="Excel import completed with auto-mapping" />
     </div>
 
     <div class="feature">
@@ -81,7 +79,7 @@
         <h3>Monte Carlo Simulation</h3>
         <p>After an inventory is finalized, users run Monte Carlo simulations across configurable uncertainty distributions on each flow. Results are visualized as distribution plots with Spearman-ranked sensitivity scores highlighting which parameters drive the most variance.</p>
       </div>
-      <img src="screenshots/lca-monte-carlo-results.png" alt="Monte Carlo uncertainty ranking" />
+      <img src="/screenshots/lca-monte-carlo-results.png" alt="Monte Carlo uncertainty ranking" />
     </div>
 
     <div class="feature">
@@ -89,7 +87,7 @@
         <h3>Structured Inventory Entry</h3>
         <p>Each process in a revision has a full exchange table — flow name, quantity, formula, unit, direction, source database, geographic origin, and cost. Quantities can reference named parameters via formula strings, enabling parameterized models where changing one value propagates across all linked exchanges.</p>
       </div>
-      <img src="screenshots/lca-exchange-table.png" alt="Inventory exchange table with formula references and source database" />
+      <img src="/screenshots/lca-exchange-table.png" alt="Inventory exchange table with formula references and source database" />
     </div>
 
     <div class="feature" style="grid-template-columns:1fr;">
@@ -105,7 +103,7 @@
     <p>The simulation engine uses Spearman rank correlation rather than Pearson for sensitivity analysis. LCA input parameters — emission factors, energy consumption figures — are often non-normally distributed and bounded. Pearson correlation assumes linearity and normal distributions; it breaks down for the skewed values that show up in real industrial data. Spearman operates on ranks, making it robust to outliers and asymmetric distributions, and produces more reliable sensitivity rankings that tell researchers which parameters are actually worth refining.</p>
     <div class="callout">In practice, switching from Pearson to Spearman changed the top-ranked sensitivity parameter in several test inventories — meaning the naive approach would have directed research attention at the wrong variable.</div>
     <figure class="shot" style="margin-top:8px;">
-      <img src="screenshots/lca-monte-carlo-distribution.png" alt="Per-flow distribution histogram and percentile statistics" />
+      <img src="/screenshots/lca-monte-carlo-distribution.png" alt="Per-flow distribution histogram and percentile statistics" />
     </figure>
     <p class="shot-cap">Per-flow distribution — mean, std dev, and P5–P95 range for electricity consumption across 1,000 simulation runs.</p>
   </section>
@@ -118,17 +116,17 @@
   <div class="pd-links">
     <!-- Uncomment and fill in if/when the repo becomes public -->
     <!-- <a href="https://github.com/eliejoefarah/..." target="_blank" rel="noopener" class="btn primary">GitHub →</a> -->
-    <a href="index.html#projects" class="btn">← All projects</a>
+    <a href="/#projects" class="btn">← All projects</a>
   </div>
 </main>
 
 <footer class="site">
   <div class="fin">
-    <span class="fin-sig"><img class="seal" src="logo/seal_crimson_deepest.png" alt="Elie-Joe Farah seal" loading="lazy" />Elie-Joe Farah</span>
+    <span class="fin-sig"><img class="seal" src="/img/seal-96.webp" alt="Elie-Joe Farah seal" loading="lazy" />Elie-Joe Farah</span>
     <span>Brussels, BE — © 2026</span>
   </div>
 </footer>
 
-<script src="script.js"></script>
+<script src="/script.js"></script>
 </body>
 </html>

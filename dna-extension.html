@@ -15,25 +15,23 @@
 <meta property="og:title" content="PostgreSQL DNA Extension | Elie-Joe Farah" />
 <meta property="og:description" content="Custom PostgreSQL extension in C with bit-packed DNA types and SP-GiST trie index for efficient k-mer querying." />
 <meta property="og:image" content="https://eliejoefarah.com/og-preview.png" />
-<link rel="icon" type="image/png" sizes="256x256" href="logo/seal_favicon_256.png" />
-<link rel="apple-touch-icon" href="logo/seal_favicon_256.png" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@400;500;600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css" />
+<link rel="icon" type="image/png" sizes="256x256" href="/logo/seal_favicon_256.png" />
+<link rel="apple-touch-icon" href="/logo/seal_favicon_256.png" />
+<link rel="preload" href="/fonts/source-serif-4-roman.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
 
 <header class="site">
   <div class="site-inner">
-    <a href="index.html" class="brand"><img class="brand-seal" src="logo/seal_crimson_deepest.png" alt="" />EJF<b>.</b></a>
+    <a href="/" class="brand"><img class="brand-seal" src="/img/seal-96.webp" alt="" /><span>EJF<b>.</b></span></a>
     <div class="header-right">
-      <nav class="top" id="site-nav">
-        <a href="index.html#about">about</a>
-        <a href="index.html#experience">experience</a>
-        <a href="index.html#projects">projects</a>
-        <a href="index.html#research">research</a>
-        <a href="index.html#contact">contact</a>
+      <nav class="top" id="site-nav" aria-label="Main">
+        <a href="/#work">work</a>
+        <a href="/#experience">experience</a>
+        <a href="/research/">research</a>
+        <a href="/lebanon/">lebanon</a>
+        <a href="/#contact">contact</a>
       </nav>
       <button class="theme-toggle" id="theme-toggle" aria-label="Toggle color theme">
         <span class="glyph">◐</span><span class="txt">light</span>
@@ -46,7 +44,7 @@
 </header>
 
 <main class="proj-page">
-  <a href="index.html#projects" class="proj-back">← Back to projects</a>
+  <a href="/#projects" class="proj-back">← Back to projects</a>
 
   <div class="proj-hero">
     <div class="plabel">P—02 · Database internals · C</div>
@@ -54,7 +52,7 @@
     <p class="pitch">A C extension for PostgreSQL that adds native DNA sequence types with efficient bit-packed storage and a SP-GiST trie index — enabling typed DNA columns and index-accelerated k-mer queries directly in SQL.</p>
     <div class="stack"><span>C</span><span>PostgreSQL</span><span>Database Internals</span><span>SP-GiST</span></div>
     <!-- ADD: terminal screenshot of a k-mer query running against the extension -->
-    <!-- <figure class="shot"><img src="screenshots/dna-query.png" alt="k-mer query terminal output" /></figure>
+    <!-- <figure class="shot"><img src="/screenshots/dna-query.png" alt="k-mer query terminal output" /></figure>
     <p class="shot-cap">Running a k-mer containment query on a DNA sequence column — the SP-GiST index makes this a trie traversal rather than a full scan.</p> -->
   </div>
 
@@ -109,17 +107,17 @@ rather than scanning every row.</div>
 
   <div class="pd-links">
     <a href="https://github.com/eliejoefarah/Dna_PostgreSQL_Extension" target="_blank" rel="noopener" class="btn primary">GitHub →</a>
-    <a href="index.html#projects" class="btn">← All projects</a>
+    <a href="/#projects" class="btn">← All projects</a>
   </div>
 </main>
 
 <footer class="site">
   <div class="fin">
-    <span class="fin-sig"><img class="seal" src="logo/seal_crimson_deepest.png" alt="Elie-Joe Farah seal" loading="lazy" />Elie-Joe Farah</span>
+    <span class="fin-sig"><img class="seal" src="/img/seal-96.webp" alt="Elie-Joe Farah seal" loading="lazy" />Elie-Joe Farah</span>
     <span>Brussels, BE — © 2026</span>
   </div>
 </footer>
 
-<script src="script.js"></script>
+<script src="/script.js"></script>
 </body>
 </html>
