@@ -10,26 +10,32 @@ body.map-page { height: 100vh; height: 100dvh; display: flex; flex-direction: co
 
 /* Base map: Lebanon's OSM outline, governorate borders. Strokes keep their width at any zoom. */
 #map-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.lb-land { fill: var(--photo-bg); }
-/* Districts (qadas) tinted by governorate, with the secret game's governorate colours,
-   mixed into the land colour so they suit both themes. */
-.lb-cazas path { fill: color-mix(in srgb, var(--gov) var(--tint), var(--photo-bg)); stroke: var(--ink-3); stroke-opacity: .35; stroke-width: .75; stroke-linejoin: round; }
-.lb-cazas { --tint: 22%; }
+/* Districts (qadas) tinted by governorate, exactly as in the secret game: each governorate's
+   colour (city_maps/quarter_colors.json) mixed 20% into the game's paper, #e1dcc3. The dark
+   theme mixes into the site's dark land colour instead. */
+#map-svg { --lb-paper: #e1dcc3; --lb-ink: #000; }
+:root[data-theme="dark"] #map-svg { --lb-paper: var(--photo-bg); --lb-ink: var(--ink); }
+.lb-land { fill: var(--lb-paper); }
+.lb-cazas path { fill: color-mix(in srgb, var(--gov) var(--tint), var(--lb-paper)); stroke: var(--ink-3); stroke-opacity: .35; stroke-width: .75; stroke-linejoin: round; }
+.lb-cazas { --tint: 20%; }
 :root[data-theme="dark"] .lb-cazas { --tint: 25%; }
-/* The district of the photo being viewed (or a hovered marker), shaded as the game
-   shades a district under the pointer. */
-.lb-cazas path { transition: fill .35s ease; }
-.lb-cazas path.is-here, .lb-cazas path.is-hover { --tint: 42%; }
-:root[data-theme="dark"] .lb-cazas path.is-here, :root[data-theme="dark"] .lb-cazas path.is-hover { --tint: 48%; }
 .lb-cazas .g-beirut { --gov: #C14500; }
-.lb-cazas .g-jabal { --gov: #0D8B8F; }
+.lb-cazas .g-jabal { --gov: #0d8b8f; }
 .lb-cazas .g-kj { --gov: #632381; }
-.lb-cazas .g-north { --gov: #323F9A; }
+.lb-cazas .g-north { --gov: #323f9a; }
 .lb-cazas .g-akkar { --gov: #125153; }
-.lb-cazas .g-beqaa { --gov: #B5096B; }
-.lb-cazas .g-bh { --gov: #56260B; }
+.lb-cazas .g-beqaa { --gov: #b5096b; }
+.lb-cazas .g-bh { --gov: #56260b; }
 .lb-cazas .g-south { --gov: #FFA203; }
-.lb-cazas .g-nabatieh { --gov: #635B5B; }
+.lb-cazas .g-nabatieh { --gov: #635b5b; }
+
+/* The district of the open photo, marked as the secret game marks a clicked district:
+   diagonal hatching on plain land and a 2px border. map.js keeps the hatching 5px apart
+   at any zoom. */
+.lb-hatch-bg { fill: var(--lb-paper); }
+.lb-hatch-line { stroke: var(--lb-ink); stroke-width: 1.3; }
+.lb-sel { fill: url(#lb-hatch); stroke: var(--lb-ink); stroke-width: 2; stroke-linejoin: round; }
+.lb-sel[hidden] { display: none; }
 .lb-govs path { fill: none; stroke: var(--ink-3); stroke-opacity: .7; stroke-width: 1; stroke-linejoin: round; }
 .lb-edge { fill: none; stroke: var(--ink-3); stroke-width: 1; stroke-linejoin: round; }
 
@@ -154,6 +160,5 @@ body.map-page { height: 100vh; height: 100dvh; display: flex; flex-direction: co
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lb-cazas path { transition: none; }
   .sheet, .pm img, .pcluster span { transition: none; }
 }

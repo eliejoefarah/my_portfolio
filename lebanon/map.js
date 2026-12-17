@@ -254,6 +254,7 @@
     world.setAttribute('transform',
       'translate(' + (W / 2 - cam.x * cam.k).toFixed(2) + ' ' + (H / 2 - cam.y * cam.k).toFixed(2) +
       ') scale(' + cam.k.toFixed(5) + ')');
+    hatch.setAttribute('patternTransform', 'rotate(45) scale(' + (1 / cam.k).toFixed(5) + ')');
     if (!photos.length) return;
     regroup();
     groups.forEach(function (g) {
@@ -296,8 +297,10 @@
       Math.round(y - MARKER / 2 - 14 - cardEl.offsetHeight) + 'px)';
   }
 
-  // District (qada) shading for the open photo and for a hovered or focused marker.
+  // The open photo's district (qada) is hatched, as a clicked district is in the game.
   var cazaPaths = [].slice.call(svg.querySelectorAll('.lb-cazas path'));
+  var selPath = svg.querySelector('.lb-sel');
+  var hatch = svg.querySelector('#lb-hatch');
   function cazaOf(p) {
     if (!svg.createSVGPoint) return null;
     var pt = svg.createSVGPoint();
@@ -307,9 +310,10 @@
     }
     return null;
   }
-  function shade(cls, i) {
-    cazaPaths.forEach(function (c) { c.classList.remove(cls); });
-    if (i != null && i >= 0 && photos[i] && photos[i].caza) photos[i].caza.classList.add(cls);
+  function markCaza(i) {
+    var c = i != null && i >= 0 && photos[i] ? photos[i].caza : null;
+    if (c) selPath.setAttribute('d', c.getAttribute('d'));
+    selPath.toggleAttribute('hidden', !c);
   }
 
   function setCount() {
@@ -322,14 +326,14 @@
   function closeCard(restoreFocus) {
     if (cardEl) { cardEl.remove(); cardEl = null; }
     el.sheet.hidden = true;
-    shade('is-here', null);
+    markCaza(null);
     if (restoreFocus && current >= 0) focusPhotoOrGroup(current);
   }
 
   // Build the card for photo i, still hidden, so its size is known before moving.
   function prepareCard(i) {
     closeCard(false);
-    shade('is-here', i);
+    markCaza(i);
     var html = cardHTML(photos[i], i);
     if (mobile.matches) {
       el.sheetBody.innerHTML = html;
@@ -596,10 +600,6 @@
         b.innerHTML = '<img src="' + esc(p.thumb) + '" width="' + MARKER + '" height="' + MARKER + '" alt="" />';
         b._pop = true;
         b.addEventListener('click', function () { openPhoto(i); });
-        b.addEventListener('pointerenter', function () { shade('is-hover', i); });
-        b.addEventListener('pointerleave', function () { shade('is-hover', null); });
-        b.addEventListener('focus', function () { shade('is-hover', i); });
-        b.addEventListener('blur', function () { shade('is-hover', null); });
         markerLayer.appendChild(b);
         p.el = b;
 

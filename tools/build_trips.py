@@ -179,10 +179,14 @@ def map_base_svg():
     return (
         f'<svg id="map-svg" aria-hidden="true" focusable="false" data-bbox="[{s},{w},{n},{e}]" '
         f'data-view="{json.dumps(geo["view"])}">'
-        f'<defs><path id="lb-outline" d="{geo["outline"]}" vector-effect="non-scaling-stroke"/></defs>'
+        f'<defs><path id="lb-outline" d="{geo["outline"]}" vector-effect="non-scaling-stroke"/>'
+        f'<pattern id="lb-hatch" patternUnits="userSpaceOnUse" width="5" height="5">'
+        f'<rect class="lb-hatch-bg" width="5" height="5"/><line class="lb-hatch-line" x1="0" y1="0" x2="0" y2="5"/>'
+        f'</pattern></defs>'
         f'<g class="world"><use href="#lb-outline" class="lb-land"/><g class="lb-cazas">{cazas}</g>'
         f'<g class="lb-govs">{govs}</g>'
-        f'<use href="#lb-outline" class="lb-edge"/></g></svg>'
+        f'<use href="#lb-outline" class="lb-edge"/>'
+        f'<path class="lb-sel" d="M0 0" vector-effect="non-scaling-stroke" hidden/></g></svg>'
     )
 
 
