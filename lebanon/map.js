@@ -85,7 +85,7 @@
   function cardHTML(p, i) {
     var place = p.place ? esc(p.place) : '<span class="todo">TODO: place name</span>';
     return '<article class="pcard" aria-labelledby="pc-' + i + '">' +
-      '<img src="' + esc(p.file) + '" width="' + p.width + '" height="' + p.height + '" alt="' + esc(p.alt || '') + '" />' +
+      '<img src="' + esc(p.file) + '" width="' + p.width + '" height="' + p.height + '" alt="' + esc(p.alt || ('Photo taken at ' + placeName(p))) + '" />' +
       '<div class="pcard-body">' +
       '<h2 id="pc-' + i + '" tabindex="-1">' + place + '</h2>' +
       (p.date ? '<p class="pcard-date"><time datetime="' + esc(p.date) + '">' + fmtDate(p.date) + '</time></p>' : '') +

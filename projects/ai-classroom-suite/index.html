@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<script>
+  (function () {
+    var saved = null;
+    try { saved = localStorage.getItem('theme'); } catch (e) {}
+    var dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.setAttribute('data-theme', saved || (dark ? 'dark' : 'light'));
+  })();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="light dark" />
+<title>AI Classroom Suite | Elie-Joe Farah</title>
+<meta name="description" content="Case study: a classroom system that records, transcribes and summarises lectures and answers questions from the course material through a LangGraph agent. Capstone project at the Lebanese American University." />
+<link rel="canonical" href="https://eliejoefarah.com/projects/ai-classroom-suite/" />
+<meta property="og:title" content="AI Classroom Suite | Elie-Joe Farah" />
+<meta property="og:description" content="Case study: a classroom system that records, transcribes and summarises lectures and answers questions from the course material through a LangGraph agent. Capstone project at the Lebanese American University." />
+<meta property="og:image" content="https://eliejoefarah.com/og-preview.png" />
+<meta property="og:url" content="https://eliejoefarah.com/projects/ai-classroom-suite/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Elie-Joe Farah" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" type="image/png" sizes="256x256" href="/logo/seal_favicon_256.png" />
+<link rel="apple-touch-icon" href="/logo/seal_favicon_256.png" />
+<link rel="preload" href="/fonts/source-serif-4-roman.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site">
+  <div class="site-inner">
+    <a href="/" class="brand" aria-label="Elie-Joe Farah, home"><img class="brand-seal" src="/img/seal-96.webp" width="27" height="27" alt="" /><span>EJF<b>.</b></span></a>
+    <div class="header-right">
+      <nav class="top" id="site-nav" aria-label="Main">
+        <a href="/#work">work</a>
+        <a href="/research/">research</a>
+        <a href="/#experience">experience</a>
+        <a href="/lebanon/">lebanon</a>
+        <a href="/#contact">contact</a>
+      </nav>
+      <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch color theme">
+        <span class="glyph" aria-hidden="true">◐</span><span class="txt" aria-hidden="true">light</span>
+      </button>
+      <button type="button" class="nav-burger" id="nav-burger" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="page">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/#work">Work</a></li><li aria-current="page">AI Classroom Suite</li></ol></nav>
+  <header class="page-head">
+    <p class="plabel sc"><span aria-hidden="true">P—05 · </span>EdTech · Applied AI</p>
+    <h1>AI Classroom Suite</h1>
+    <p class="pitch">A classroom system that records and transcribes lectures, photographs the board, writes summaries, and answers questions from the course material through an AI assistant.</p>
+    <p class="meta">Capstone design project, Electrical and Computer Engineering, Lebanese American University, January to May 2025. Built as a group of four students, advised by Dr. Samer Saab Jr.</p>
+    <ul class="stack" aria-label="Stack"><li>Python</li><li>FastAPI</li><li>LangGraph</li><li>Next.js</li><li>Supabase</li><li>Raspberry Pi</li></ul>
+  </header>
+
+  <section class="cs" aria-labelledby="problem">
+    <h2 id="problem">Problem</h2>
+    <div class="cs-body">
+
+      <p>Students were already using AI tools for coursework, usually out of sight, and instructors had good reason to worry about academic integrity. At the same time, instructors had little view during a lecture of whether the class was following.</p>
+      <p>The project's aim was to bring AI into the classroom openly: an assistant that knows the course material and what was said in class, for students and instructors to use in the open.</p>
+    </div>
+  </section>
+
+  <section class="cs" aria-labelledby="built">
+    <h2 id="built">What we built</h2>
+    <div class="cs-body">
+
+      <ul>
+        <li><b>Classroom device.</b> A Raspberry Pi 4 with a Hailo-8 AI accelerator, a wide camera on the board, a second camera on the room, a microphone for the lecturer and a microphone array for the room, in 3D-printed enclosures. Its Hardware API records audio, pauses on silence, and takes board photos on request.</li>
+        <li><b>Link API.</b> The FastAPI backend that runs a class session: starting it, capturing board photos, and at the end transcribing the audio with WhisperX and writing a summary with an OpenAI model.</li>
+        <li><b>Purple, the assistant.</b> A LangGraph agent (ReAct, <code>gpt-4o-mini</code>) that answers only from what its tools fetch: uploaded course documents and the current session's transcript and summary. Grounding every answer this way cut down on made-up answers seen in early tests.</li>
+        <li><b>Two web apps.</b> An instructor app (Next.js, React, Tailwind) to manage courses and uploads, start and end sessions, watch the camera feeds live over WebSockets and ask the assistant questions; and a read-only student app with session summaries, key points, key terms and voice questions (speech-to-text and text-to-speech).</li>
+        <li><b>Data.</b> Supabase for Postgres (users, courses, course content, sessions, enrollments), authentication and file storage for photos, PDFs and audio.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="cs" aria-labelledby="architecture">
+    <h2 id="architecture">How it works</h2>
+    <div class="cs-body">
+
+      <figure class="diagram wide">
+        <svg viewBox="0 0 680 300" role="img" aria-labelledby="ai-arch-cap">
+  <defs><marker id="ah2" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="d-head" d="M0 0 L8 4 L0 8 z"/></marker></defs>
+  <g class="d-frame"><rect x="8" y="14" width="184" height="272"/></g>
+  <text class="d-cap" x="20" y="34" font-size="13">Classroom</text>
+  <g class="d-box">
+    <rect x="18" y="56" width="80" height="44"/><rect x="104" y="56" width="80" height="44"/>
+    <rect x="22" y="196" width="160" height="54"/>
+    <rect x="216" y="32" width="114" height="44"/><rect x="342" y="32" width="114" height="44"/>
+    <rect x="490" y="32" width="150" height="44"/>
+    <rect x="216" y="200" width="150" height="46"/>
+    <rect x="420" y="200" width="130" height="46"/>
+    <rect x="566" y="200" width="106" height="46"/>
+  </g>
+  <g class="d-txt" text-anchor="middle" font-size="13">
+    <text x="58" y="76">Cameras</text><text x="144" y="76">Mics</text>
+    <text x="102" y="218">Raspberry Pi 4</text>
+    <text x="273" y="51">Instructor app</text><text x="399" y="51">Student app</text>
+    <text x="565" y="51">Purple agent</text>
+    <text x="291" y="219">Link API</text>
+    <text x="485" y="219">Supabase</text>
+    <text x="619" y="219">OpenAI</text>
+  </g>
+  <g class="d-cap" text-anchor="middle" font-size="11.5">
+    <text x="58" y="92">board, room</text><text x="144" y="92">lecturer, room</text>
+    <text x="102" y="236">Hailo-8 · Hardware API</text>
+    <text x="273" y="67">Next.js</text><text x="399" y="67">Next.js</text>
+    <text x="565" y="67">LangGraph</text>
+    <text x="291" y="236">FastAPI</text>
+    <text x="485" y="236">Postgres · Storage</text>
+    <text x="619" y="236">WhisperX</text>
+    <text x="508" y="140" text-anchor="end">tools</text>
+  </g>
+  <g class="d-line">
+    <path d="M58 100 L92 194" marker-end="url(#ah2)"/>
+    <path d="M144 100 L112 194" marker-end="url(#ah2)"/>
+    <path d="M182 223 H214" marker-end="url(#ah2)"/>
+    <path d="M273 76 V198" marker-end="url(#ah2)"/>
+    <path d="M399 76 L330 198" marker-end="url(#ah2)"/>
+    <path d="M366 223 H418" marker-end="url(#ah2)"/>
+    <path d="M291 246 V276 H619 V248" marker-end="url(#ah2)"/>
+    <path d="M456 54 H488" marker-end="url(#ah2)"/>
+    <path d="M273 32 V20 H565 V30" marker-end="url(#ah2)"/>
+    <path d="M540 76 L500 198" marker-end="url(#ah2)"/>
+    <path d="M600 76 L615 198" marker-end="url(#ah2)"/>
+  </g>
+</svg>
+
+        <figcaption id="ai-arch-cap">The classroom device sends audio and photos to the Link API, which stores them in Supabase and uses WhisperX and OpenAI for transcripts and summaries. Both apps go through the Link API; questions go to the Purple agent, whose tools read from Supabase.</figcaption>
+      </figure>
+      <p>A session starts from the instructor app. The device records until the session ends; the Link API stores the audio and board photos, then produces the transcript and summary, which appear in both apps and become available to the assistant.</p>
+    </div>
+  </section>
+
+  <section class="cs" aria-labelledby="results">
+    <h2 id="results">Results</h2>
+    <div class="cs-body">
+
+      <ul>
+        <li>A working prototype: a full class session can be recorded, transcribed and summarised, and students can read the summary and ask questions about it.</li>
+        <li>Two sensors from the first design were dropped after testing: the thermal camera (32×24 pixels, only reliable at close range) and a separate noise sensor, whose data the microphone array already covered.</li>
+        <li>Fixed along the way: WebSocket drops (reconnection with exponential backoff), login race conditions, and conversations from different users mixing in the agent (state now kept per thread).</li>
+        <li>Not finished in the project's time: the engagement analytics dashboard, pose estimation and row-level security in the database.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="cs" aria-labelledby="stack">
+    <h2 id="stack">Stack</h2>
+    <div class="cs-body">
+<dl class="stack-dl"><div><dt class="sc">Backend</dt><dd>Python, FastAPI</dd></div><div><dt class="sc">AI</dt><dd>LangGraph, LangChain, OpenAI (gpt-4o-mini, text-to-speech), WhisperX</dd></div><div><dt class="sc">Frontend</dt><dd>Next.js, React, Tailwind CSS</dd></div><div><dt class="sc">Data</dt><dd>Supabase (Postgres, Auth, Storage)</dd></div><div><dt class="sc">Hardware</dt><dd>Raspberry Pi 4, Hailo-8, Raspberry Pi Camera Module 3, ESP32</dd></div></dl>
+    </div>
+  </section>
+
+  <div class="pd-links">
+    <a href="/#work" class="btn">← All work</a>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="fin">
+    <span class="fin-sig"><img class="seal" src="/img/seal-96.webp" width="48" height="48" alt="" loading="lazy" />Elie-Joe Farah</span>
+    <span>Brussels, BE · © 2026</span>
+  </div>
+</footer>
+
+<script src="/script.js"></script>
+</body>
+</html>

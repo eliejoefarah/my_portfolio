@@ -15,6 +15,10 @@ For every JPEG/PNG/WebP in the source folder it:
   * redraws the static teaser map on the home page (between the
     <!-- teaser:start --> and <!-- teaser:end --> markers in index.html).
 
+Name each photo after its place and that name becomes its "place": "Byblos.jpg"
+-> "Byblos". Add a number for several photos of one place ("Byblos 2.jpg",
+"Byblos (2).jpg"). Camera names such as IMG_1234.JPG get no place.
+
 Manual edits survive re-runs: for an entry that already exists in trips.json, any
 non-empty field you set (place, caption, alt, lat, lng, date) is kept as is. To
 re-read a value from EXIF, delete that field (or set it to null) and re-run.
@@ -45,6 +49,21 @@ THUMB_SIZE = 200
 COORD_DECIMALS = 5          # ~1 m; lower it to blur exact spots
 EDITABLE = ("place", "caption", "alt", "lat", "lng", "date")
 EXTS = {".jpg", ".jpeg", ".png", ".webp"}
+try:  # iPhone HEIC photos, if pillow-heif is installed (pip install pillow-heif)
+    from pillow_heif import register_heif_opener
+    register_heif_opener()
+    EXTS |= {".heic", ".heif"}
+except ImportError:
+    pass
+CAMERA_NAME = re.compile(r"(img|dsc|dscn|dcim|pxl|photo|image|wp|mvimg)?[_ -]?\d[\d_ -]*(\(\d+\))?", re.I)
+
+
+def place_from_name(stem):
+    """'Byblos 2' -> 'Byblos'; camera names like 'IMG_1234' -> None."""
+    if CAMERA_NAME.fullmatch(stem):
+        return None
+    name = re.sub(r"[\s_-]*(\(\d+\)|\d+)$", "", stem).replace("_", " ").strip()
+    return name or None
 
 GPS_IFD, EXIF_IFD = 0x8825, 0x8769
 DATETIME_ORIGINAL, DATETIME = 0x9003, 0x0132
@@ -173,6 +192,7 @@ def main():
     DATA.parent.mkdir(parents=True, exist_ok=True)
 
     entries, seen = [], set()
+    skipped = sorted(p.name for p in src.iterdir() if p.suffix.lower() in {".heic", ".heif"} - EXTS)
     for path in sorted(p for p in src.iterdir() if p.suffix.lower() in EXTS):
         pid = re.sub(r"[^a-z0-9]+", "-", path.stem.lower()).strip("-")
         seen.add(pid)
@@ -191,7 +211,7 @@ def main():
             "lat": lat,
             "lng": lng,
             "date": date,
-            "place": None,
+            "place": place_from_name(path.stem),
             "caption": None,
             "alt": None,
         }
@@ -216,6 +236,16 @@ def main():
         lat = "—" if e["lat"] is None else f'{e["lat"]:.5f}'
         lng = "—" if e["lng"] is None else f'{e["lng"]:.5f}'
         print(f'  {e["id"]:<18} {e["date"] or "—":<11} {lat:<10} {lng:<10} {e["place"] or "(unnamed)"}')
+
+    no_alt = [e["id"] for e in entries if not e["alt"]]
+    if no_alt:
+        print("\n  No alt text yet (the map falls back to 'Photo taken at <place>'); describe them in lebanon/trips.json:")
+        for m in no_alt:
+            print(f"    {m}")
+    if skipped:
+        print("\n  SKIPPED (HEIC needs: pip install pillow-heif, or export as JPEG):")
+        for m in skipped:
+            print(f"    {m}")
 
     missing = [e["id"] for e in entries if e["lat"] is None or e["lng"] is None]
     if missing:
