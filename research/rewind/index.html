@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<script>
+  (function () {
+    var saved = null;
+    try { saved = localStorage.getItem('theme'); } catch (e) {}
+    var dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.setAttribute('data-theme', saved || (dark ? 'dark' : 'light'));
+  })();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="light dark" />
+<title>REWIND | Elie-Joe Farah</title>
+<meta name="description" content="REWIND: a turbine-specific life cycle assessment of 77,552 European wind turbines (160 GW, 38 countries), published in The International Journal of Life Cycle Assessment (2026)." />
+<link rel="canonical" href="https://eliejoefarah.com/research/rewind/" />
+<meta property="og:title" content="REWIND | Elie-Joe Farah" />
+<meta property="og:description" content="REWIND: a turbine-specific life cycle assessment of 77,552 European wind turbines (160 GW, 38 countries), published in The International Journal of Life Cycle Assessment (2026)." />
+<meta property="og:image" content="https://eliejoefarah.com/og-preview.png" />
+<meta property="og:url" content="https://eliejoefarah.com/research/rewind/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Elie-Joe Farah" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" type="image/png" sizes="256x256" href="/logo/seal_favicon_256.png" />
+<link rel="apple-touch-icon" href="/logo/seal_favicon_256.png" />
+<link rel="preload" href="/fonts/source-serif-4-roman.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="/styles.css" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ScholarlyArticle",
+  "headline": "Integrating geographic data into life cycle assessment: a spatial analysis of European wind turbines",
+  "name": "Integrating geographic data into life cycle assessment: a spatial analysis of European wind turbines",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Dominik Huber"
+    },
+    {
+      "@type": "Person",
+      "name": "Elie-Joe Farah",
+      "url": "https://eliejoefarah.com/"
+    },
+    {
+      "@type": "Person",
+      "name": "Maeva Lavigne Philippot"
+    },
+    {
+      "@type": "Person",
+      "name": "Luis Ramirez Camargo"
+    },
+    {
+      "@type": "Person",
+      "name": "Thierry Coosemans"
+    },
+    {
+      "@type": "Person",
+      "name": "Maarten Messagie"
+    }
+  ],
+  "datePublished": "2026-12-09",
+  "isPartOf": {
+    "@type": "PublicationVolume",
+    "volumeNumber": "31",
+    "isPartOf": {
+      "@type": "Periodical",
+      "name": "The International Journal of Life Cycle Assessment"
+    }
+  },
+  "identifier": {
+    "@type": "PropertyValue",
+    "propertyID": "DOI",
+    "value": "10.1007/s11367-026-02781-3"
+  },
+  "url": "https://doi.org/10.1007/s11367-026-02781-3",
+  "sameAs": [
+    "https://github.com/EVERGi/ReWind",
+    "https://doi.org/10.5281/zenodo.22043427"
+  ],
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "isAccessibleForFree": true,
+  "about": [
+    "Life cycle assessment",
+    "Wind energy",
+    "Geographic information"
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site">
+  <div class="site-inner">
+    <a href="/" class="brand" aria-label="Elie-Joe Farah, home"><img class="brand-seal" src="/img/seal-96.webp" width="27" height="27" alt="" /><span>EJF<b>.</b></span></a>
+    <div class="header-right">
+      <nav class="top" id="site-nav" aria-label="Main">
+        <a href="/#work">work</a>
+        <a href="/research/">research</a>
+        <a href="/#experience">experience</a>
+        <a href="/lebanon/">lebanon</a>
+        <a href="/#contact">contact</a>
+      </nav>
+      <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch color theme">
+        <span class="glyph" aria-hidden="true">◐</span><span class="txt" aria-hidden="true">light</span>
+      </button>
+      <button type="button" class="nav-burger" id="nav-burger" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="page">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/research/">Research</a></li><li aria-current="page">REWIND</li></ol></nav>
+  <header class="page-head">
+    <p class="plabel sc">Journal article · Open access</p>
+    <h1>REWIND</h1>
+    <p class="pitch">Integrating geographic data into life cycle assessment: a spatial analysis of European wind turbines</p>
+    <p class="meta">Huber D, <b>Farah EJ</b>, Lavigne Philippot M, Ramirez Camargo L, Coosemans T, Messagie M (2026). <i>The International Journal of Life Cycle Assessment</i> 31:211. Published online 9 December 2026. CC BY 4.0.</p>
+    <ul class="btn-row" aria-label="Links for this paper">
+          <li><a class="btn sm" href="https://doi.org/10.1007/s11367-026-02781-3">Paper</a></li>
+          <li><a class="btn sm" href="https://github.com/EVERGi/ReWind">Code</a></li>
+          <li><a class="btn sm" href="https://doi.org/10.5281/zenodo.22043427">Data</a></li>
+          <li><a class="btn sm" href="https://map.wimby.eu">Live demo</a></li>
+          <li><button type="button" class="btn sm" data-cite aria-expanded="false" aria-controls="cite-rewind">Cite</button></li>
+        </ul>
+        <div class="cite" id="cite-rewind" hidden>
+          <div class="cite-box">
+            <p data-cite-text>Huber D, Farah EJ, Lavigne Philippot M, Ramirez Camargo L, Coosemans T, Messagie M (2026). Integrating geographic data into life cycle assessment: a spatial analysis of European wind turbines. The International Journal of Life Cycle Assessment 31:211. https://doi.org/10.1007/s11367-026-02781-3</p>
+            <div class="btn-row">
+              <button type="button" class="btn sm" data-cite-copy>Copy citation</button>
+              <a class="btn sm" href="/research/rewind/huber2026rewind.bib" download>Download .bib</a>
+              <span class="cite-status" data-cite-status role="status"></span>
+            </div>
+          </div>
+        </div>
+  </header>
+
+  <section class="cs" aria-labelledby="problem">
+    <h2 id="problem">Problem</h2>
+    <div class="cs-body">
+
+      <p>A wind turbine's environmental impact depends on the turbine itself (its size and design) and on where it stands: how far it is from the grid, how far its components travel and, offshore, how deep the water is and which foundation it needs. Assessments that rely on generic turbines or country-level averages leave that variation out.</p>
+      <p>REWIND models each turbine individually, for the whole European fleet.</p>
+    </div>
+  </section>
+
+  <section class="cs" aria-labelledby="method">
+    <h2 id="method">Method</h2>
+    <div class="cs-body">
+
+      <p>REWIND is a regionalized, cradle-to-grave life cycle assessment (LCA) model for onshore and offshore wind turbines. It combines each turbine's technical parameters with geographically resolved inventory data (grid-connection distance, transport distance, sea depth and foundation type) and evaluates impacts per turbine.</p>
+      <p>The study applied it to 77,552 turbines (160 GW) in 38 countries, across six environmental impact categories.</p>
+      <figure class="fig"><div class="slot" role="img" aria-label="Image placeholder: Fig. 2 of the paper: system boundaries and modelling flow chart. Figure from Huber et al. (2026), CC BY 4.0."><b>TODO · figure</b><span>Fig. 2 of the paper: system boundaries and modelling flow chart. Figure from Huber et al. (2026), CC BY 4.0.</span></div></figure>
+    </div>
+  </section>
+
+  <section class="cs" aria-labelledby="role">
+    <h2 id="role">My role</h2>
+    <div class="cs-body">
+
+      <p>As listed in the paper's author contributions: software, data curation, formal analysis, investigation, visualization, writing the original draft, and review &amp; editing.</p>
+      <div class="result">
+        <p>Cut the evaluation of Denmark's 4,328 turbines from an estimated ~32 hours to about 20 seconds, setup included.<sup><a href="#fn1" id="fnref1" aria-describedby="fn-label">1</a></sup></p>
+      </div>
+      <ul>
+        <li><b>Impact engine.</b> Rebuilt it on <code>lca_algebraic</code>, so impacts are symbolic formulas evaluated per turbine instead of re-solving the technosphere matrix each time.</li>
+        <li><b>Grid connection.</b> Built the pipeline that finds each turbine's grid connection: OpenStreetMap substations, country-specific transmission voltage thresholds (capped at 220 kV), and a vectorized haversine nearest-substation search, validated against geopy (~0.4% maximum error).</li>
+        <li><b>Data.</b> Curated the turbine register and the geospatial inputs.</li>
+      </ul>
+      <p class="fn" id="fn1"><span id="fn-label" class="visually-hidden">Footnote</span><sup>1</sup> The baseline is extrapolated from a measured 50-turbine run (26.7 s per turbine); the impact calculation itself takes ~0.1 s as a single vectorized operation. <a href="#fnref1" aria-label="Back to the text">↩</a></p>
+    </div>
+  </section>
+
+  <section class="cs" aria-labelledby="results">
+    <h2 id="results">Results</h2>
+    <div class="cs-body">
+
+      <p>REWIND is a turbine-specific LCA model that assessed 77,552 wind turbines (160 GW, 38 countries) across six environmental impact categories. Impacts are driven mainly by material demand and design choices, and turbines modelled with floating semi-submersible foundations show higher impacts per kWh than monopiles despite being larger.</p>
+      <p><span class="todo">TODO: one or two headline numbers from the paper's results, if you want them here</span></p>
+    </div>
+  </section>
+
+  <section class="cs" aria-labelledby="links">
+    <h2 id="links">Links</h2>
+    <div class="cs-body">
+
+      <ul>
+        <li><a href="https://doi.org/10.1007/s11367-026-02781-3">Paper</a> (open access, The International Journal of Life Cycle Assessment)</li>
+        <li><a href="https://github.com/EVERGi/ReWind">Code</a> on GitHub</li>
+        <li><a href="https://doi.org/10.5281/zenodo.22043427">Data</a> on Zenodo</li>
+        <li><a href="https://map.wimby.eu">Live demo</a>: a simplified REWIND climate-change model runs on the WIMBY map</li>
+        <li><a href="/research/rewind/huber2026rewind.bib" download>BibTeX</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="pd-links"><a href="/research/" class="btn">← All research</a></div>
+</main>
+
+<footer class="site">
+  <div class="fin">
+    <span class="fin-sig"><img class="seal" src="/img/seal-96.webp" width="48" height="48" alt="" loading="lazy" />Elie-Joe Farah</span>
+    <span>Brussels, BE · © 2026</span>
+  </div>
+</footer>
+
+<script src="/script.js"></script>
+</body>
+</html>
