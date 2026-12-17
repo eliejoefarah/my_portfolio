@@ -615,6 +615,8 @@ pre.code code { font: inherit; background: none; border: 0; padding: 0; font-sty
 /* Writing */
 .empty { border: 1px dashed var(--rule); padding: 28px; color: var(--ink-2); max-width: var(--measure); }
 .post-list { list-style: none; margin: 0; padding: 0; }
+.post-list:not(:has(li)) { display: none; }
+article.post .post-body h2 { font-weight: 500; font-size: var(--fs-lg); margin: 36px 0 12px; }
 article.post .post-body { max-width: var(--measure); }
 article.post .post-body p { margin: 0 0 18px; }
 
