@@ -176,18 +176,52 @@ def map_base_svg():
     cazas = "".join(f'<path class="g-{c["gov"]}" d="{c["d"]}" vector-effect="non-scaling-stroke"/>'
                     for c in geo["cazas"])
     govs = "".join(f'<path d="{g["d"]}" vector-effect="non-scaling-stroke"/>' for g in geo["govs"])
+    # Beyond the data's box: sea to the west; land to the east, and along the top and
+    # bottom edges east of where the land meets them, so no edge shows when zoomed out.
+    W, H = geo["size"]
+    top_x, bot_x = _edge_land_x(geo["land"], H)
+    far = 100000
+    # (Overlaps the box by half a unit so no seam shows where the two meet.)
+    beyond = f"M{top_x} .5V{-far}H{far}V{far}H{bot_x}V{H - .5}H{W - .5}V.5Z"
+    coast = f'{geo["coast"]}M{top_x} 0V{-far}M{bot_x} {H}V{far}'   # coast carried on past the box
     return (
         f'<svg id="map-svg" aria-hidden="true" focusable="false" data-bbox="[{s},{w},{n},{e}]" '
         f'data-view="{json.dumps(geo["view"])}">'
         f'<defs><path id="lb-outline" d="{geo["outline"]}" vector-effect="non-scaling-stroke"/>'
+        f'<path id="lb-coast" d="{coast}" vector-effect="non-scaling-stroke"/>'
+        f'<pattern id="lb-sea-lines" patternUnits="userSpaceOnUse" width="8" height="3.4">'
+        f'<rect class="lb-sea-bg" width="8" height="3.4"/><line class="lb-sea-line" x1="0" y1="1.7" x2="8" y2="1.7"/>'
+        f'</pattern>'
         f'<pattern id="lb-hatch" patternUnits="userSpaceOnUse" width="5" height="5">'
         f'<rect class="lb-hatch-bg" width="5" height="5"/><line class="lb-hatch-line" x1="0" y1="0" x2="0" y2="5"/>'
         f'</pattern></defs>'
-        f'<g class="world"><use href="#lb-outline" class="lb-land"/><g class="lb-cazas">{cazas}</g>'
+        f'<g class="world"><rect class="lb-sea" x="{-far}" y="{-far}" width="{2 * far}" height="{2 * far}"/>'
+        f'<use href="#lb-coast" class="lb-coast-blue"/><use href="#lb-coast" class="lb-coast-black"/>'
+        f'<path class="lb-neigh" d="{geo["land"]}"/><path class="lb-neigh" d="{beyond}"/>'
+        f'<use href="#lb-outline" class="lb-land"/><g class="lb-cazas">{cazas}</g>'
         f'<g class="lb-govs">{govs}</g>'
         f'<use href="#lb-outline" class="lb-edge"/>'
         f'<path class="lb-sel" d="M0 0" vector-effect="non-scaling-stroke" hidden/></g></svg>'
     )
+
+
+def _edge_land_x(d, height):
+    """Where the land meets the top and bottom of the data box: the smallest x of the
+    land outline's points on each edge (the path uses M, relative l and z only)."""
+    x = y = 0.0
+    top, bot = [], []
+    for cmd, args in re.findall(r"([MlZz])([^MlZz]*)", d):
+        nums = [float(v) for v in re.findall(r"-?\d*\.?\d+(?:e-?\d+)?", args)]
+        for k in range(0, len(nums) - 1, 2):
+            if cmd == "M" and k == 0:
+                x, y = nums[0], nums[1]
+            else:
+                x += nums[k]; y += nums[k + 1]
+            if y < 0.6:
+                top.append(x)
+            elif y > height - 0.6:
+                bot.append(x)
+    return round(min(top), 2), round(min(bot), 2)
 
 
 def update_map_page():

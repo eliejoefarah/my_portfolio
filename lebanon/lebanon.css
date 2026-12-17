@@ -10,6 +10,19 @@ body.map-page { height: 100vh; height: 100dvh; display: flex; flex-direction: co
 
 /* Base map: Lebanon's OSM outline, governorate borders. Strokes keep their width at any zoom. */
 #map-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* Sea, drawn as in the Beirut maps and the secret game: thin horizontal blue lines on
+   paper, and along the coast a blue band on the water side of a black line. Neighbouring
+   countries stay plain. map.js keeps the lines 3.4px apart at any zoom. */
+.lb-sea { fill: url(#lb-sea-lines); }
+.lb-sea-bg { fill: var(--paper); }
+.lb-sea-line { stroke: var(--lb-water); stroke-width: .8; }
+.lb-coast-blue, .lb-coast-black { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.lb-coast-blue { stroke: var(--lb-water); stroke-width: 5.6; }
+.lb-coast-black { stroke: var(--lb-coast); stroke-width: 2.4; }
+.lb-neigh { fill: var(--paper); }
+#map-svg { --lb-water: #7094b8; --lb-coast: #000; }
+:root[data-theme="dark"] #map-svg { --lb-water: #4a6680; --lb-coast: var(--ink-3); }
+
 /* Districts (qadas) tinted by governorate, exactly as in the secret game: each governorate's
    colour (city_maps/quarter_colors.json) mixed 20% into the game's paper, #e1dcc3. The dark
    theme mixes into the site's dark land colour instead. */

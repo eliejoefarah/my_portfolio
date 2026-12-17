@@ -39,7 +39,7 @@
   var FAN_R = 34;           // radius of the ring for markers that never separate
   var PHOTO_ZOOM = 8;       // zoom for a single photo, relative to the whole-country view
   var MAX_ZOOM = 16;
-  var MIN_ZOOM = 0.6;
+  var MIN_ZOOM = 1;        // the whole-country view is as far out as it goes
 
   // ── Camera: centre (world units) and scale (px per world unit) ───────────────
   var W = 0, H = 0;
@@ -255,6 +255,7 @@
       'translate(' + (W / 2 - cam.x * cam.k).toFixed(2) + ' ' + (H / 2 - cam.y * cam.k).toFixed(2) +
       ') scale(' + cam.k.toFixed(5) + ')');
     hatch.setAttribute('patternTransform', 'rotate(45) scale(' + (1 / cam.k).toFixed(5) + ')');
+    seaLines.setAttribute('patternTransform', 'scale(' + (1 / cam.k).toFixed(5) + ')');
     if (!photos.length) return;
     regroup();
     groups.forEach(function (g) {
@@ -301,6 +302,7 @@
   var cazaPaths = [].slice.call(svg.querySelectorAll('.lb-cazas path'));
   var selPath = svg.querySelector('.lb-sel');
   var hatch = svg.querySelector('#lb-hatch');
+  var seaLines = svg.querySelector('#lb-sea-lines');
   function cazaOf(p) {
     if (!svg.createSVGPoint) return null;
     var pt = svg.createSVGPoint();
