@@ -341,26 +341,25 @@ h2.eyebrow {
   letter-spacing: -.02em;
   margin: 0 0 26px;
 }
-/* Name lockup: English reads left to right and Arabic right to left, so the Arabic
-   name sits to the right of the English one, on the baseline of "Farah". If the
-   column is too narrow it wraps below, flush right. */
+/* Name lockup: the English and Arabic names mirror each other at the same size, in
+   two equal columns. English reads left to right and starts at the left edge; Arabic
+   reads right to left and starts at the right edge. Each line shares a baseline with
+   its counterpart. The DOM keeps each name whole for screen readers and copying. */
 .hero h1 {
-  display: flex; flex-wrap: wrap; column-gap: .22em;
-  align-items: flex-end; align-items: last baseline;
+  font-size: clamp(2.5rem, .8rem + 5.4vw, 6rem);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(max-content, 1fr));
+  column-gap: .45em;
+  align-items: baseline;
   width: fit-content;
 }
-.hero h1 .name-lat { display: block; white-space: nowrap; }
-/* Amiri sits optically larger than Latin at the same size, so it is set at about a
-   third of the Latin name. */
-.hero h1 .name-ar {
-  margin-left: auto;
-  white-space: nowrap;
-  font-weight: 400;
-  font-size: max(1.5rem, .3em);
-  line-height: 1.2;
-  letter-spacing: 0;
-  color: var(--accent);
-}
+.hero h1 .name-lat, .hero h1 .name-ar { display: contents; }
+.hero h1 .name-lat > span, .hero h1 .name-ar > span { white-space: nowrap; }
+.hero h1 .name-lat > span:first-child { grid-area: 1 / 1; }
+.hero h1 .name-lat > span:last-child  { grid-area: 2 / 1; }
+.hero h1 .name-ar > span:first-child  { grid-area: 1 / 2; }
+.hero h1 .name-ar > span:last-child   { grid-area: 2 / 2; }
+.hero h1 .name-ar > span { justify-self: end; font-weight: 400; letter-spacing: 0; color: var(--accent); }
 .hero .headline {
   font-size: clamp(1.375rem, 1rem + 1.2vw, 2rem);
   line-height: 1.3;

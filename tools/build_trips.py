@@ -20,7 +20,7 @@ Name each photo after its place and that name becomes its "place": "Byblos.jpg"
 "Byblos (2).jpg"); "DowntownBeirut.jpg" reads as "Downtown Beirut". Camera names such as IMG_1234.JPG get no place.
 
 Manual edits survive re-runs: for an entry that already exists in trips.json, any
-non-empty field you set (place, caption, alt, lat, lng, date) is kept as is. To
+non-empty field you set (place, caption, lat, lng, date, approx) is kept as is. To
 re-read a value from EXIF, delete that field (or set it to null) and re-run.
 Photos with no GPS are listed at the end; add "lat" and "lng" to their entries by hand,
 and "approx": true if the point is the landmark rather than where you stood.
@@ -48,7 +48,7 @@ LAND_SVG = ROOT / "img" / "lebanon-outline.svg"
 DISPLAY_EDGE = 1200
 THUMB_SIZE = 200
 COORD_DECIMALS = 5          # ~1 m; lower it to blur exact spots
-EDITABLE = ("place", "caption", "alt", "lat", "lng", "date", "approx")
+EDITABLE = ("place", "caption", "lat", "lng", "date", "approx")
 EXTS = {".jpg", ".jpeg", ".png", ".webp"}
 try:  # iPhone HEIC photos, if pillow-heif is installed (pip install pillow-heif)
     from pillow_heif import register_heif_opener
@@ -215,7 +215,6 @@ def main():
             "date": date,
             "place": place_from_name(path.stem),
             "caption": None,
-            "alt": None,
             "approx": None,
         }
         prev = old.get(pid, {})
@@ -240,11 +239,6 @@ def main():
         lng = "—" if e["lng"] is None else f'{e["lng"]:.5f}'
         print(f'  {e["id"]:<18} {e["date"] or "—":<11} {lat:<10} {lng:<10} {e["place"] or "(unnamed)"}')
 
-    no_alt = [e["id"] for e in entries if not e["alt"]]
-    if no_alt:
-        print("\n  No alt text yet (the map falls back to 'Photo taken at <place>'); describe them in lebanon/trips.json:")
-        for m in no_alt:
-            print(f"    {m}")
     if skipped:
         print("\n  SKIPPED (HEIC needs: pip install pillow-heif, or export as JPEG):")
         for m in skipped:
