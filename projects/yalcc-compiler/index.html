@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<script>
+  (function () {
+    var saved = null;
+    try { saved = localStorage.getItem('theme'); } catch (e) {}
+    var dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.setAttribute('data-theme', saved || (dark ? 'dark' : 'light'));
+  })();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="light dark" />
+<title>yaLcc Compiler | Elie-Joe Farah</title>
+<meta name="description" content="Case study: a Java compiler for the yaLcc teaching language with a JFlex lexer, a generated LL(1) parser and LLVM IR code generation." />
+<link rel="canonical" href="https://eliejoefarah.com/projects/yalcc-compiler/" />
+<meta property="og:title" content="yaLcc Compiler | Elie-Joe Farah" />
+<meta property="og:description" content="Case study: a Java compiler for the yaLcc teaching language with a JFlex lexer, a generated LL(1) parser and LLVM IR code generation." />
+<meta property="og:image" content="https://eliejoefarah.com/og-preview.png" />
+<meta property="og:url" content="https://eliejoefarah.com/projects/yalcc-compiler/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Elie-Joe Farah" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" type="image/png" sizes="256x256" href="/logo/seal_favicon_256.png" />
+<link rel="apple-touch-icon" href="/logo/seal_favicon_256.png" />
+<link rel="preload" href="/fonts/source-serif-4-roman.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site">
+  <div class="site-inner">
+    <a href="/" class="brand" aria-label="Elie-Joe Farah, home"><img class="brand-seal" src="/img/seal-96.webp" width="27" height="27" alt="" /><span>EJF<b>.</b></span></a>
+    <div class="header-right">
+      <nav class="top" id="site-nav" aria-label="Main">
+        <a href="/#work">work</a>
+        <a href="/research/">research</a>
+        <a href="/#experience">experience</a>
+        <a href="/lebanon/">lebanon</a>
+        <a href="/#contact">contact</a>
+      </nav>
+      <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch color theme">
+        <span class="glyph" aria-hidden="true">◐</span><span class="txt" aria-hidden="true">light</span>
+      </button>
+      <button type="button" class="nav-burger" id="nav-burger" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="page">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/#work">Work</a></li><li aria-current="page">yaLcc Compiler</li></ol></nav>
+  <header class="page-head">
+    <p class="plabel sc"><span aria-hidden="true">P—04 · </span>Compiler · Java</p>
+    <h1>yaLcc Compiler</h1>
+    <p class="pitch">A compiler for yaLcc, a small teaching language, written in Java in three stages: a lexer, an LL(1) parser and an LLVM IR code generator.</p>
+    <p class="meta">Course project for Introduction to Language Theory and Compiling (INFO-F403), ULB, 2025–2026. Built with a classmate.</p>
+    <ul class="stack" aria-label="Stack"><li>Java</li><li>JFlex</li><li>LL(1) parsing</li><li>LLVM IR</li><li>Make</li></ul>
+  </header>
+
+  <section class="cs" aria-labelledby="problem">
+    <h2 id="problem">Problem</h2>
+    <div class="cs-body">
+
+      <p>Build a complete compiler for yaLcc. The language has integer variables, arithmetic, comparisons, implication between conditions, <code>If</code>/<code>Else</code>, <code>While</code>, and <code>Input</code>/<code>Print</code>.</p>
+      <p>The grammar given in the assignment is not LL(1), so it had to be rewritten before a predictive parser could use it.</p>
+    </div>
+  </section>
+
+  <section class="cs" aria-labelledby="built">
+    <h2 id="built">What I built</h2>
+    <div class="cs-body">
+
+      <ul>
+        <li><b>Lexer (JFlex).</b> Recognises keywords, program and variable names, numbers, operators and comments, keeps a symbol table of variables, and reports unexpected characters and unclosed comments.</li>
+        <li><b>LL(1) grammar.</b> The original grammar rewritten without left recursion, with operator precedence encoded in separate levels.</li>
+        <li><b>Parser.</b> Reads the grammar from a file, computes First and Follow sets, and builds the action table automatically. Parsing is stack-based; the output is the leftmost derivation and a parse tree, which can be exported to LaTeX.</li>
+        <li><b>Code generator.</b> Walks the parse tree and emits LLVM IR: one stack slot per variable, <code>scanf</code>/<code>printf</code> for I/O, branches and labels for <code>If</code> and <code>While</code>, and implication <code>a -&gt; b</code> compiled as <i>(not a) or b</i>.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="cs" aria-labelledby="architecture">
+    <h2 id="architecture">How it works</h2>
+    <div class="cs-body">
+
+      <p>A short yaLcc program:</p>
+      <pre class="code"><code>Prog BasicTest Is
+Input(x);
+Input(y);
+z = x + y;
+Print(z);
+End</code></pre>
+      <p>and the LLVM IR the compiler produces for its body (declarations omitted):</p>
+      <pre class="code"><code>define i32 @main() {
+entry:
+%x = alloca i32
+%y = alloca i32
+%z = alloca i32
+call i32 (i8*, ...) @scanf(…, i32* %x)
+call i32 (i8*, ...) @scanf(…, i32* %y)
+%t0 = load i32, i32* %x
+%t1 = load i32, i32* %y
+%t2 = add i32 %t0, %t1
+store i32 %t2, i32* %z
+%t3 = load i32, i32* %z
+call i32 (i8*, ...) @printf(…, i32 %t3)
+ret i32 0
+}</code></pre>
+      <figure class="fig"><div class="slot" role="img" aria-label="Image placeholder: Parse tree of a small program, exported to LaTeX by the parser"><b>TODO · figure</b><span>Parse tree of a small program, exported to LaTeX by the parser</span></div></figure>
+    </div>
+  </section>
+
+  <section class="cs" aria-labelledby="results">
+    <h2 id="results">Results</h2>
+    <div class="cs-body">
+
+      <ul>
+        <li>Valid test programs, such as one that reads and sorts five numbers, compile to LLVM IR, which the test Makefile assembles with <code>llvm-as</code>.</li>
+        <li>Invalid programs stop with an error that names the problem and its position, for example <code>No rule found for Variable = &lt;Comp&gt; and Lookahead = PIPE at line 5:17</code>.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="cs" aria-labelledby="stack">
+    <h2 id="stack">Stack</h2>
+    <div class="cs-body">
+<dl class="stack-dl"><div><dt class="sc">Language</dt><dd>Java</dd></div><div><dt class="sc">Tools</dt><dd>JFlex, Make, LLVM (llvm-as)</dd></div><div><dt class="sc">Techniques</dt><dd>LL(1) grammar transformation, First/Follow sets, table-driven parsing, IR generation</dd></div></dl>
+    </div>
+  </section>
+
+  <section class="cs" aria-labelledby="links">
+    <h2 id="links">Links</h2>
+    <div class="cs-body">
+<p>Source code on GitHub.</p>
+    </div>
+  </section>
+
+  <div class="pd-links">
+    <a href="https://github.com/eliejoefarah/CompilerProjectULB" class="btn primary">Source on GitHub</a><a href="/#work" class="btn">← All work</a>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="fin">
+    <span class="fin-sig"><img class="seal" src="/img/seal-96.webp" width="48" height="48" alt="" loading="lazy" />Elie-Joe Farah</span>
+    <span>Brussels, BE · © 2026</span>
+  </div>
+</footer>
+
+<script src="/script.js"></script>
+</body>
+</html>

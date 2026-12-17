@@ -273,7 +273,7 @@ nav.top a.active:hover { background: var(--accent); color: var(--on-accent); }
 /* ---------- Sections / grid ---------- */
 section { padding: var(--section-y) 0; border-top: 1px solid var(--rule); }
 .row { display: grid; grid-template-columns: var(--gutter) minmax(0, 1fr); gap: clamp(24px, 3.5vw, 56px); }
-@media (max-width: 720px) { .row { grid-template-columns: 1fr; gap: 18px; } }
+@media (max-width: 720px) { .row { grid-template-columns: minmax(0, 1fr); gap: 18px; } }
 
 /* Section heading in the left gutter. The index number is decorative (aria-hidden). */
 h2.eyebrow {
@@ -433,7 +433,7 @@ h2.eyebrow {
   display: grid; grid-template-columns: var(--gutter) minmax(0, 1fr); gap: clamp(24px, 3.5vw, 56px);
 }
 .proj:first-child { border-top: none; padding-top: 0; }
-@media (max-width: 720px) { .proj { grid-template-columns: 1fr; gap: 8px; } }
+@media (max-width: 720px) { .proj { grid-template-columns: minmax(0, 1fr); gap: 8px; } }
 .proj .pno { display: block; color: var(--accent); font-variant-numeric: lining-nums tabular-nums; }
 .proj .ptype { display: block; margin-top: 2px; font-size: var(--fs-sm); line-height: 1.35; }
 .proj h3 { font-weight: 500; font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); line-height: 1.2; letter-spacing: -.01em; margin: 0 0 12px; }
@@ -529,7 +529,8 @@ footer .fin {
 
 .cs { border-top: 1px solid var(--rule); padding: clamp(36px, 5vw, 56px) 0; display: grid; grid-template-columns: var(--gutter) minmax(0, 1fr); gap: clamp(24px, 3.5vw, 56px); }
 .page-head + .cs { border-top: none; }
-@media (max-width: 720px) { .cs { grid-template-columns: 1fr; gap: 12px; } }
+@media (max-width: 720px) { .cs { grid-template-columns: minmax(0, 1fr); gap: 12px; } }
+.cs-body { min-width: 0; }
 .cs > h2 { margin: 0; font-weight: 500; font-size: var(--fs-md); line-height: 1.3; color: var(--ink); }
 .cs-body > :first-child { margin-top: 0; }
 .cs-body p, .cs-body li { max-width: var(--measure); }
@@ -571,7 +572,29 @@ footer .fin {
 
 .diagram { margin: 20px 0; max-width: 720px; }
 .diagram svg { display: block; width: 100%; height: auto; }
-.diagram text { font-family: var(--serif); fill: var(--ink-2); }
+.diagram text { font-family: var(--serif); }
+
+.page-fig .fig { max-width: none; margin: 32px 0 0; }
+
+.stack-dl { margin: 0; display: grid; gap: 10px; max-width: var(--measure); }
+.stack-dl > div { display: grid; grid-template-columns: 8em minmax(0, 1fr); gap: 16px; }
+.stack-dl dt { font-size: var(--fs-base); }
+.stack-dl dd { margin: 0; color: var(--ink-2); }
+@media (max-width: 560px) { .stack-dl > div { grid-template-columns: 1fr; gap: 0; } }
+
+pre.code {
+  font-family: var(--serif); font-size: var(--fs-sm); line-height: 1.55; color: var(--ink);
+  background: var(--surface); border: 1px solid var(--rule); border-left: 2px solid var(--accent);
+  padding: 14px 18px; margin: 0 0 20px; overflow-x: auto; max-width: var(--measure); tab-size: 2;
+}
+pre.code code { font: inherit; background: none; border: 0; padding: 0; font-style: normal; }
+
+.diagram .d-box rect, .diagram .d-box circle { fill: var(--surface); stroke: var(--ink-3); stroke-width: 1; }
+.diagram .d-acc rect, .diagram .d-acc circle { fill: color-mix(in srgb, var(--accent) 12%, var(--surface)); stroke: var(--accent); stroke-width: 1.5; }
+.diagram .d-line path { fill: none; stroke: var(--ink-3); stroke-width: 1; }
+.diagram .d-txt text { fill: var(--ink); }
+.diagram .d-cap { fill: var(--ink-3); font-style: italic; }
+.diagram figcaption { font-size: var(--fs-sm); color: var(--ink-3); margin-top: 8px; max-width: var(--measure); }
 
 .pd-links { border-top: 1px solid var(--rule); padding: 40px 0 88px; display: flex; gap: 14px; flex-wrap: wrap; }
 

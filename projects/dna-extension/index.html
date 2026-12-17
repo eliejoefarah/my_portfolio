@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<script>
+  (function () {
+    var saved = null;
+    try { saved = localStorage.getItem('theme'); } catch (e) {}
+    var dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.setAttribute('data-theme', saved || (dark ? 'dark' : 'light'));
+  })();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="light dark" />
+<title>PostgreSQL DNA Extension | Elie-Joe Farah</title>
+<meta name="description" content="Case study: a PostgreSQL extension in C with bit-packed DNA and k-mer types and an SP-GiST trie index for k-mer queries." />
+<link rel="canonical" href="https://eliejoefarah.com/projects/dna-extension/" />
+<meta property="og:title" content="PostgreSQL DNA Extension | Elie-Joe Farah" />
+<meta property="og:description" content="Case study: a PostgreSQL extension in C with bit-packed DNA and k-mer types and an SP-GiST trie index for k-mer queries." />
+<meta property="og:image" content="https://eliejoefarah.com/og-preview.png" />
+<meta property="og:url" content="https://eliejoefarah.com/projects/dna-extension/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Elie-Joe Farah" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" type="image/png" sizes="256x256" href="/logo/seal_favicon_256.png" />
+<link rel="apple-touch-icon" href="/logo/seal_favicon_256.png" />
+<link rel="preload" href="/fonts/source-serif-4-roman.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site">
+  <div class="site-inner">
+    <a href="/" class="brand" aria-label="Elie-Joe Farah, home"><img class="brand-seal" src="/img/seal-96.webp" width="27" height="27" alt="" /><span>EJF<b>.</b></span></a>
+    <div class="header-right">
+      <nav class="top" id="site-nav" aria-label="Main">
+        <a href="/#work">work</a>
+        <a href="/research/">research</a>
+        <a href="/#experience">experience</a>
+        <a href="/lebanon/">lebanon</a>
+        <a href="/#contact">contact</a>
+      </nav>
+      <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch color theme">
+        <span class="glyph" aria-hidden="true">◐</span><span class="txt" aria-hidden="true">light</span>
+      </button>
+      <button type="button" class="nav-burger" id="nav-burger" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="page">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/#work">Work</a></li><li aria-current="page">PostgreSQL DNA Extension</li></ol></nav>
+  <header class="page-head">
+    <p class="plabel sc"><span aria-hidden="true">P—02 · </span>Database internals · C</p>
+    <h1>PostgreSQL DNA Extension</h1>
+    <p class="pitch">A PostgreSQL extension in C that adds DNA sequence and k-mer types with compact storage, k-mer functions and operators, and an SP-GiST index for k-mer queries.</p>
+    <p class="meta">Course project for Database Systems Architecture (INFO-H417), ULB, 2025–2026. Built in a team of three. <span class="todo">TODO: which parts were mine</span></p>
+    <ul class="stack" aria-label="Stack"><li>C</li><li>PostgreSQL</li><li>SP-GiST</li><li>Docker</li></ul>
+  </header>
+
+  <section class="cs" aria-labelledby="problem">
+    <h2 id="problem">Problem</h2>
+    <div class="cs-body">
+
+      <p>PostgreSQL has no type for DNA sequences. Stored as text, each base takes a full byte, although four letters only need two bits. Queries on k-mers (substrings of length <i>k</i>, used in genome assembly and comparison) then fall back to string functions and scan every row.</p>
+      <p>The assignment was to add three types (<i>dna</i>, <i>kmer</i> and a query type <i>qkmer</i>), the functions and operators to work with them, and an index structure, with storage kept compact without slowing queries down.</p>
+    </div>
+  </section>
+
+  <section class="cs" aria-labelledby="built">
+    <h2 id="built">What I built</h2>
+    <div class="cs-body">
+
+      <ul>
+        <li><b><i>dna</i></b>: variable-length sequences of A, C, G and T, packed at 2 bits per base.</li>
+        <li><b><i>kmer</i></b>: up to 32 bases in a fixed 9-byte value (length plus 8 packed bytes).</li>
+        <li><b><i>qkmer</i></b>: query patterns of up to 32 symbols using IUPAC ambiguity codes (N for any base, R for A or G, and so on), at 4 bits per symbol.</li>
+        <li><b>Functions:</b> <code>length()</code> for all three types and <code>generate_kmers(dna, k)</code>, a set-returning function that splits a sequence into its k-mers.</li>
+        <li><b>Operators:</b> <code>=</code> (equality), <code>^@</code> (starts with), and <code>@&gt;</code> / <code>&lt;@</code> (a <i>qkmer</i> pattern contains a <i>kmer</i>), plus a hash operator class so k-mers work with <code>GROUP BY</code> and hash joins.</li>
+        <li><b>Index:</b> an SP-GiST operator class that answers <code>=</code>, <code>^@</code> and <code>&lt;@</code>.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="cs" aria-labelledby="architecture">
+    <h2 id="architecture">How it works</h2>
+    <div class="cs-body">
+
+      <figure class="diagram" aria-labelledby="pack-cap">
+        <svg viewBox="0 0 560 150" role="img" aria-label="The bases A, C, G and T are encoded as 00, 01, 10 and 11 and packed into one byte, first base in the high bits.">
+          <g class="d-box"><rect x="20" y="20" width="56" height="40"/><rect x="86" y="20" width="56" height="40"/><rect x="152" y="20" width="56" height="40"/><rect x="218" y="20" width="56" height="40"/></g>
+          <g class="d-txt" text-anchor="middle" font-size="20"><text x="48" y="47">A</text><text x="114" y="47">C</text><text x="180" y="47">G</text><text x="246" y="47">T</text></g>
+          <g class="d-line"><path d="M48 60 L330 100"/><path d="M114 60 L390 100"/><path d="M180 60 L450 100"/><path d="M246 60 L510 100"/></g>
+          <g class="d-acc"><rect x="300" y="100" width="240" height="40"/></g>
+          <g class="d-txt" text-anchor="middle" font-size="18"><text x="330" y="126">00</text><text x="390" y="126">01</text><text x="450" y="126">10</text><text x="510" y="126">11</text></g>
+          <text class="d-cap" x="20" y="126" font-size="15">one byte, four bases →</text>
+        </svg>
+        <figcaption id="pack-cap">The <i>dna</i> type stores each base in 2 bits, four bases per byte, first base in the high bits.</figcaption>
+      </figure>
+      <p>Input functions convert text to the packed form and reject invalid characters; output functions unpack it again, so in SQL the types read and write as plain strings.</p>
+      <figure class="diagram" aria-labelledby="trie-cap">
+        <svg viewBox="0 0 560 210" role="img" aria-label="A trie: the root has four children A, C, G and T; the A node has four children AA, AC, AG and AT; and so on, one base per level.">
+          <g class="d-line">
+            <path d="M280 34 L80 86"/><path d="M280 34 L213 86"/><path d="M280 34 L347 86"/><path d="M280 34 L480 86"/>
+            <path d="M80 108 L20 160"/><path d="M80 108 L60 160"/><path d="M80 108 L100 160"/><path d="M80 108 L140 160"/>
+          </g>
+          <g class="d-acc"><circle cx="280" cy="24" r="10"/></g>
+          <g class="d-box"><rect x="62" y="86" width="36" height="24"/><rect x="195" y="86" width="36" height="24"/><rect x="329" y="86" width="36" height="24"/><rect x="462" y="86" width="36" height="24"/></g>
+          <g class="d-txt" text-anchor="middle" font-size="16"><text x="80" y="104">A</text><text x="213" y="104">C</text><text x="347" y="104">G</text><text x="480" y="104">T</text>
+            <text x="20" y="178">AA</text><text x="60" y="178">AC</text><text x="100" y="178">AG</text><text x="140" y="178">AT</text>
+            <text x="213" y="140">…</text><text x="347" y="140">…</text><text x="480" y="140">…</text></g>
+          <text class="d-cap" x="300" y="200" font-size="15">one base consumed per level</text>
+        </svg>
+        <figcaption id="trie-cap">The SP-GiST index is a trie over k-mers with four labelled children per node. A prefix query such as <code>kmer ^@ 'ACG'</code> follows one branch per level.</figcaption>
+      </figure>
+      <p>SP-GiST is PostgreSQL's framework for space-partitioned trees. Because k-mers share prefixes, a trie that branches on one base per level fits the data: equality and prefix queries follow a single path, and a pattern with an ambiguous position visits only the children that match it.</p>
+      <p>Example from the test queries:</p>
+      <pre class="code"><code>SELECT k.kmer
+FROM generate_kmers('ACGTACGT', 6) AS k(kmer);
+-- ACGTAC, CGTACG, GTACGT
+
+SELECT id, kmer FROM kmers WHERE kmer ^@ 'ACG';</code></pre>
+    </div>
+  </section>
+
+  <section class="cs" aria-labelledby="results">
+    <h2 id="results">Results</h2>
+    <div class="cs-body">
+
+      <ul>
+        <li>Sequences take 2 bits per base instead of 8 as text.</li>
+        <li><span class="todo">TODO: measured query times with and without the SP-GiST index (EXPLAIN ANALYZE)</span></li>
+      </ul>
+      <figure class="fig"><div class="slot" role="img" aria-label="Image placeholder: EXPLAIN ANALYZE output showing the SP-GiST index scan"><b>TODO · screenshot</b><span>EXPLAIN ANALYZE output showing the SP-GiST index scan</span></div></figure>
+    </div>
+  </section>
+
+  <section class="cs" aria-labelledby="stack">
+    <h2 id="stack">Stack</h2>
+    <div class="cs-body">
+<dl class="stack-dl"><div><dt class="sc">Language</dt><dd>C (PostgreSQL extension API, PGXS)</dd></div><div><dt class="sc">Database</dt><dd>PostgreSQL: custom types, operators, hash and SP-GiST operator classes</dd></div><div><dt class="sc">Tooling</dt><dd>Docker Compose for the development database</dd></div></dl>
+    </div>
+  </section>
+
+  <section class="cs" aria-labelledby="links">
+    <h2 id="links">Links</h2>
+    <div class="cs-body">
+<p>Source code on GitHub.</p>
+    </div>
+  </section>
+
+  <div class="pd-links">
+    <a href="https://github.com/eliejoefarah/Dna_PostgreSQL_Extension" class="btn primary">Source on GitHub</a><a href="/#work" class="btn">← All work</a>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="fin">
+    <span class="fin-sig"><img class="seal" src="/img/seal-96.webp" width="48" height="48" alt="" loading="lazy" />Elie-Joe Farah</span>
+    <span>Brussels, BE · © 2026</span>
+  </div>
+</footer>
+
+<script src="/script.js"></script>
+</body>
+</html>

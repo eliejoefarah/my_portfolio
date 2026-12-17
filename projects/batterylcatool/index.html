@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<script>
+  (function () {
+    var saved = null;
+    try { saved = localStorage.getItem('theme'); } catch (e) {}
+    var dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.setAttribute('data-theme', saved || (dark ? 'dark' : 'light'));
+  })();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="light dark" />
+<title>BatteryLCATool | Elie-Joe Farah</title>
+<meta name="description" content="Case study: a multi-tenant platform for battery life-cycle inventory data with Excel import, ecoinvent mapping, validation and Monte Carlo analysis." />
+<link rel="canonical" href="https://eliejoefarah.com/projects/batterylcatool/" />
+<meta property="og:title" content="BatteryLCATool | Elie-Joe Farah" />
+<meta property="og:description" content="Case study: a multi-tenant platform for battery life-cycle inventory data with Excel import, ecoinvent mapping, validation and Monte Carlo analysis." />
+<meta property="og:image" content="https://eliejoefarah.com/screenshots/lca-admin-dashboard.png" />
+<meta property="og:url" content="https://eliejoefarah.com/projects/batterylcatool/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Elie-Joe Farah" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" type="image/png" sizes="256x256" href="/logo/seal_favicon_256.png" />
+<link rel="apple-touch-icon" href="/logo/seal_favicon_256.png" />
+<link rel="preload" href="/fonts/source-serif-4-roman.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site">
+  <div class="site-inner">
+    <a href="/" class="brand" aria-label="Elie-Joe Farah, home"><img class="brand-seal" src="/img/seal-96.webp" width="27" height="27" alt="" /><span>EJF<b>.</b></span></a>
+    <div class="header-right">
+      <nav class="top" id="site-nav" aria-label="Main">
+        <a href="/#work">work</a>
+        <a href="/research/">research</a>
+        <a href="/#experience">experience</a>
+        <a href="/lebanon/">lebanon</a>
+        <a href="/#contact">contact</a>
+      </nav>
+      <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch color theme">
+        <span class="glyph" aria-hidden="true">◐</span><span class="txt" aria-hidden="true">light</span>
+      </button>
+      <button type="button" class="nav-burger" id="nav-burger" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="page">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/#work">Work</a></li><li aria-current="page">BatteryLCATool</li></ol></nav>
+  <header class="page-head">
+    <p class="plabel sc"><span aria-hidden="true">P—01 · </span>Full-stack · Energy</p>
+    <h1>BatteryLCATool</h1>
+    <p class="pitch">A multi-tenant web platform for battery life-cycle inventory data. Manufacturers enter or import their process inventories; admins map them to ecoinvent, validate them and run Monte Carlo analyses.</p>
+    <ul class="stack" aria-label="Stack"><li>FastAPI</li><li>PostgreSQL</li><li>Supabase</li><li>React</li><li>TypeScript</li><li>NumPy/SciPy</li><li>Docker</li></ul>
+  </header>
+  <div class="page-fig"><figure class="fig"><img src="/img/lca-admin-dashboard.webp" width="1600" height="877" alt="BatteryLCATool admin dashboard with links to projects, users, flow mapping, export and Monte Carlo runs" /><figcaption>Admin dashboard: the entry point for projects, users, flow mapping, export and Monte Carlo runs.</figcaption></figure></div>
+
+  <section class="cs" aria-labelledby="problem">
+    <h2 id="problem">Problem</h2>
+    <div class="cs-body">
+
+      <p>Battery life-cycle inventory (LCI) data was kept in Excel workbooks. A workbook has no version history and no access control, and it has no link to the ecoinvent background database, so every change meant copying data by hand.</p>
+      <p>The platform has two kinds of users. Manufacturers supply process inventories for their battery models. Admins map those flows to ecoinvent, check them and export them for the LCA work.</p>
+    </div>
+  </section>
+
+  <section class="cs" aria-labelledby="built">
+    <h2 id="built">What I built</h2>
+    <div class="cs-body">
+
+      <ul>
+        <li><b>Excel import</b> for three formats (the VUB template, Brightway Excel and a flat table). Rows are parsed into typed models and processes, exchanges and parameters are written in one transaction.</li>
+        <li><b>Inventory editing.</b> Each process has an exchange table: flow, quantity or formula, unit, direction, source database, location and cost. Quantities can reference named parameters, so changing one value updates every linked exchange.</li>
+        <li><b>Revisions and access control.</b> Each battery model has revisions. Supabase Auth and PostgreSQL row-level security keep each tenant's data separate.</li>
+        <li><b>Validation.</b> A parametric validation engine runs on a revision and records issues per exchange.</li>
+        <li><b>ecoinvent mapping and export.</b> Admins map flows with trigram search and export VUB-format workbooks.</li>
+        <li><b>Monte Carlo.</b> Parameterised uncertainty distributions per flow, with Spearman rank correlation for sensitivity. Spearman only assumes a monotonic relationship, which suits LCA inputs that are often skewed and bounded.</li>
+      </ul>
+      <div class="fig-grid">
+        <figure class="fig"><img src="/img/lca-import-complete.webp" width="1600" height="877" alt="Excel import result screen showing the imported processes and automatic flow mapping" loading="lazy" decoding="async" /><figcaption>Excel import, with flows mapped automatically where possible.</figcaption></figure>
+        <figure class="fig"><img src="/img/lca-exchange-table.webp" width="1600" height="877" alt="Exchange table for one process, with formula references and source database columns" loading="lazy" decoding="async" /><figcaption>Exchange table. Quantities can be formulas over named parameters.</figcaption></figure>
+        <figure class="fig"><img src="/img/lca-revision-list.webp" width="1600" height="877" alt="List of revisions for a battery model" loading="lazy" decoding="async" /><figcaption>Revisions of a battery model.</figcaption></figure>
+        <figure class="fig"><img src="/img/lca-monte-carlo-results.webp" width="1600" height="877" alt="Monte Carlo results page ranking parameters by Spearman correlation" loading="lazy" decoding="async" /><figcaption>Monte Carlo results with the sensitivity ranking.</figcaption></figure>
+      </div>
+      <figure class="fig"><img src="/img/lca-monte-carlo-distribution.webp" width="1600" height="877" alt="Histogram of one flow's simulated values with mean, standard deviation and P5 to P95 range" loading="lazy" decoding="async" /><figcaption>Distribution of one flow (electricity consumption) over 1,000 simulation runs: mean, standard deviation and P5–P95.</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="cs" aria-labelledby="architecture">
+    <h2 id="architecture">Architecture</h2>
+    <div class="cs-body">
+
+      <ul>
+        <li><b>Frontend:</b> React and TypeScript (Vite), TanStack Query for server state, AG Grid for the inventory tables.</li>
+        <li><b>API:</b> FastAPI with async SQLAlchemy (Python 3.12) for import, validation, Monte Carlo and export.</li>
+        <li><b>Supabase:</b> PostgreSQL with row-level security on every table, Auth, Storage for exports, and Edge Functions (Deno) for project creation, invitations and triggering validation. The validation trigger calls the API with an HMAC-signed request.</li>
+        <li><b>Deployment:</b> the API and a Caddy server for the frontend run as Docker containers next to a self-hosted Supabase stack on a VUB virtual machine. Caddy routes <code>/api</code> to FastAPI and the auth, REST, storage and function paths to Supabase.</li>
+        <li><b>CI:</b> GitHub Actions runs lint and tests for the frontend, and the API tests against a PostgreSQL 15 service container, on every push.</li>
+      </ul>
+      <figure class="fig"><div class="slot" role="img" aria-label="Image placeholder: Architecture diagram: browser, Caddy, FastAPI, Supabase (PostgreSQL, Auth, Storage, Edge Functions)"><b>TODO · diagram</b><span>Architecture diagram: browser, Caddy, FastAPI, Supabase (PostgreSQL, Auth, Storage, Edge Functions)</span></div></figure>
+    </div>
+  </section>
+
+  <section class="cs" aria-labelledby="results">
+    <h2 id="results">Results</h2>
+    <div class="cs-body">
+
+      <ul>
+        <li>The platform first ran on Supabase Cloud, Railway and Vercel. I moved it to a VUB-run virtual machine with self-hosted Supabase and Docker Compose, so no third-party hosting is involved. <span class="todo">TODO: confirm the VUB cutover is complete and the cloud services are retired</span></li>
+        <li>Before the VUB deployment I hardened it: a formula evaluator limited to an allowlist instead of <code>asteval</code>, bounded spreadsheet parsing against decompression bombs, password lockout after six failed attempts, and user deactivation enforced in every row-level security policy.</li>
+        <li><span class="todo">TODO: usage: how many manufacturers, projects or inventories are in the system</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="cs" aria-labelledby="stack">
+    <h2 id="stack">Stack</h2>
+    <div class="cs-body">
+<dl class="stack-dl"><div><dt class="sc">Frontend</dt><dd>React 18, TypeScript, Vite, TanStack Query, AG Grid</dd></div><div><dt class="sc">Backend</dt><dd>FastAPI, SQLAlchemy (async), NumPy, SciPy</dd></div><div><dt class="sc">Data</dt><dd>PostgreSQL, Supabase (Auth, Storage, Edge Functions)</dd></div><div><dt class="sc">Ops</dt><dd>Docker Compose, Caddy, GitHub Actions</dd></div></dl>
+    </div>
+  </section>
+
+  <section class="cs" aria-labelledby="links">
+    <h2 id="links">Links</h2>
+    <div class="cs-body">
+<p>The code and the running instance are private to VUB.</p>
+    </div>
+  </section>
+
+  <div class="pd-links">
+    <a href="/#work" class="btn">← All work</a>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="fin">
+    <span class="fin-sig"><img class="seal" src="/img/seal-96.webp" width="48" height="48" alt="" loading="lazy" />Elie-Joe Farah</span>
+    <span>Brussels, BE · © 2026</span>
+  </div>
+</footer>
+
+<script src="/script.js"></script>
+</body>
+</html>

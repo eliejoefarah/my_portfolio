@@ -2,122 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<script>
-  (function () {
-    var saved = localStorage.getItem('theme');
-    var dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    document.documentElement.setAttribute('data-theme', saved || (dark ? 'dark' : 'light'));
-  })();
-</script>
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>PostgreSQL DNA Extension | Elie-Joe Farah</title>
-<meta name="description" content="A PostgreSQL extension in C adding native DNA sequence types with bit-packed storage and SP-GiST trie indexing for k-mer queries." />
-<meta property="og:title" content="PostgreSQL DNA Extension | Elie-Joe Farah" />
-<meta property="og:description" content="Custom PostgreSQL extension in C with bit-packed DNA types and SP-GiST trie index for efficient k-mer querying." />
-<meta property="og:image" content="https://eliejoefarah.com/og-preview.png" />
-<link rel="icon" type="image/png" sizes="256x256" href="/logo/seal_favicon_256.png" />
-<link rel="apple-touch-icon" href="/logo/seal_favicon_256.png" />
-<link rel="preload" href="/fonts/source-serif-4-roman.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="stylesheet" href="/styles.css" />
+<title>Moved</title>
+<meta name="robots" content="noindex" />
+<link rel="canonical" href="https://eliejoefarah.com/projects/dna-extension/" />
+<meta http-equiv="refresh" content="0; url=/projects/dna-extension/" />
 </head>
 <body>
-
-<header class="site">
-  <div class="site-inner">
-    <a href="/" class="brand"><img class="brand-seal" src="/img/seal-96.webp" alt="" /><span>EJF<b>.</b></span></a>
-    <div class="header-right">
-      <nav class="top" id="site-nav" aria-label="Main">
-        <a href="/#work">work</a>
-        <a href="/research/">research</a>
-        <a href="/#experience">experience</a>
-        <a href="/lebanon/">lebanon</a>
-        <a href="/#contact">contact</a>
-      </nav>
-      <button class="theme-toggle" id="theme-toggle" aria-label="Toggle color theme">
-        <span class="glyph">◐</span><span class="txt">light</span>
-      </button>
-      <button class="nav-burger" id="nav-burger" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
-        <span></span><span></span><span></span>
-      </button>
-    </div>
-  </div>
-</header>
-
-<main class="proj-page">
-  <a href="/#projects" class="proj-back">← Back to projects</a>
-
-  <div class="proj-hero">
-    <div class="plabel">P—02 · Database internals · C</div>
-    <h1>PostgreSQL DNA Extension</h1>
-    <p class="pitch">A C extension for PostgreSQL that adds native DNA sequence types with efficient bit-packed storage and a SP-GiST trie index — enabling typed DNA columns and index-accelerated k-mer queries directly in SQL.</p>
-    <div class="stack"><span>C</span><span>PostgreSQL</span><span>Database Internals</span><span>SP-GiST</span></div>
-    <!-- ADD: terminal screenshot of a k-mer query running against the extension -->
-    <!-- <figure class="shot"><img src="/screenshots/dna-query.png" alt="k-mer query terminal output" /></figure>
-    <p class="shot-cap">Running a k-mer containment query on a DNA sequence column — the SP-GiST index makes this a trie traversal rather than a full scan.</p> -->
-  </div>
-
-  <section class="pd-section">
-    <h2>The Problem</h2>
-    <p>PostgreSQL has no native DNA sequence type. Storing sequences as plain <code>TEXT</code> wastes 4× the memory (one byte per nucleotide instead of 2 bits), and k-mer substring queries require full-sequence scans with pattern matching. For bioinformatics workloads with large sequence tables, this is both slow and storage-heavy. The goal was to build a proper typed extension with compact storage and an index structure suited to the query patterns DNA data actually generates.</p>
-  </section>
-
-  <section class="pd-section">
-    <h2>What I Built</h2>
-
-    <div class="feature">
-      <div>
-        <h3>Bit-Packed DNA Type</h3>
-        <p>Each nucleotide is encoded in 2 bits (A=00, C=01, G=10, T=11), packing four bases per byte. The custom type implements PostgreSQL's <code>varlena</code> interface for variable-length storage, with input/output functions that handle ASCII ↔ bit-packed conversion transparently.</p>
-      </div>
-      <!-- ADD: screenshot or diagram showing storage layout -->
-      <div class="imgph">screenshot: \d+ output or storage diagram</div>
-    </div>
-
-    <div class="feature">
-      <div>
-        <h3>SP-GiST Trie Index</h3>
-        <p>The index is built on PostgreSQL's SP-GiST framework, which supports space-partitioning strategies — a natural fit for trie structures. The trie branches on 2-bit nucleotide values, enabling prefix-based k-mer lookups with O(k) traversal rather than O(n) full scans.</p>
-      </div>
-      <!-- ADD: screenshot of EXPLAIN ANALYZE showing index usage -->
-      <div class="imgph">screenshot: EXPLAIN ANALYZE with index scan</div>
-    </div>
-
-    <div class="ascii">     [root]
-    /  |  \  \
-   A   C   G   T
-  /|   |    \
-AA AC  CA   GT
-...
-
-Each path from root → leaf encodes a k-mer prefix.
-A query for sequences containing "ACG" traverses 3 levels
-rather than scanning every row.</div>
-  </section>
-
-  <section class="pd-section">
-    <h2>SP-GiST vs GiST — Why It Matters Here</h2>
-    <p>PostgreSQL offers both GiST (Generalized Search Tree) and SP-GiST (Space-Partitioned GiST) for custom index types. GiST is balanced and general — it works by choosing arbitrary pivot points and splitting data around them. SP-GiST is designed for structures where the space itself has a natural partition, like tries or k-d trees.</p>
-    <div class="callout">DNA sequences share common prefixes — that's precisely the structure a trie exploits. Using GiST here would force balancing across arbitrary pivot points that don't correspond to meaningful sequence boundaries. SP-GiST lets the trie branch naturally on nucleotide values, producing a tree where each traversal step eliminates 3/4 of the remaining candidates at each nucleotide position.</div>
-  </section>
-
-  <section class="pd-section">
-    <h2>What I'd Do Differently</h2>
-    <p>The current implementation handles exact k-mer matching well, but bioinformatics queries often need approximate matching — sequences with up to <em>k</em> substitutions or insertions. Adding edit-distance operators with a bounded-search trie traversal would make the extension genuinely useful for alignment tasks. I'd also add GIN-based k-mer inverted indexes as an alternative for workloads that favor bulk containment queries over prefix lookups.</p>
-  </section>
-
-  <div class="pd-links">
-    <a href="https://github.com/eliejoefarah/Dna_PostgreSQL_Extension" target="_blank" rel="noopener" class="btn primary">GitHub →</a>
-    <a href="/#projects" class="btn">← All projects</a>
-  </div>
-</main>
-
-<footer class="site">
-  <div class="fin">
-    <span class="fin-sig"><img class="seal" src="/img/seal-96.webp" alt="Elie-Joe Farah seal" loading="lazy" />Elie-Joe Farah</span>
-    <span>Brussels, BE — © 2026</span>
-  </div>
-</footer>
-
-<script src="/script.js"></script>
+<p>This page has moved to <a href="/projects/dna-extension/">https://eliejoefarah.com/projects/dna-extension/</a>.</p>
 </body>
 </html>
