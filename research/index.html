@@ -13,10 +13,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="color-scheme" content="light dark" />
 <title>Research | Elie-Joe Farah</title>
-<meta name="description" content="Research by Elie-Joe Farah: the REWIND life cycle assessment of 77,552 European wind turbines (Int J LCA, 2026) and a Master's thesis on price signals for demand response." />
+<meta name="description" content="Research by Elie-Joe Farah: the REWIND life cycle assessment of 77,552 European wind turbines (Int J LCA, 2026) and a Master's thesis on shifting the electricity demand of Belgian homes away from gas power." />
 <link rel="canonical" href="https://eliejoefarah.com/research/" />
 <meta property="og:title" content="Research | Elie-Joe Farah" />
-<meta property="og:description" content="Research by Elie-Joe Farah: the REWIND life cycle assessment of 77,552 European wind turbines (Int J LCA, 2026) and a Master's thesis on price signals for demand response." />
+<meta property="og:description" content="Research by Elie-Joe Farah: the REWIND life cycle assessment of 77,552 European wind turbines (Int J LCA, 2026) and a Master's thesis on shifting the electricity demand of Belgian homes away from gas power." />
 <meta property="og:image" content="https://eliejoefarah.com/og-preview.png" />
 <meta property="og:url" content="https://eliejoefarah.com/research/" />
 <meta property="og:type" content="website" />
@@ -161,8 +161,8 @@
         <div class="py">Master's thesis · Université Libre de Bruxelles · Expected June 2027</div>
         <h3 class="pt">How can the electricity demand of electrified Belgian dwellings be shifted to reduce the use of gas power plants?</h3>
         <p class="pm">E-J. Farah. Université Libre de Bruxelles.</p>
-        <p class="summary">Designing a price-signal algorithm that steers heat pumps, water heaters and EV chargers in 500 simulated Belgian dwellings toward periods of high renewable output, while accounting for forecast uncertainty. I built the experiment harness and an emissions pipeline that combines ENTSO-E generation-mix data with sourced emission factors to measure grid carbon intensity across the dwelling fleet.</p>
-        <ul class="stack"><li>Python</li><li>ENTSO-E</li><li>Demand response</li><li>Simulation</li></ul>
+        <p class="summary">I extended a simulation of 500 Belgian dwellings (EnergyPlus, with model-predictive control of heat pumps, water heaters and EV chargers) so the controller can follow a separate control signal while still being billed at the real price, and ran the 1,000 house-year baseline on the CÉCI computing cluster. To estimate the marginal CO₂ of Belgian demand, I built an hourly dispatch model of five zones (BE, FR, NL, DE, GB) in PyPSA and checked it against observed prices, cross-border flows and reported emissions. I also backtest day-ahead forecasts of these grid signals with Chronos-2, using only data available at the 14:00 day-ahead cutoff.</p>
+        <ul class="stack"><li>Python</li><li>PyPSA</li><li>EnergyPlus</li><li>SLURM</li></ul>
         <p><span class="tag">In progress</span></p>
       </article>
     </div>
