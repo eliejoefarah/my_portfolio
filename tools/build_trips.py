@@ -168,16 +168,20 @@ def teaser_svg(entries):
 
 
 def map_base_svg():
-    """Base layer of the /lebanon/ map: Lebanon's OSM outline and governorate borders,
+    """Base layer of the /lebanon/ map: Lebanon's OSM outline, its districts (qadas, tinted
+    by governorate as in the secret game) and governorate borders,
     in the projection's own units. lebanon/map.js scales and pans the .world group."""
     geo = json.loads(OUTLINE.read_text())
     s, w, n, e = BBOX
+    cazas = "".join(f'<path class="g-{c["gov"]}" d="{c["d"]}" vector-effect="non-scaling-stroke"/>'
+                    for c in geo["cazas"])
     govs = "".join(f'<path d="{g["d"]}" vector-effect="non-scaling-stroke"/>' for g in geo["govs"])
     return (
         f'<svg id="map-svg" aria-hidden="true" focusable="false" data-bbox="[{s},{w},{n},{e}]" '
         f'data-view="{json.dumps(geo["view"])}">'
         f'<defs><path id="lb-outline" d="{geo["outline"]}" vector-effect="non-scaling-stroke"/></defs>'
-        f'<g class="world"><use href="#lb-outline" class="lb-land"/><g class="lb-govs">{govs}</g>'
+        f'<g class="world"><use href="#lb-outline" class="lb-land"/><g class="lb-cazas">{cazas}</g>'
+        f'<g class="lb-govs">{govs}</g>'
         f'<use href="#lb-outline" class="lb-edge"/></g></svg>'
     )
 

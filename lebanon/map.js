@@ -296,6 +296,22 @@
       Math.round(y - MARKER / 2 - 14 - cardEl.offsetHeight) + 'px)';
   }
 
+  // District (qada) shading for the open photo and for a hovered or focused marker.
+  var cazaPaths = [].slice.call(svg.querySelectorAll('.lb-cazas path'));
+  function cazaOf(p) {
+    if (!svg.createSVGPoint) return null;
+    var pt = svg.createSVGPoint();
+    pt.x = p.wx; pt.y = p.wy;
+    for (var n = 0; n < cazaPaths.length; n++) {
+      try { if (cazaPaths[n].isPointInFill(pt)) return cazaPaths[n]; } catch (e) { return null; }
+    }
+    return null;
+  }
+  function shade(cls, i) {
+    cazaPaths.forEach(function (c) { c.classList.remove(cls); });
+    if (i != null && i >= 0 && photos[i] && photos[i].caza) photos[i].caza.classList.add(cls);
+  }
+
   function setCount() {
     var text = (current < 0 ? '–' : current + 1) + ' / ' + photos.length;
     el.count.textContent = text;
@@ -306,12 +322,14 @@
   function closeCard(restoreFocus) {
     if (cardEl) { cardEl.remove(); cardEl = null; }
     el.sheet.hidden = true;
+    shade('is-here', null);
     if (restoreFocus && current >= 0) focusPhotoOrGroup(current);
   }
 
   // Build the card for photo i, still hidden, so its size is known before moving.
   function prepareCard(i) {
     closeCard(false);
+    shade('is-here', i);
     var html = cardHTML(photos[i], i);
     if (mobile.matches) {
       el.sheetBody.innerHTML = html;
@@ -569,6 +587,7 @@
       photos.forEach(function (p, i) {
         var w = project(p.lng, p.lat);
         p.wx = w[0]; p.wy = w[1];
+        p.caza = cazaOf(p);
         var b = document.createElement('button');
         b.type = 'button';
         b.className = 'pm';
@@ -577,6 +596,10 @@
         b.innerHTML = '<img src="' + esc(p.thumb) + '" width="' + MARKER + '" height="' + MARKER + '" alt="" />';
         b._pop = true;
         b.addEventListener('click', function () { openPhoto(i); });
+        b.addEventListener('pointerenter', function () { shade('is-hover', i); });
+        b.addEventListener('pointerleave', function () { shade('is-hover', null); });
+        b.addEventListener('focus', function () { shade('is-hover', i); });
+        b.addEventListener('blur', function () { shade('is-hover', null); });
         markerLayer.appendChild(b);
         p.el = b;
 
