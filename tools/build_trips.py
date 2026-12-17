@@ -1,0 +1,228 @@
+"""Build the Lebanon photo map data from a folder of trip photos.
+
+Usage (from the repo root):
+    python3 tools/build_trips.py [--src photos-src/trips]
+
+Needs Pillow only.
+
+For every JPEG/PNG/WebP in the source folder it:
+  * reads GPS latitude/longitude and the capture date from EXIF;
+  * writes a ~1200 px display image   -> img/trips/<id>.webp
+  * writes a 200 px circular thumbnail -> img/trips/thumb/<id>.webp
+    Both are rebuilt from pixel data only, so no EXIF/XMP/ICC (camera, GPS, time)
+    survives into the published files;
+  * updates lebanon/trips.json;
+  * redraws the static teaser map on the home page (between the
+    <!-- teaser:start --> and <!-- teaser:end --> markers in index.html).
+
+Manual edits survive re-runs: for an entry that already exists in trips.json, any
+non-empty field you set (place, caption, alt, lat, lng, date) is kept as is. To
+re-read a value from EXIF, delete that field (or set it to null) and re-run.
+Photos with no GPS are listed at the end; add "lat" and "lng" to their entries by hand.
+
+The source folder is not published (photos-src/ is gitignored): the originals carry
+exact GPS and camera metadata.
+"""
+import argparse
+import json
+import math
+import re
+from datetime import datetime
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageOps
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA = ROOT / "lebanon" / "trips.json"
+IMG = ROOT / "img" / "trips"
+THUMB = IMG / "thumb"
+INDEX = ROOT / "index.html"
+OUTLINE = ROOT / "geo-quiz" / "data" / "lebanon.json"
+LAND_SVG = ROOT / "img" / "lebanon-outline.svg"
+
+DISPLAY_EDGE = 1200
+THUMB_SIZE = 200
+COORD_DECIMALS = 5          # ~1 m; lower it to blur exact spots
+EDITABLE = ("place", "caption", "alt", "lat", "lng", "date")
+EXTS = {".jpg", ".jpeg", ".png", ".webp"}
+
+GPS_IFD, EXIF_IFD = 0x8825, 0x8769
+DATETIME_ORIGINAL, DATETIME = 0x9003, 0x0132
+
+
+# ── EXIF ──────────────────────────────────────────────────────────────────────
+def _deg(dms, ref):
+    d, m, s = (float(x) for x in dms)
+    v = d + m / 60 + s / 3600
+    return -v if ref in ("S", "W") else v
+
+
+def read_exif(im):
+    exif = im.getexif()
+    lat = lng = None
+    gps = exif.get_ifd(GPS_IFD)
+    try:
+        if 2 in gps and 4 in gps:
+            lat = round(_deg(gps[2], gps.get(1, "N")), COORD_DECIMALS)
+            lng = round(_deg(gps[4], gps.get(3, "E")), COORD_DECIMALS)
+            if lat == 0 and lng == 0:
+                lat = lng = None
+    except (TypeError, ValueError, ZeroDivisionError):
+        lat = lng = None
+
+    raw = exif.get_ifd(EXIF_IFD).get(DATETIME_ORIGINAL) or exif.get(DATETIME)
+    date = None
+    if raw:
+        try:
+            date = datetime.strptime(str(raw).strip(), "%Y:%m:%d %H:%M:%S").date().isoformat()
+        except ValueError:
+            pass
+    return lat, lng, date
+
+
+# ── Images ────────────────────────────────────────────────────────────────────
+def pixels_only(im):
+    """Upright RGB copy with no metadata attached."""
+    im = ImageOps.exif_transpose(im).convert("RGB")
+    bare = Image.new("RGB", im.size)
+    bare.paste(im)
+    return bare
+
+
+def write_display(im, dest):
+    w, h = im.size
+    scale = min(1.0, DISPLAY_EDGE / max(w, h))
+    out = im.resize((round(w * scale), round(h * scale)), Image.LANCZOS) if scale < 1 else im
+    out.save(dest, "WEBP", quality=80, method=6)
+    return out.size
+
+
+def write_thumb(im, dest):
+    side = min(im.size)
+    left, top = (im.width - side) // 2, (im.height - side) // 2
+    sq = im.crop((left, top, left + side, top + side)).resize((THUMB_SIZE, THUMB_SIZE), Image.LANCZOS)
+    # Antialiased circular mask: draw at 4x, downsample.
+    big = Image.new("L", (THUMB_SIZE * 4, THUMB_SIZE * 4), 0)
+    ImageDraw.Draw(big).ellipse((0, 0, THUMB_SIZE * 4 - 1, THUMB_SIZE * 4 - 1), fill=255)
+    mask = big.resize((THUMB_SIZE, THUMB_SIZE), Image.LANCZOS)
+    out = sq.convert("RGBA")
+    out.putalpha(mask)
+    out.save(dest, "WEBP", quality=80, method=6)
+
+
+# ── Teaser map ────────────────────────────────────────────────────────────────
+# Same equirectangular projection as tools/build_lebanon_geo.py (Proj, RENDER_BBOX).
+BBOX = (32.70, 34.40, 35.05, 37.40)  # s, w, n, e
+
+
+def project(lon, lat, width=1000.0):
+    s, w, n, e = BBOX
+    c = math.cos(math.radians((s + n) / 2))
+    k = width / ((e - w) * c)
+    return (lon - w) * c * k, (n - lat) * k
+
+
+def teaser_svg(entries):
+    """Land shape goes to a cached SVG used as a CSS mask (so it follows the theme);
+    only the photo dots are inlined in the page."""
+    geo = json.loads(OUTLINE.read_text())
+    vx, vy, vw, vh = geo["view"]
+    LAND_SVG.write_text(
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vx} {vy} {vw} {vh}">'
+        f'<path d="{geo["outline"]}"/></svg>\n'
+    )
+    dots = []
+    for e in entries:
+        if e.get("lat") is None or e.get("lng") is None:
+            continue
+        x, y = project(e["lng"], e["lat"])
+        dots.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="7"/>')
+    return (
+        f'<span class="t-map" style="aspect-ratio: {vw} / {vh}"><span class="t-land"></span>'
+        f'<svg viewBox="{vx} {vy} {vw} {vh}" role="img" aria-label="Map of Lebanon with '
+        f'{len(dots)} photo locations marked" focusable="false">'
+        f'<g class="t-dots">{"".join(dots)}</g></svg></span>'
+    )
+
+
+def update_teaser(entries):
+    if not INDEX.exists():
+        return
+    html = INDEX.read_text()
+    pat = re.compile(r"(<!-- teaser:start -->).*?(<!-- teaser:end -->)", re.S)
+    if not pat.search(html):
+        print("  (no teaser markers in index.html; skipped teaser)")
+        return
+    INDEX.write_text(pat.sub(lambda m: m.group(1) + teaser_svg(entries) + m.group(2), html))
+    print("  updated teaser map in index.html")
+
+
+# ── Main ──────────────────────────────────────────────────────────────────────
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--src", default=str(ROOT / "photos-src" / "trips"))
+    args = ap.parse_args()
+    src = Path(args.src)
+
+    old = {}
+    if DATA.exists():
+        old = {e["id"]: e for e in json.loads(DATA.read_text())}
+
+    IMG.mkdir(parents=True, exist_ok=True)
+    THUMB.mkdir(parents=True, exist_ok=True)
+    DATA.parent.mkdir(parents=True, exist_ok=True)
+
+    entries, seen = [], set()
+    for path in sorted(p for p in src.iterdir() if p.suffix.lower() in EXTS):
+        pid = re.sub(r"[^a-z0-9]+", "-", path.stem.lower()).strip("-")
+        seen.add(pid)
+        with Image.open(path) as im:
+            lat, lng, date = read_exif(im)
+            clean = pixels_only(im)
+        w, h = write_display(clean, IMG / f"{pid}.webp")
+        write_thumb(clean, THUMB / f"{pid}.webp")
+
+        entry = {
+            "id": pid,
+            "file": f"/img/trips/{pid}.webp",
+            "thumb": f"/img/trips/thumb/{pid}.webp",
+            "width": w,
+            "height": h,
+            "lat": lat,
+            "lng": lng,
+            "date": date,
+            "place": None,
+            "caption": None,
+            "alt": None,
+        }
+        prev = old.get(pid, {})
+        for key in EDITABLE:
+            if prev.get(key) not in (None, ""):
+                entry[key] = prev[key]
+        entries.append(entry)
+
+    for gone in sorted(set(old) - seen):
+        print(f"  dropped {gone}: source photo no longer in {src}")
+        for f in (IMG / f"{gone}.webp", THUMB / f"{gone}.webp"):
+            f.unlink(missing_ok=True)
+
+    entries.sort(key=lambda e: (e["date"] or "9999", e["id"]))
+    DATA.write_text(json.dumps(entries, ensure_ascii=False, indent=2) + "\n")
+    print(f"  wrote {DATA.relative_to(ROOT)} ({len(entries)} photos)")
+    update_teaser(entries)
+
+    print("\n  id                 date        lat        lng        place")
+    for e in entries:
+        lat = "—" if e["lat"] is None else f'{e["lat"]:.5f}'
+        lng = "—" if e["lng"] is None else f'{e["lng"]:.5f}'
+        print(f'  {e["id"]:<18} {e["date"] or "—":<11} {lat:<10} {lng:<10} {e["place"] or "(unnamed)"}')
+
+    missing = [e["id"] for e in entries if e["lat"] is None or e["lng"] is None]
+    if missing:
+        print("\n  NO GPS — add lat/lng by hand in lebanon/trips.json:")
+        for m in missing:
+            print(f"    {m}")
+
+
+if __name__ == "__main__":
+    main()
