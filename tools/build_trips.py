@@ -44,6 +44,7 @@ THUMB = IMG / "thumb"
 INDEX = ROOT / "index.html"
 OUTLINE = ROOT / "geo-quiz" / "data" / "lebanon.json"
 LAND_SVG = ROOT / "img" / "lebanon-outline.svg"
+MAP_PAGE = ROOT / "lebanon" / "index.html"
 
 DISPLAY_EDGE = 1200
 THUMB_SIZE = 200
@@ -166,6 +167,33 @@ def teaser_svg(entries):
     )
 
 
+def map_base_svg():
+    """Base layer of the /lebanon/ map: Lebanon's OSM outline and governorate borders,
+    in the projection's own units. lebanon/map.js scales and pans the .world group."""
+    geo = json.loads(OUTLINE.read_text())
+    s, w, n, e = BBOX
+    govs = "".join(f'<path d="{g["d"]}" vector-effect="non-scaling-stroke"/>' for g in geo["govs"])
+    return (
+        f'<svg id="map-svg" aria-hidden="true" focusable="false" data-bbox="[{s},{w},{n},{e}]" '
+        f'data-view="{json.dumps(geo["view"])}">'
+        f'<defs><path id="lb-outline" d="{geo["outline"]}" vector-effect="non-scaling-stroke"/></defs>'
+        f'<g class="world"><use href="#lb-outline" class="lb-land"/><g class="lb-govs">{govs}</g>'
+        f'<use href="#lb-outline" class="lb-edge"/></g></svg>'
+    )
+
+
+def update_map_page():
+    if not MAP_PAGE.exists():
+        return
+    html = MAP_PAGE.read_text()
+    pat = re.compile(r"(<!-- base:start -->).*?(<!-- base:end -->)", re.S)
+    if not pat.search(html):
+        print("  (no base markers in lebanon/index.html; skipped map base)")
+        return
+    MAP_PAGE.write_text(pat.sub(lambda m: m.group(1) + map_base_svg() + m.group(2), html))
+    print("  updated base map in lebanon/index.html")
+
+
 def update_teaser(entries):
     if not INDEX.exists():
         return
@@ -232,6 +260,7 @@ def main():
     DATA.write_text(json.dumps(entries, ensure_ascii=False, indent=2) + "\n")
     print(f"  wrote {DATA.relative_to(ROOT)} ({len(entries)} photos)")
     update_teaser(entries)
+    update_map_page()
 
     print("\n  id                 date        lat        lng        place")
     for e in entries:

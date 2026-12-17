@@ -1,27 +1,44 @@
-/* /lebanon/ — full-screen photo map. Loaded only on this page, after Leaflet's CSS. */
+/* /lebanon/ — full-screen photo map. Loaded only on this page. */
 
 body.map-page { height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
 .map-main { position: relative; flex: 1; min-height: 0; }
 #map { position: absolute; inset: 0; background: var(--paper); }
 
-/* Leaflet, in the site's type and colours */
-.leaflet-container { font-family: var(--serif); font-size: var(--fs-sm); background: var(--paper); }
-.leaflet-container a { color: var(--accent); }
-.leaflet-bar a, .leaflet-bar a:hover {
-  background: var(--surface); color: var(--ink); border-bottom-color: var(--rule);
-  font-family: var(--serif); width: 36px; height: 36px; line-height: 34px;
+#map { overflow: hidden; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+#map.is-dragging { cursor: grabbing; }
+#map:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; }
+
+/* Base map: Lebanon's OSM outline, governorate borders. Strokes keep their width at any zoom. */
+#map-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.lb-land { fill: var(--photo-bg); }
+.lb-govs path { fill: none; stroke: var(--paper); stroke-width: 1.25; stroke-linejoin: round; }
+.lb-edge { fill: none; stroke: var(--ink-3); stroke-width: 1; stroke-linejoin: round; }
+
+.map-layer { position: absolute; inset: 0; pointer-events: none; }
+.map-layer > * { pointer-events: auto; position: absolute; left: 0; top: 0; }
+.pm, .pcluster { will-change: transform; }
+
+/* Zoom controls and OSM credit */
+.map-zoom {
+  position: absolute; z-index: 800; right: 16px; bottom: 40px;
+  display: flex; flex-direction: column; border: 1px solid var(--rule); background: var(--surface);
 }
-.leaflet-bar { border: 1px solid var(--rule) !important; border-radius: 0 !important; box-shadow: none !important; }
-.leaflet-bar a:first-child, .leaflet-bar a:last-child { border-radius: 0; }
-.leaflet-bar a:hover { color: var(--accent); }
-.leaflet-control-attribution { background: color-mix(in srgb, var(--surface) 85%, transparent) !important; color: var(--ink-2); font-size: 12px; }
-.leaflet-container :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-/* Muted base map: OSM tiles turned to warm greys; inverted for the dark theme. */
-.leaflet-tile-pane { filter: grayscale(1) sepia(.12) contrast(.9) brightness(1.04); }
-:root[data-theme="dark"] .leaflet-tile-pane { filter: grayscale(1) invert(1) contrast(.85) brightness(.8); }
+.map-zoom button {
+  width: 38px; height: 38px; display: grid; place-items: center;
+  font: 400 1.25rem/1 var(--serif); color: var(--ink); background: none; border: 0; cursor: pointer;
+}
+.map-zoom button + button { border-top: 1px solid var(--rule); }
+.map-zoom button:hover { color: var(--accent); }
+.map-zoom button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.map-credit {
+  position: absolute; z-index: 800; right: 0; bottom: 0; margin: 0; padding: 2px 8px;
+  font-size: 12px; color: var(--ink-3); background: color-mix(in srgb, var(--surface) 85%, transparent);
+}
+.map-credit a { color: var(--accent); }
 
 /* Photo markers: circular thumbnail, crimson border */
-.pm { background: none; border: 0; }
+.pm, .pcluster { width: 44px; height: 44px; padding: 0; background: none; border: 0; border-radius: 50%; cursor: pointer; }
+.pm[hidden] { display: none; }
 .pm img {
   width: 44px; height: 44px; border-radius: 50%; display: block;
   border: 2.5px solid var(--accent); background: var(--photo-bg);
@@ -33,14 +50,17 @@ body.map-page { height: 100vh; height: 100dvh; display: flex; flex-direction: co
 .pm:focus-visible { outline: none; }
 .pm:focus-visible img { outline: 2px solid var(--ink); outline-offset: 2px; }
 
-.pcluster { background: none; border: 0; }
-.pcluster span:first-child {
+.pcluster:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.pcluster:hover span { transform: scale(1.08); }
+.pcluster span {
   display: flex; align-items: center; justify-content: center;
   width: 44px; height: 44px; border-radius: 50%;
   background: var(--surface); color: var(--accent); border: 2.5px solid var(--accent);
   font-weight: 600; font-variant-numeric: lining-nums; font-size: 1rem;
   box-shadow: 0 1px 4px rgba(0, 0, 0, .25);
+  transition: transform .15s ease;
 }
+.pm.is-current { z-index: 2; }
 
 /* Overlay panel */
 .map-panel {
@@ -74,16 +94,23 @@ body.map-page { height: 100vh; height: 100dvh; display: flex; flex-direction: co
 .pcard .pcard-date { color: var(--ink-2); }
 .pcard .pcard-cap { color: var(--ink); margin-top: 8px; }
 
-.photo-popup .leaflet-popup-content-wrapper {
+/* Desktop photo card, anchored above its marker */
+.photo-pop {
+  width: 300px; z-index: 3;
   background: var(--surface); color: var(--ink); border: 1px solid var(--rule);
-  border-radius: 0; padding: 0; box-shadow: 0 6px 24px rgba(0, 0, 0, .18);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, .18); line-height: 1.5; cursor: auto;
 }
-.photo-popup .leaflet-popup-content { margin: 0; width: 300px !important; line-height: 1.5; }
-.photo-popup .leaflet-popup-tip { background: var(--surface); box-shadow: none; border: 1px solid var(--rule); }
-.photo-popup a.leaflet-popup-close-button {
-  color: var(--ink); background: var(--surface); width: 30px; height: 30px; font-size: 22px; line-height: 28px;
-  top: 6px; right: 6px; border: 1px solid var(--rule);
+.photo-pop::after {
+  content: ""; position: absolute; left: 50%; bottom: -7px; width: 12px; height: 12px;
+  background: var(--surface); border: 1px solid var(--rule); border-top: 0; border-left: 0;
+  transform: translateX(-50%) rotate(45deg);
 }
+.pop-close {
+  position: absolute; z-index: 1; top: 6px; right: 6px; width: 30px; height: 30px;
+  display: grid; place-items: center; font: 400 22px/1 var(--serif);
+  color: var(--ink); background: var(--surface); border: 1px solid var(--rule); cursor: pointer;
+}
+.pop-close:hover { color: var(--accent); }
 
 /* Mobile bottom sheet */
 .sheet {
@@ -104,9 +131,9 @@ body.map-page { height: 100vh; height: 100dvh; display: flex; flex-direction: co
   .map-panel .coord { display: inline; }
   .map-intro, .map-list { display: none; }
   .map-steps { margin-top: 8px; }
-  .leaflet-control-zoom { display: none; }
+  .map-zoom { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sheet, .pm img { transition: none; }
+  .sheet, .pm img, .pcluster span { transition: none; }
 }
