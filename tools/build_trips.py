@@ -169,7 +169,7 @@ def teaser_svg(entries):
 
 def map_base_svg():
     """Base layer of the /lebanon/ map: Lebanon's OSM outline, its districts (qadas, tinted
-    by governorate as in the secret game) and governorate borders,
+    by governorate as in the game) and governorate borders,
     in the projection's own units. lebanon/map.js scales and pans the .world group."""
     geo = json.loads(OUTLINE.read_text())
     s, w, n, e = BBOX

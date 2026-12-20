@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the map data for /secret-game (geo-quiz/data/*.json).
+"""Build the map data for /game (geo-quiz/data/*.json).
 
 Inputs, each fetched once and cached under tools/.cache/:
   * OpenStreetMap through Overpass (queries.py; run fetch_all.py first or let

@@ -1,5 +1,5 @@
 /* ===================================================================
-   /secret-game — Lebanon geography quiz. All UI text is Arabic.
+   /game — Lebanon geography quiz. All UI text is Arabic.
    Map data is pre-projected SVG path data built by
    tools/build_lebanon_geo.py (geo-quiz/data/*.json).
    No dependencies.
@@ -7,10 +7,6 @@
 (function () {
   'use strict';
 
-  // The lock is client-side only (static site); the hash just keeps the
-  // password out of plain sight in the source.
-  const PASS_HASH = 'd329a1bbc893a352ec921834b6c64e99ce12fa50f3e3ecf1684aa7fd5279efaa';
-  const UNLOCK_KEY = 'gq-unlocked';
   const DATA_URL = 'geo-quiz/data/';
   const FILES = { lebanon: 'lebanon.json', munis: 'baladiyat.json', beirut: 'beirut.json', towns: 'towns.json' };
   const NS = 'http://www.w3.org/2000/svg';
@@ -145,41 +141,11 @@
     window.scrollTo(0, 0);
   }
 
-  // ── gate ──────────────────────────────────────────────────────────────────
-  async function sha256(text) {
-    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-    return Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, '0')).join('');
-  }
-  function isUnlocked() {
-    try { return sessionStorage.getItem(UNLOCK_KEY) === PASS_HASH; } catch (e) { return false; }
-  }
-  function initGate() {
-    $('gq-gate-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const err = $('gq-gate-err');
-      err.textContent = '';
-      let hash;
-      try {
-        hash = await sha256($('gq-pass').value.trim().toLowerCase());
-      } catch (x) {
-        err.textContent = 'تعذّر التحقق من كلمة السر في هذا المتصفح (يلزم اتصال آمن).';
-        return;
-      }
-      if (hash !== PASS_HASH) {
-        err.textContent = 'كلمة السر غير صحيحة';
-        const form = $('gq-gate-form');
-        form.classList.remove('gq-shake');
-        void form.offsetWidth;
-        form.classList.add('gq-shake');
-        $('gq-pass').select();
-        return;
-      }
-      try { sessionStorage.setItem(UNLOCK_KEY, PASS_HASH); } catch (x) { /* private mode: unlock for this page view only */ }
-      openMenu();
-    });
-    if (isUnlocked()) { openMenu(); return; }
+  // ── start screen ──────────────────────────────────────────────────────────
+  function initStart() {
+    $('gq-start').addEventListener('click', openMenu);
     show('gq-gate');
-    $('gq-pass').focus();
+    $('gq-start').focus();
     // Lebanon's outline behind the seal (the same file the game needs anyway)
     load('lebanon').then((L) => {
       const map = $('gq-gate-map');
@@ -1483,5 +1449,5 @@
   });
 
   $('gq-menu-link').addEventListener('click', openMenu);
-  initGate();
+  initStart();
 })();

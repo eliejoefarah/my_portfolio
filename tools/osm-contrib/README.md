@@ -1,7 +1,7 @@
 # Missing municipalities, for a later OpenStreetMap contribution
 
 `missing_municipalities.geojson` is written by `build_lebanon_geo.py` on every build. It lists what the
-secret game has that OpenStreetMap does not:
+game has that OpenStreetMap does not:
 
 - `kind: missing municipality` — a municipality with no `admin_level=7` boundary in OSM. The shape is the
   part of its COD-AB cadastral area that no OSM boundary covers, so it fits against the existing OSM

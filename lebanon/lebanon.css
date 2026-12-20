@@ -10,7 +10,7 @@ body.map-page { height: 100vh; height: 100dvh; display: flex; flex-direction: co
 
 /* Base map: Lebanon's OSM outline, governorate borders. Strokes keep their width at any zoom. */
 #map-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-/* Sea, drawn as in the Beirut maps and the secret game: thin horizontal blue lines on
+/* Sea, drawn as in the Beirut maps and the game: thin horizontal blue lines on
    paper, and along the coast a blue band on the water side of a black line. Neighbouring
    countries stay plain. map.js keeps the lines 3.4px apart at any zoom. */
 .lb-sea { fill: url(#lb-sea-lines); }
@@ -23,7 +23,7 @@ body.map-page { height: 100vh; height: 100dvh; display: flex; flex-direction: co
 #map-svg { --lb-water: #7094b8; --lb-coast: #000; }
 :root[data-theme="dark"] #map-svg { --lb-water: #4a6680; --lb-coast: var(--ink-3); }
 
-/* Districts (qadas) tinted by governorate, exactly as in the secret game: each governorate's
+/* Districts (qadas) tinted by governorate, exactly as in the game: each governorate's
    colour (city_maps/quarter_colors.json) mixed 20% into the game's paper, #e1dcc3. The dark
    theme mixes into the site's dark land colour instead. */
 #map-svg { --lb-paper: #e1dcc3; --lb-ink: #000; }
@@ -42,7 +42,7 @@ body.map-page { height: 100vh; height: 100dvh; display: flex; flex-direction: co
 .lb-cazas .g-south { --gov: #FFA203; }
 .lb-cazas .g-nabatieh { --gov: #0a8a3a; }   /* the game has #635b5b; a green here, less grey */
 
-/* The district of the open photo, marked as the secret game marks a clicked district:
+/* The district of the open photo, marked as the game marks a clicked district:
    diagonal hatching and a 2px border, over a darker shade of the district's own colour
    (map.js sets --sel-gov). map.js keeps the hatching 5px apart
    at any zoom. */

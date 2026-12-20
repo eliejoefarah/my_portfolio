@@ -1,5 +1,5 @@
 /* ===================================================================
-   /secret-game — Lebanon geography quiz (Arabic, RTL)
+   /game — Lebanon geography quiz (Arabic, RTL)
    Map look ported from the vintage Beirut maps (city_maps vintage3):
    cream paper, black hatching, blue/black double-ring water.
    The map stays paper-coloured in dark mode; the page around it follows
@@ -97,19 +97,7 @@
 }
 .gq-gate-logo { position: relative; width: 66%; max-width: 320px; height: auto; }
 :root[data-theme="dark"] .gq-gate-logo { filter: brightness(2.1) saturate(.85); }
-.gq-gate-form { display: flex; gap: 10px; width: min(460px, 88vw); }
-.gq-gate-form input {
-  flex: 1 1 auto; min-width: 0;
-  font: 500 17px var(--ar-sans); padding: 13px 14px; text-align: center;
-  border: 1px solid var(--ink); background: var(--surface); color: var(--ink);
-}
-.gq-gate-form input:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
-.gq-gate .err { color: var(--bad); font-weight: 600; min-height: 1.5em; margin: -12px 0 0; }
-.gq-shake { animation: gq-shake .4s; }
-@keyframes gq-shake {
-  20%, 60% { transform: translateX(-8px); }
-  40%, 80% { transform: translateX(8px); }
-}
+.gq-start { min-width: min(220px, 60vw); font-size: 18px; }
 @keyframes gq-fade { from { opacity: 0; } to { opacity: 1; } }
 
 /* ---------- menu ---------- */
@@ -452,6 +440,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .gq-shake, .gq-gate-map path, .gq-svg .reticle .ret-in { animation: none; }
+  .gq-gate-map path, .gq-svg .reticle .ret-in { animation: none; }
   .gq-card, .gq-progress > i { transition: none; }
 }
