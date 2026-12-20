@@ -348,7 +348,7 @@
 .gq-svg .lbl.water { fill: var(--water-ink); font-size: calc(14px * var(--u) * var(--lz, 1)); }
 .gq-svg .lbl.ok { fill: #24410f; }
 .gq-svg .lbl.bad { fill: #5a0000; }
-.gq-svg .lbl.sea { fill: var(--water-ink); font-size: calc(17px * var(--u) * var(--lz, 1)); letter-spacing: .04em; stroke-width: 0; font-weight: 400; }
+.gq-svg .lbl.sea { fill: var(--water-ink); font-size: calc(17px * var(--u) * var(--lz, 1)); stroke-width: 0; font-weight: 400; }
 
 /* capital (markaz) star, drawn in screen pixels (its group is scaled by 1/zoom) */
 .gq-svg .cap-star { pointer-events: none; }
