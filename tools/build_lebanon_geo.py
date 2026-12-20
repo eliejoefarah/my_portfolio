@@ -9,6 +9,11 @@ Inputs, each fetched once and cached under tools/.cache/:
     saved as tools/.cache/worldpop/lbn_ppp_2020_UNadj.tif
   * beirut_areas.json: Beirut quarter / sector names from
     https://www.lebanesearabicinstitute.com/areas-beirut/ mapped to OSM ids
+  * OCHA COD-AB admin level 3 (cadastral areas, CDR), CC BY-IGO:
+    https://data.humdata.org/dataset/cod-ab-lbn  (lbn_admin_boundaries.geojson.zip)
+    lbn_admin3.geojson saved as tools/.cache/codab/lbn_admin3.geojson.
+    OSM leaves much of the country without a municipality; codab_plan.json says
+    which cadastral areas fill those gaps and how (see build_codab_fill).
 
 Outputs (pre-projected SVG path data, all text in Arabic):
   geo-quiz/data/lebanon.json    country map: mohafazat, cazas, rivers, mountains
@@ -41,6 +46,8 @@ from osm import overpass, relation_to_geometry  # noqa: E402
 ROOT = HERE.parent
 OUT = ROOT / "geo-quiz" / "data"
 WORLDPOP = HERE / ".cache" / "worldpop" / "lbn_ppp_2020_UNadj.tif"
+CODAB = HERE / ".cache" / "codab" / "lbn_admin3.geojson"
+CODAB_PLAN = HERE / "codab_plan.json"
 GEOD = Geod(ellps="WGS84")
 TO_EQAREA = Transformer.from_crs("EPSG:4326", "EPSG:6933", always_xy=True)
 
@@ -375,8 +382,145 @@ def build_munis(land, cazas):
                 best, best_a = cid, a
         if best is None:
             continue
-        out.append({"osm": el["id"], "name": name, "en": t.get("name:en", ""), "caza": best, "g": g})
+        out.append({"id": f"m{el['id']}", "osm": el["id"], "name": name, "en": t.get("name:en", ""),
+                    "caza": best, "g": g})
     return out
+
+
+def _best_caza(g, cazas):
+    best, best_a = None, 0
+    for cid, cg in cazas.items():
+        a = g.intersection(cg).area if g.intersects(cg) else 0
+        if a > best_a:
+            best, best_a = cid, a
+    return best
+
+
+def build_codab_fill(land, cazas, munis):
+    """Fill OSM's gaps with COD-AB cadastral areas, following codab_plan.json.
+
+    OSM shapes always win where they exist: an added area is only the part that
+    no OSM municipality (and no earlier added area) covers.
+    """
+    plan = json.loads(CODAB_PLAN.read_text(encoding="utf-8"))
+    beirut = cazas["beirut"]
+    cad = {}
+    for f in json.loads(CODAB.read_text(encoding="utf-8"))["features"]:
+        p = f["properties"]
+        if p["adm2_name"] == "Beirut":
+            continue
+        cad[p["adm3_pcode"]] = (p, polys_only(shapely.geometry.shape(f["geometry"]).buffer(0)
+                                              .intersection(land).buffer(0)))
+    drop = set(plan["osm_drop"]) | set(plan["osm_replace"])
+    munis = [m for m in munis if m["id"] not in drop]
+    for m in munis:
+        if m["id"] in plan["osm_rename"]:
+            m["name"] = plan["osm_rename"][m["id"]]
+    by_id = {m["id"]: m for m in munis}
+
+    def clean(g):
+        # drop crumbs left between neighbouring shapes (< 0.005 km²)
+        ps = [p for p in parts(polys_only(g.buffer(0)), "poly") if area_km2(p) >= 0.005]
+        return polys_only(unary_union(ps)) if ps else shapely.Polygon()
+
+    taken = unary_union([m["g"] for m in munis])
+    added = {}
+    for pc, name in plan["add"].items():
+        p, g = cad[pc]
+        g = clean(g.difference(taken))
+        if g.is_empty or beirut.contains(g.representative_point()):
+            continue
+        caza = _best_caza(g, cazas)
+        if caza is None:
+            continue
+        m = {"id": "c" + pc.removeprefix("LBN."), "osm": None, "name": name or p["adm3_name1"].strip(),
+             "en": p["adm3_name"], "caza": caza, "g": g}
+        added[pc] = m
+        taken = taken.union(g)
+
+    def target(t, seen=()):
+        if t.startswith("m"):
+            return by_id.get(t)
+        if t in added:
+            return added[t]
+        if t in plan["give"] and t not in seen:
+            return target(plan["give"][t], seen + (t,))
+        # a cadastral area OSM already covers: the OSM municipality covering most of it
+        g = cad[t][1]
+        best = max(munis, key=lambda m: m["g"].intersection(g).area if m["g"].intersects(g) else 0)
+        return best if best["g"].intersects(g) else None
+
+    given = 0
+    extensions = []   # pieces merged into an OSM municipality, for the OSM export
+    for pc, t in plan["give"].items():
+        g = clean(cad[pc][1].difference(taken))
+        m = target(t)
+        if g.is_empty or m is None:
+            continue
+        m["g"] = polys_only(m["g"].union(g).buffer(0))
+        taken = taken.union(g)
+        given += 1
+        if m["osm"] is not None:
+            extensions.append((pc, m, g))
+    out = munis + list(added.values())
+    print(f"  COD-AB: {len(added)} areas added, {given} merged into a neighbour, "
+          f"{len(drop)} OSM shapes dropped, {len(plan['osm_rename'])} renamed")
+    write_osm_contrib(added, extensions, cad, plan, munis)
+    return out
+
+
+OSM_CONTRIB = HERE / "osm-contrib" / "missing_municipalities.geojson"
+
+
+def write_osm_contrib(added, extensions, cad, plan, munis):
+    """Everything the game has that OSM lacks, as GeoJSON for a later OSM contribution.
+
+    Not import-ready: COD-AB is CC BY-IGO, so an OSM import first needs the
+    source's permission and the OSM import process (see tools/osm-contrib/README.md).
+    """
+    def geom(g):
+        g = shapely.set_precision(g, 1e-6)
+        return shapely.geometry.mapping(g)
+
+    feats = []
+    for pc, m in added.items():
+        p = cad[pc][0]
+        feats.append({"type": "Feature", "geometry": geom(m["g"]), "properties": {
+            "kind": "missing municipality", "name:ar": m["name"], "name:en": p["adm3_name"],
+            "codab_name:ar": p["adm3_name1"], "caza": CAZAS[m["caza"]][0], "codab_pcode": pc,
+            "area_km2": round(area_km2(m["g"]), 3),
+            "suggested_tags": "boundary=administrative admin_level=7 type=boundary",
+            "note": "part of the COD-AB cadastral area that no OSM admin_level=7 boundary covers"
+                    + ("" if not plan["add"][pc] else "; name chosen by hand"),
+        }})
+    for pc, m, g in extensions:
+        p = cad[pc][0]
+        feats.append({"type": "Feature", "geometry": geom(g), "properties": {
+            "kind": "extend existing OSM municipality", "add_to": m["name"],
+            "add_to_osm_relation": m["osm"], "caza": CAZAS[m["caza"]][0], "codab_pcode": pc,
+            "codab_name": p["adm3_name1"] or p["adm3_name"], "area_km2": round(area_km2(g), 3),
+            "note": "unclaimed disputed (Litige) or common land, given to this neighbour in the game",
+        }})
+    by_id = {m["id"]: m for m in munis}
+    for mid, name in plan["osm_rename"].items():
+        if mid in by_id:
+            feats.append({"type": "Feature", "geometry": None, "properties": {
+                "kind": "name differs from COD-AB", "osm_relation": by_id[mid]["osm"], "game_name": name,
+                "note": "the game uses the COD-AB name; check before changing OSM"}})
+    for mid in plan["osm_drop"]:
+        feats.append({"type": "Feature", "geometry": None, "properties": {
+            "kind": "duplicate OSM boundary", "osm_relation": int(mid[1:]),
+            "note": "overlaps another admin_level=7 relation of the same name"}})
+    for mid in plan["osm_replace"]:
+        feats.append({"type": "Feature", "geometry": None, "properties": {
+            "kind": "OSM boundary far from COD-AB", "osm_relation": int(mid[1:]),
+            "note": "the game uses the COD-AB areas instead (see the missing municipalities "
+                    "with the same caza); the OSM outline barely overlaps its cadastral area"}})
+    OSM_CONTRIB.parent.mkdir(exist_ok=True)
+    OSM_CONTRIB.write_text(json.dumps({"type": "FeatureCollection", "features": feats},
+                                      ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print(f"  wrote {OSM_CONTRIB.relative_to(ROOT)} ({len(added)} missing, {len(extensions)} extensions, "
+          f"{OSM_CONTRIB.stat().st_size / 1024:,.0f} KB)")
 
 
 # ── Rivers ───────────────────────────────────────────────────────────────────
@@ -753,7 +897,8 @@ def build_towns(cazas, munis, P):
             if far.contains(pt):
                 cand.append(("place", ar_name(pl["tags"]) or "", pl["tags"].get("name:en", ""), pt))
         for m in munis:
-            if far.contains(m["g"].representative_point()):
+            # COD-AB areas: their centre is no town's location, so only OSM ones place towns
+            if m["osm"] is not None and far.contains(m["g"].representative_point()):
                 cand.append(("muni", m["name"], m["en"], m["g"].representative_point()))
         seen = set()
         for t in data["towns"]:
@@ -836,7 +981,9 @@ def main():
 
     print("municipalities")
     munis = build_munis(land, cazas)
-    print(f"  {len(munis)} municipalities with Arabic names")
+    print(f"  {len(munis)} OSM municipalities with Arabic names")
+    munis = build_codab_fill(land, cazas, munis)
+    print(f"  {len(munis)} municipalities in all")
 
     print("population")
     caza_ids = list(CAZAS)
@@ -952,7 +1099,7 @@ def main():
         if g.is_empty:
             continue
         items.append({
-            "id": f"m{m['osm']}", "name": m["name"], "caza": m["caza"], "gov": CAZAS[m["caza"]][3],
+            "id": m["id"], "name": m["name"], "caza": m["caza"], "gov": CAZAS[m["caza"]][3],
             "d": path_d(g, 100), "l": label_pt(g), "area": round(area_km2(m["g"]), 1),
             "pop": round(m["pop"], -1), "rank": rank[i], "dup": names[norm_ar(m["name"])] > 1,
         })

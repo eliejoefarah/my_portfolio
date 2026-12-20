@@ -51,6 +51,8 @@
   };
   const SOURCE = 'الحدود من «أوبن ستريت ماب»، وتقديرات السكان من «وورلد بوب» لعام ٢٠٢٠.';
   const TOWN_SOURCE = 'المصدر: الكتيّبات السياحية للأقضية اللبنانية. الموقع من «أوبن ستريت ماب».';
+  // municipalities missing from OSM are filled from OCHA's cadastral areas (ids starting with "c")
+  const CODAB_SOURCE = 'الحدود من المناطق العقارية لدى «أوتشا» (مجلس الإنماء والإعمار، رخصة CC BY‑IGO)، وتقديرات السكان من «وورلد بوب» لعام ٢٠٢٠.';
 
   // ── small helpers ─────────────────────────────────────────────────────────
   const $ = (id) => document.getElementById(id);
@@ -211,7 +213,7 @@
       { title: 'الأقضية', count: plural(L.cazas.length, ['', '', 'أقضية', 'قضاءً']),
         desc: 'الأقضية الخمسة والعشرون، ومعها بيروت.', glyph: glyphCazas(L),
         go: () => startRound({ mode: 'cazas', queue: shuffle(L.cazas), label: 'لبنان — الأقضية' }) },
-      { title: 'البلديات', count: 'نحو ألف بلدية',
+      { title: 'البلديات', count: 'نحو ١٥٠٠ بلدية',
         desc: 'على مستوى لبنان أو محافظة أو قضاء، من الأكبر حسب عدد السكان.', glyph: glyphMunis(L),
         go: openMuniSetup },
       { title: 'بيروت', count: `${plural(B.quarters.length, ['', '', 'أحياء', 'حيّاً'])} و${plural(B.sectors.length, ['', '', 'مناطق', 'منطقة'])}`,
@@ -428,6 +430,7 @@
       tint: (it) => govColor(it.gov),
       info: (it) => [['القضاء', cazaName(it.caza)], ['المحافظة', govName(it.gov)], ['المساحة', fmtArea(it.area)],
         ['عدد السكان (تقدير)', fmtPop(it.pop)], ['الترتيب حسب السكان', `${nf.format(it.rank)} من ${nf.format(REF.Mu.total)}`]],
+      source: (it) => it.id[0] === 'c' ? CODAB_SOURCE : SOURCE,
     },
     rivers: {
       title: 'الأنهار', map: 'lebanon', kind: 'line', items: () => REF.L.rivers,
@@ -950,7 +953,7 @@
       h('table', null, h('tbody', null, ...rows.map(([k, v]) => h('tr', null, h('th', { scope: 'row', text: k }),
         h('td', null, (o.cell && o.cell(item, k, v)) || v))))),
       M.extra ? M.extra(item) : null,
-      M.source ? h('p', { class: 'src', text: M.source })
+      M.source ? h('p', { class: 'src', text: typeof M.source === 'function' ? M.source(item) : M.source })
         : /munis|govs|cazas|quarters/.test(mode) ? h('p', { class: 'src', text: SOURCE }) : null);
   }
 
