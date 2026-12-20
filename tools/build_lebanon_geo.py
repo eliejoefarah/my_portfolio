@@ -983,7 +983,11 @@ def main():
     munis = build_munis(land, cazas)
     print(f"  {len(munis)} OSM municipalities with Arabic names")
     munis = build_codab_fill(land, cazas, munis)
-    print(f"  {len(munis)} municipalities in all")
+    # Beirut is one municipality: shown on the municipalities layer as one shape, but never asked
+    # in the municipalities quiz (it has its own mode with quarters and sectors)
+    munis.append({"id": "mbeirut", "osm": None, "name": "بيروت", "en": "Beirut", "caza": "beirut",
+                  "g": cazas["beirut"], "quiz": False})
+    print(f"  {len(munis)} municipalities in all (Beirut included)")
 
     print("population")
     caza_ids = list(CAZAS)
@@ -1013,7 +1017,8 @@ def main():
 
     muni_count = {"beirut": 1}   # Beirut itself, not part of the municipalities mode
     for m in munis:
-        muni_count[m["caza"]] = muni_count.get(m["caza"], 0) + 1
+        if m.get("quiz", True):
+            muni_count[m["caza"]] = muni_count.get(m["caza"], 0) + 1
 
     places = overpass(Q.PLACES)["elements"]
     govs_out = []
@@ -1102,6 +1107,7 @@ def main():
             "id": m["id"], "name": m["name"], "caza": m["caza"], "gov": CAZAS[m["caza"]][3],
             "d": path_d(g, 100), "l": label_pt(g), "area": round(area_km2(m["g"]), 1),
             "pop": round(m["pop"], -1), "rank": rank[i], "dup": names[norm_ar(m["name"])] > 1,
+            **({} if m.get("quiz", True) else {"quiz": False}),
         })
     items.sort(key=lambda it: it["rank"])
     write("baladiyat.json", {"total": len(items), "items": items})

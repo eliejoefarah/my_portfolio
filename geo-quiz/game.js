@@ -297,10 +297,12 @@
       return;
     }
     const L = REF.L;
-    const govs = L.govs.filter((g) => Mu.items.some((m) => m.gov === g.id));
-    const cazas = L.cazas.filter((c) => Mu.items.some((m) => m.caza === c.id));
+    const govs = L.govs.filter((g) => Mu.items.some((m) => m.gov === g.id && m.quiz !== false));
+    const cazas = L.cazas.filter((c) => Mu.items.some((m) => m.caza === c.id && m.quiz !== false));
     const st = { scope: 'all', gov: govs[0].id, caza: cazas[0].id, tier: 'easy' };
-    const pool = () => Mu.items.filter((m) => st.scope === 'all' || (st.scope === 'gov' ? m.gov === st.gov : m.caza === st.caza));
+    // Beirut (quiz: false) is on the map but never asked: it has its own mode
+    const pool = () => Mu.items.filter((m) => m.quiz !== false &&
+      (st.scope === 'all' || (st.scope === 'gov' ? m.gov === st.gov : m.caza === st.caza)));
     const opt = (label, pressed, onclick, small) =>
       h('button', { type: 'button', class: 'gq-opt', 'aria-pressed': String(pressed), onclick }, label, small ? h('small', { text: small }) : null);
 
