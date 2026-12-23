@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<script>
+  (function () {
+    var saved = null;
+    try { saved = localStorage.getItem('theme'); } catch (e) {}
+    var dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.setAttribute('data-theme', saved || (dark ? 'dark' : 'light'));
+  })();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="light dark" />
+<meta name="robots" content="noindex" />
+<title>404 | Elie-Joe Farah</title>
+<link rel="icon" type="image/png" sizes="256x256" href="/logo/seal_favicon_256.png" />
+<!-- Amiri, only the glyphs of the Arabic line below -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Amiri&text=%D8%A7%D9%84%D8%B5%D9%81%D8%AD%D8%A9%20%D8%BA%D9%8A%D8%B1%20%D9%85%D9%88%D8%AC%D9%88%D8%AF%D8%A9%D9%A4%D9%A0%D8%B1%D8%A6%D9%8A%D8%B3%D9%8A%D8%A9&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/styles.css" />
+<style>
+  .nf {
+    min-height: 100vh; min-height: 100dvh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 6px; padding: 24px; text-align: center;
+  }
+  .nf img { width: min(220px, 52vw); height: auto; margin-bottom: 22px; }
+  :root[data-theme="dark"] .nf img { filter: brightness(2.1) saturate(.85); }
+  .nf .code { font-size: 2.6rem; font-weight: 600; letter-spacing: .04em; color: var(--accent); margin: 0; line-height: 1.1; }
+  .nf .ar { font-family: "Amiri", var(--arabic); font-size: 1.6rem; margin: 6px 0 0; }
+  .nf .en { font-size: 1.15rem; color: var(--ink-2); margin: 0; }
+  .nf .home { margin-top: 22px; font-size: 1rem; }
+  .nf .home span[lang="ar"] { font-family: "Amiri", var(--arabic); }
+</style>
+</head>
+<body>
+<main class="nf">
+  <img src="/logo/seal_crimson_deepest.png" width="545" height="545" alt="" />
+  <p class="code">404</p>
+  <p class="ar" lang="ar" dir="rtl">الصفحة غير موجودة</p>
+  <p class="en">Page not found</p>
+  <a class="home" href="/"><span lang="ar" dir="rtl">الصفحة الرئيسية</span> · Home</a>
+</main>
+</body>
+</html>
