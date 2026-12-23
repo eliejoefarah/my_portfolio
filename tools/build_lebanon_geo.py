@@ -750,8 +750,40 @@ def build_rivers(lebanon_ll):
         inside = merged.intersection(clip)
         stem = _main_stem_km(merged.intersection(lebanon_ll))
         print(f"  river {rid:8s} ways={len(lines):3d} main stem in Lebanon ≈ {stem:5.1f} km")
-        out.append({"id": rid, "name": name, "g": inside, "len": stem, "mouth": mouth, "note": note})
+        out.append({"id": rid, "name": name, "g": inside, "len": stem, "mouth": mouth, "note": note, "full": merged})
     return out
+
+
+def river_beyond(r, lebanon_ll, land):
+    """Where a river goes after it leaves Lebanon, for the rivers menu card's hover:
+    rivers that cross a land border follow their real OSM course for a while
+    (the Orontes to Lake Homs, the Hasbani on into the Jordan down to Lake Tiberias);
+    rivers that reach the sea get a short straight run out into it."""
+    clip = lebanon_ll.buffer(0.012)
+    if r["id"] == "assi":
+        return r["full"].difference(clip).intersection(box(35.9, 34.3, 36.9, 34.75))
+    if r["id"] == "hasbani":
+        jordan = [LineString([(p["lon"], p["lat"]) for p in e["geometry"]])
+                  for e in overpass(Q.RIVERS)["elements"]
+                  if e["type"] == "way" and e.get("tags", {}).get("name:en") == "River Jordan"]
+        return linemerge(unary_union([r["full"].difference(clip)] + jordan).intersection(box(35.5, 32.9, 35.7, 33.25)))
+    coast = max(parts(land, "poly"), key=lambda q: q.area).exterior
+    lines = list(parts(r["full"], "line"))
+    ends = [(ln, i) for ln in lines for i in (0, -1)]
+    ln, i = min(ends, key=lambda e: Point(e[0].coords[e[1]]).distance(coast))
+    if i == 0:
+        ln = LineString(ln.coords[::-1])
+    # the river's own last ~7 km, moved to start at the mouth, so the run into the sea has the
+    # river's bends and keeps going the way it was going
+    from shapely import affinity
+    from shapely.ops import substring
+    tail = substring(ln, max(0, ln.length - 0.07), ln.length)
+    (x0, y0), (x1, y1) = tail.coords[0], tail.coords[-1]
+    ext = affinity.translate(tail, x1 - x0, y1 - y0)
+    # turn it to point at least partly west, so a river meeting the coast at a slant still leaves it
+    ang = math.atan2(y1 - y0, x1 - x0)
+    want = ang if math.cos(ang) <= -0.5 else math.copysign(2 * math.pi / 3, ang if ang else 1)
+    return affinity.rotate(ext, want - ang, origin=(x1, y1), use_radians=True)
 
 
 # ── Mountains ────────────────────────────────────────────────────────────────
@@ -1082,6 +1114,7 @@ def main():
             "id": r["id"], "name": r["name"], "d": path_d(g, 100), "l": [r1(mid.x), r1(mid.y)],
             "len": round(r["len"]), "mouth": r["mouth"], "note": r["note"],
             "govs": govs_touched(r["g"].intersection(lebanon_ll), govs_ll, 0.002),
+            "beyond": path_d(P(river_beyond(r, lebanon_ll, land)).simplify(0.12), 100),
         })
 
     print("mountains")

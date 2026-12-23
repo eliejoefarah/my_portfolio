@@ -249,11 +249,19 @@
   function base(L, fill) {
     return s('path', { d: L.outline, fill: fill || '#d6cfb1', stroke: '#1a1712', 'stroke-width': 1.2, ...ns });
   }
+  // Segments of a mini map, each carrying the offset it moves by when its card is hovered:
+  // away from the middle of all the segments, in proportion to its distance (an exploded view).
+  function segs(items, fill, width, k = 0.07) {
+    const cx = items.reduce((a, it) => a + it.l[0], 0) / items.length;
+    const cy = items.reduce((a, it) => a + it.l[1], 0) / items.length;
+    return items.map((it) => s('path', { class: 'seg', d: it.d, fill: fill(it), stroke: '#1a1712', 'stroke-width': width,
+      style: `--dx:${((it.l[0] - cx) * k).toFixed(1)}px;--dy:${((it.l[1] - cy) * k).toFixed(1)}px`, ...ns }));
+  }
   function glyphGovs(L) {
-    return glyph(L.view, ...L.govs.map((g) => s('path', { d: g.d, fill: mix(govColor(g.id), 0.45), stroke: '#1a1712', 'stroke-width': 0.9, ...ns })));
+    return glyph(L.view, ...segs(L.govs, (g) => mix(govColor(g.id), 0.45), 0.9));
   }
   function glyphCazas(L) {
-    return glyph(L.view, ...L.cazas.map((c) => s('path', { d: c.d, fill: mix(govColor(c.gov), 0.3), stroke: '#1a1712', 'stroke-width': 0.6, ...ns })));
+    return glyph(L.view, ...segs(L.cazas, (c) => mix(govColor(c.gov), 0.3), 0.6, 0.05));
   }
   function glyphMunis(L) {
     return glyph(L.view, base(L, '#ddd6bb'),
@@ -261,12 +269,17 @@
       ...L.cazas.map((c) => s('circle', { cx: c.l[0], cy: c.l[1], r: 6, fill: '#5a3a18' })));
   }
   function glyphBeirut(B) {
-    return glyph(B.view, ...B.quarters.map((q) => s('path', { d: q.d, fill: mix(QUARTER_COLORS[q.id] || '#8a7060', 0.45), stroke: '#1a1712', 'stroke-width': 0.8, ...ns })));
+    return glyph(B.view, ...segs(B.quarters, (q) => mix(QUARTER_COLORS[q.id] || '#8a7060', 0.45), 0.8, 0.09));
   }
+  // on hover each river runs on past the border (r.beyond: drawn from the border outward)
   function glyphRivers(L) {
+    const line = (d, stroke, w, cls) => s('path', { d, class: cls, fill: 'none', stroke, 'stroke-width': w,
+      'stroke-linecap': 'round', ...(cls ? { pathLength: 1 } : {}), ...ns });
     return glyph(L.view, base(L),
-      ...L.rivers.map((r) => s('path', { d: r.d, fill: 'none', stroke: '#000', 'stroke-width': 2.6, ...ns })),
-      ...L.rivers.map((r) => s('path', { d: r.d, fill: 'none', stroke: '#7094b8', 'stroke-width': 1.3, ...ns })));
+      ...L.rivers.filter((r) => r.beyond).map((r) => line(r.beyond, '#000', 2.6, 'flow')),
+      ...L.rivers.filter((r) => r.beyond).map((r) => line(r.beyond, '#7094b8', 1.3, 'flow')),
+      ...L.rivers.map((r) => line(r.d, '#000', 2.6)),
+      ...L.rivers.map((r) => line(r.d, '#7094b8', 1.3)));
   }
   function glyphTowns(L) {
     return glyph(L.view, base(L), ...L.govs.map((g) => s('circle', { cx: g.cp[0], cy: g.cp[1], r: 8, fill: '#9c102a', stroke: '#e1dcc3', 'stroke-width': 1.2, ...ns })));
@@ -277,7 +290,7 @@
   }
   function glyphMountains(L) {
     const d = L.mountains.map((m) => m.marks.filter((_, i) => i % 2 === 0).map(([x, y]) => `M${x - 9} ${y + 6}l9 -12 9 12`).join('')).join('');
-    return glyph(L.view, base(L), s('path', { d, fill: 'none', stroke: '#5a3a18', 'stroke-width': 1.3, ...ns }));
+    return glyph(L.view, base(L), s('path', { d, class: 'rise', fill: 'none', stroke: '#5a3a18', 'stroke-width': 1.3, ...ns }));
   }
 
   // ── municipalities setup ──────────────────────────────────────────────────

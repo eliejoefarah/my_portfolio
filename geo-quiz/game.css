@@ -133,7 +133,16 @@
 }
 .gq-card:hover { transform: translateY(-3px); box-shadow: 0 8px 0 -4px var(--frame); }
 .gq-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 7px; }
-.gq-card .glyph { width: 100%; height: 132px; margin-bottom: 8px; }
+.gq-card .glyph { width: 100%; height: 132px; margin-bottom: 8px; overflow: visible; }
+/* hovered card: its map's segments move apart a little (offsets set in game.js, segs()) */
+.gq-card .glyph .seg { transition: transform .35s cubic-bezier(.2, .7, .2, 1); }
+.gq-card:hover .glyph .seg, .gq-card:focus-visible .glyph .seg { transform: translate(var(--dx), var(--dy)); }
+/* mountains: the ridge marks rise */
+.gq-card .glyph .rise { transition: transform .35s cubic-bezier(.2, .7, .2, 1); }
+.gq-card:hover .glyph .rise, .gq-card:focus-visible .glyph .rise { transform: translateY(-16px); }
+/* rivers: each one runs on past the border, drawn from the border outward */
+.gq-card .glyph .flow { stroke-dasharray: 1 1; stroke-dashoffset: 1; transition: stroke-dashoffset .3s ease-in; }
+.gq-card:hover .glyph .flow, .gq-card:focus-visible .glyph .flow { stroke-dashoffset: 0; transition: stroke-dashoffset .9s ease-out .1s; }
 .gq-card h3 { font: 700 26px/1.2 var(--ar-serif); margin: 0; }
 .gq-card .count { font: 600 13px var(--ar-sans); color: var(--frame); }
 .gq-card p { margin: 2px 0 0; font-size: 14px; color: #57504a; line-height: 1.5; }
@@ -441,5 +450,5 @@
 
 @media (prefers-reduced-motion: reduce) {
   .gq-gate-map path, .gq-svg .reticle .ret-in { animation: none; }
-  .gq-card, .gq-progress > i { transition: none; }
+  .gq-card, .gq-card .glyph .seg, .gq-card .glyph .rise, .gq-card .glyph .flow, .gq-progress > i { transition: none; }
 }
