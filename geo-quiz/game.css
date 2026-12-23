@@ -143,6 +143,21 @@
 /* rivers: each one runs on past the border, drawn from the border outward */
 .gq-card .glyph .flow { stroke-dasharray: 1 1; stroke-dashoffset: 1; transition: stroke-dashoffset .3s ease-in; }
 .gq-card:hover .glyph .flow, .gq-card:focus-visible .glyph .flow { stroke-dashoffset: 0; transition: stroke-dashoffset .9s ease-out .1s; }
+/* municipalities: district dots split into their municipalities */
+.gq-card .glyph .pop { opacity: 0; transform: translate(var(--dx), var(--dy)); transition: transform .35s ease-in, opacity .2s ease-in .15s; }
+.gq-card:hover .glyph .pop, .gq-card:focus-visible .glyph .pop { opacity: 1; transform: none; transition: transform .6s cubic-bezier(.2, .7, .2, 1), opacity .1s; }
+.gq-card .glyph .hub { transform-box: fill-box; transform-origin: center; transition: transform .3s ease-out .15s; }
+.gq-card:hover .glyph .hub, .gq-card:focus-visible .glyph .hub { transform: scale(0); transition: transform .2s ease-in; }
+.gq-card .glyph .fade { transition: opacity .4s; }
+.gq-card:hover .glyph .fade, .gq-card:focus-visible .glyph .fade { opacity: .35; }
+/* towns: pins drop in, north to south */
+.gq-card .glyph .pin { opacity: 0; transform: translateY(-60px); transition: transform .25s ease-in, opacity .2s ease-in; }
+.gq-card:hover .glyph .pin, .gq-card:focus-visible .glyph .pin { opacity: 1; transform: none;
+  transition: transform .4s cubic-bezier(.3, 1.4, .5, 1) var(--d), opacity .12s linear var(--d); }
+/* islands: ripples from Palm Island, while hovered */
+.gq-card .glyph .ripple { opacity: 0; transform-box: fill-box; transform-origin: center; }
+.gq-card:hover .glyph .ripple, .gq-card:focus-visible .glyph .ripple { animation: gq-ripple 2.4s ease-out infinite backwards; }
+@keyframes gq-ripple { from { transform: scale(1); opacity: .9; } to { transform: scale(1.6); opacity: 0; } }
 .gq-card h3 { font: 700 26px/1.2 var(--ar-serif); margin: 0; }
 .gq-card .count { font: 600 13px var(--ar-sans); color: var(--frame); }
 .gq-card p { margin: 2px 0 0; font-size: 14px; color: #57504a; line-height: 1.5; }
@@ -450,5 +465,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .gq-gate-map path, .gq-svg .reticle .ret-in { animation: none; }
-  .gq-card, .gq-card .glyph .seg, .gq-card .glyph .rise, .gq-card .glyph .flow, .gq-progress > i { transition: none; }
+  .gq-card, .gq-card .glyph .seg, .gq-card .glyph .rise, .gq-card .glyph .flow,
+  .gq-card .glyph .pop, .gq-card .glyph .hub, .gq-card .glyph .fade, .gq-card .glyph .pin, .gq-progress > i { transition: none !important; }
+  .gq-card .glyph .ripple { animation: none !important; }
 }

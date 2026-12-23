@@ -263,10 +263,20 @@
   function glyphCazas(L) {
     return glyph(L.view, ...segs(L.cazas, (c) => mix(govColor(c.gov), 0.3), 0.6, 0.24));
   }
+  // on hover each district's dot splits into its municipalities' dots, which spread to their real places
   function glyphMunis(L) {
+    const dots = [];
+    for (const c of L.cazas) {
+      const p = (L.mpts && L.mpts[c.id]) || [];
+      for (let i = 0; i < p.length; i += 2) {
+        dots.push(s('circle', { class: 'pop', cx: p[i], cy: p[i + 1], r: 3.2, fill: '#5a3a18',
+          style: `--dx:${(c.l[0] - p[i]).toFixed(0)}px;--dy:${(c.l[1] - p[i + 1]).toFixed(0)}px` }));
+      }
+    }
     return glyph(L.view, base(L, '#ddd6bb'),
-      ...L.cazas.map((c) => s('path', { d: c.d, fill: 'none', stroke: '#8a7060', 'stroke-width': 0.6, 'stroke-dasharray': '2 1.5', ...ns })),
-      ...L.cazas.map((c) => s('circle', { cx: c.l[0], cy: c.l[1], r: 6, fill: '#5a3a18' })));
+      ...L.cazas.map((c) => s('path', { class: 'fade', d: c.d, fill: 'none', stroke: '#8a7060', 'stroke-width': 0.6, 'stroke-dasharray': '2 1.5', ...ns })),
+      ...dots,
+      ...L.cazas.map((c) => s('circle', { class: 'hub', cx: c.l[0], cy: c.l[1], r: 6, fill: '#5a3a18' })));
   }
   function glyphBeirut(B) {
     return glyph(B.view, ...segs(B.quarters, (q) => mix(QUARTER_COLORS[q.id] || '#8a7060', 0.45), 0.8, 0.18));
@@ -281,12 +291,25 @@
       ...L.rivers.map((r) => line(r.d, '#000', 2.6)),
       ...L.rivers.map((r) => line(r.d, '#7094b8', 1.3)));
   }
+  // on hover the towns drop in like pins, in a wave from north to south
   function glyphTowns(L) {
-    return glyph(L.view, base(L), ...L.govs.map((g) => s('circle', { cx: g.cp[0], cy: g.cp[1], r: 8, fill: '#9c102a', stroke: '#e1dcc3', 'stroke-width': 1.2, ...ns })));
+    const p = L.tpts || [], pins = [];
+    const y0 = L.view[1], y1 = L.view[1] + L.view[3];
+    for (let i = 0; i < p.length; i += 2) {
+      pins.push(s('circle', { class: 'pin', cx: p[i], cy: p[i + 1], r: 5.5, fill: '#9c102a', stroke: '#e1dcc3', 'stroke-width': 0.5,
+        style: `--d:${((p[i + 1] - y0) / (y1 - y0) * 0.6).toFixed(2)}s`, ...ns }));
+    }
+    return glyph(L.view, base(L), ...pins,
+      ...L.govs.map((g) => s('circle', { cx: g.cp[0], cy: g.cp[1], r: 8, fill: '#9c102a', stroke: '#e1dcc3', 'stroke-width': 1.2, ...ns })));
   }
-  // Palm Island's outline (OSM), alone on the card
+  // Palm Island's outline (OSM), alone on the card; on hover rings spread out from it like ripples
   function glyphIslands(L) {
-    return glyph(L.palm.view, s('path', { d: L.palm.d, fill: '#d6cfb1', stroke: '#1a1712', 'stroke-width': 1.4, 'stroke-linejoin': 'round', ...ns }));
+    const [x, y, w, h] = L.palm.view;
+    const cx = x + w / 2, cy = y + h / 2;
+    const rings = [0, 1, 2].map((i) => s('circle', { class: 'ripple', cx, cy, r: 54, fill: 'none', stroke: '#7094b8', 'stroke-width': 1.4,
+      style: `animation-delay:${i * 0.8}s`, ...ns }));
+    return glyph(L.palm.view, ...rings,
+      s('path', { d: L.palm.d, fill: '#d6cfb1', stroke: '#1a1712', 'stroke-width': 1.4, 'stroke-linejoin': 'round', ...ns }));
   }
   function glyphMountains(L) {
     const d = L.mountains.map((m) => m.marks.filter((_, i) => i % 2 === 0).map(([x, y]) => `M${x - 9} ${y + 6}l9 -12 9 12`).join('')).join('');

@@ -1190,8 +1190,9 @@ def main():
         "sea": [r1(sea_lbl[0]), r1(sea_lbl[1])],
         "govs": govs_out, "cazas": cazas_out, "rivers": rivers_out, "mountains": mountains_out, "islands": islands_out, "palm": palm_out,
         "townsCount": len(towns_out),
+        # town points for the towns card's hover (whole units: the card is ~0.2 px per unit)
+        "tpts": [round(v) for t in towns_out for v in t["c"]],
     }
-    write("lebanon.json", lebanon)
 
     # ── municipalities ──
     order = sorted(range(len(munis)), key=lambda i: -munis[i]["pop"])
@@ -1212,6 +1213,14 @@ def main():
         })
     items.sort(key=lambda it: it["rank"])
     write("baladiyat.json", {"total": len(items), "items": items})
+
+    # municipality points by caza, for the municipalities card's hover (the menu doesn't load baladiyat.json)
+    mpts = {}
+    for it in items:
+        if it.get("quiz", True):
+            mpts.setdefault(it["caza"], []).extend(round(v) for v in it["l"])
+    lebanon["mpts"] = mpts
+    write("lebanon.json", lebanon)
 
     build_beirut(land, cazas["beirut"])
 
