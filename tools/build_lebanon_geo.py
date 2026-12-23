@@ -754,11 +754,11 @@ def build_rivers(lebanon_ll):
     return out
 
 
-def river_beyond(r, lebanon_ll, land):
+def river_beyond(r, lebanon_ll, land, avoid=None):
     """Where a river goes after it leaves Lebanon, for the rivers menu card's hover:
     rivers that cross a land border follow their real OSM course for a while
     (the Orontes past Lake Homs, the Hasbani on into the Jordan, through Lake Tiberias);
-    rivers that reach the sea continue into it with a copy of their own last ~14 km."""
+    rivers that reach the sea continue ~14 km into it with a copy of their own last stretch."""
     clip = lebanon_ll.buffer(0.012)
     if r["id"] == "assi":
         return r["full"].difference(clip).intersection(box(35.9, 34.3, 36.9, 34.95))
@@ -771,23 +771,53 @@ def river_beyond(r, lebanon_ll, land):
                 [m["geometry"] for m in e.get("members", []) if m["type"] == "way" and m.get("geometry")]
             jordan += [LineString([(p["lon"], p["lat"]) for p in w if p]) for w in ways if len(w) > 1]
         return linemerge(unary_union([r["full"].difference(clip)] + jordan).intersection(box(35.45, 32.6, 35.7, 33.25)))
-    coast = max(parts(land, "poly"), key=lambda q: q.area).exterior
-    lines = list(parts(r["full"], "line"))
-    ends = [(ln, i) for ln in lines for i in (0, -1)]
-    ln, i = min(ends, key=lambda e: Point(e[0].coords[e[1]]).distance(coast))
-    if i == 0:
-        ln = LineString(ln.coords[::-1])
-    # the river's own last ~14 km, moved to start at the mouth, so the run into the sea has the
-    # river's bends and keeps going the way it was going
     from shapely import affinity
     from shapely.ops import substring
-    tail = substring(ln, max(0, ln.length - 0.14), ln.length)
+    reach = 0.14   # ~14 km out from the mouth, in a straight line
+    coast = max(parts(land, "poly"), key=lambda q: q.area).exterior
+    lines = list(parts(r["full"], "line"))
+    ln, i = min(((ln, i) for ln in lines for i in (0, -1)), key=lambda e: Point(e[0].coords[e[1]]).distance(coast))
+    cs = list(ln.coords if i == -1 else ln.coords[::-1])
+    # OSM breaks a river where tributaries join: walk upstream through the pieces (the longest at
+    # each junction) until there is enough river to copy
+    used = {id(ln)}
+    while LineString(cs).length < 2 * reach:
+        up = [(m, j) for m in lines if id(m) not in used for j in (0, -1) if Point(m.coords[j]).distance(Point(cs[0])) < 1e-6]
+        if not up:
+            break
+        m, j = max(up, key=lambda e: e[0].length)
+        used.add(id(m))
+        cs = list(m.coords if j == -1 else m.coords[::-1])[:-1] + cs
+    river = LineString(cs)
+    # the river's own last stretch, moved to start at the mouth so its bends carry on into the sea;
+    # a river shorter than the run is repeated
+    tail = substring(river, max(0, river.length - 2 * reach), river.length)
     (x0, y0), (x1, y1) = tail.coords[0], tail.coords[-1]
-    ext = affinity.translate(tail, x1 - x0, y1 - y0)
-    # turn it to point at least partly west, so a river meeting the coast at a slant still leaves it
-    ang = math.atan2(y1 - y0, x1 - x0)
-    want = ang if math.cos(ang) <= -0.5 else math.copysign(2 * math.pi / 3, ang if ang else 1)
-    return affinity.rotate(ext, want - ang, origin=(x1, y1), use_radians=True)
+    out = [(x1, y1)]
+    while Point(out[-1]).distance(Point(x1, y1)) < reach and len(out) < 5000:
+        ex, ey = out[-1]
+        out += [(x - x0 + ex, y - y0 + ey) for x, y in tail.coords[1:]]
+    ext = LineString(out)
+    # stop where it is `reach` from the mouth
+    for k, c in enumerate(out):
+        if Point(c).distance(Point(x1, y1)) >= reach:
+            ext = LineString(out[:k + 1])
+            break
+    # turn it as little as needed to keep it off the land (a river meeting the coast at a slant,
+    # or bending back toward it, would otherwise run along or over the shore) and off the runs
+    # already drawn for other rivers (`avoid`)
+    block = land if avoid is None or avoid.is_empty else land.union(avoid.buffer(0.012))
+    block = block.difference(Point(x1, y1).buffer(0.015))   # the mouth itself may sit in a harbour or on a spit
+    def on_land(deg):
+        return affinity.rotate(ext, deg, origin=(x1, y1)).intersection(block).length
+    deg = min(range(-150, 151, 5), key=lambda d: (round(on_land(d), 4), abs(d)))
+    ext = affinity.rotate(ext, deg, origin=(x1, y1))
+    # boxed in (no angle keeps it clear): stop it just before it crosses land or another run
+    cs = list(ext.coords)
+    for k in range(2, len(cs)):
+        if LineString(cs[:k + 1]).intersection(block).length > 0.003:
+            return LineString(cs[:k])
+    return ext
 
 
 # ── Mountains ────────────────────────────────────────────────────────────────
@@ -1110,7 +1140,10 @@ def main():
 
     print("rivers")
     rivers_out = []
+    sea_runs = []   # each river's run into the sea keeps clear of the ones before it
     for r in build_rivers(lebanon_ll):
+        beyond = river_beyond(r, lebanon_ll, land, unary_union(sea_runs) if sea_runs else None)
+        sea_runs.append(beyond)
         g = P(r["g"]).simplify(0.12)
         mid = g.interpolate(0.5, normalized=True) if g.geom_type == "LineString" else \
             max(parts(g, "line"), key=lambda x: x.length).interpolate(0.5, normalized=True)
@@ -1118,7 +1151,7 @@ def main():
             "id": r["id"], "name": r["name"], "d": path_d(g, 100), "l": [r1(mid.x), r1(mid.y)],
             "len": round(r["len"]), "mouth": r["mouth"], "note": r["note"],
             "govs": govs_touched(r["g"].intersection(lebanon_ll), govs_ll, 0.002),
-            "beyond": path_d(P(river_beyond(r, lebanon_ll, land)).simplify(0.12), 100),
+            "beyond": path_d(P(beyond).simplify(0.12), 100),
         })
 
     print("mountains")

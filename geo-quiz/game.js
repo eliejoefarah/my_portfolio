@@ -261,7 +261,7 @@
     return glyph(L.view, ...segs(L.govs, (g) => mix(govColor(g.id), 0.45), 0.9));
   }
   function glyphCazas(L) {
-    return glyph(L.view, ...segs(L.cazas, (c) => mix(govColor(c.gov), 0.3), 0.6, 0.1));
+    return glyph(L.view, ...segs(L.cazas, (c) => mix(govColor(c.gov), 0.3), 0.6, 0.24));
   }
   function glyphMunis(L) {
     return glyph(L.view, base(L, '#ddd6bb'),
