@@ -1,5 +1,5 @@
 {
- "_about": "How the build fills OSM's municipality gaps from OCHA COD-AB admin3 cadastral areas (decided 2026-12-20). add: cadastral areas added as municipalities (the part no OSM municipality covers); a non-empty value overrides the name. give: area merged into a neighbour (an OSM id 'm…' or another cadastral pcode). osm_drop: duplicate OSM shapes left out. osm_rename: OSM municipality renamed. osm_replace: OSM shapes replaced by the cadastral areas listed in add.",
+ "_about": "How the build fills OSM's municipality gaps from OCHA COD-AB admin3 cadastral areas (decided 2026-12-20). add: cadastral areas added as municipalities (the part no OSM municipality covers); a non-empty value overrides the name. give: area merged into a neighbour (an OSM id 'm…' or another cadastral pcode). osm_drop: duplicate OSM shapes left out. osm_rename: OSM municipality renamed. osm_replace: OSM shapes replaced by the cadastral areas listed in add. split: an added area cut in two along a meridian (lon), west and east part each with its own name; the eastern part keeps the area's id.",
  "add": {
   "LBN.008.001.060": "",
   "LBN.008.001.077": "",
@@ -48,7 +48,7 @@
   "LBN.003.003.062": "",
   "LBN.005.006.007": "",
   "LBN.005.006.047": "",
-  "LBN.003.002.001": "الشياح والغبيري",
+  "LBN.003.002.001": "",
   "LBN.003.004.100": "",
   "LBN.008.001.040": "",
   "LBN.007.001.167": "",
@@ -604,5 +604,19 @@
  },
  "osm_replace": [
   "m17833107"
- ]
+ ],
+ "split": {
+  "LBN.003.002.001": {
+   "lon": 35.5127,
+   "west": {
+    "name": "الغبيري",
+    "en": "Ghobeiry"
+   },
+   "east": {
+    "name": "الشياح",
+    "en": "Chiyah"
+   },
+   "_why": "Law 203 (2021) made Ghobeiry its own cadastral area, but no boundary is public. The line runs between OSM's place points: Ghobeiry, Mousharafieh, Jnah, Bir Hassan and Ouzai fall west; Chiyah and Tayouneh east."
+  }
+ }
 }

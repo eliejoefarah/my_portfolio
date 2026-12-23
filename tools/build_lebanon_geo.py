@@ -433,16 +433,26 @@ def build_codab_fill(land, cazas, munis):
         caza = _best_caza(g, cazas)
         if caza is None:
             continue
-        m = {"id": "c" + pc.removeprefix("LBN."), "osm": None, "name": name or p["adm3_name1"].strip(),
-             "en": p["adm3_name"], "caza": caza, "g": g}
-        added[pc] = m
+        uid = "c" + pc.removeprefix("LBN.")
+        units = [{"id": uid, "osm": None, "name": name or p["adm3_name1"].strip(),
+                  "en": p["adm3_name"], "caza": caza, "g": g}]
+        if pc in plan.get("split", {}):
+            # one cadastral area holding two municipalities: cut along a meridian
+            sp = plan["split"][pc]
+            x0, y0, x1, y1 = g.bounds
+            west_box = shapely.box(x0 - 1, y0 - 1, sp["lon"], y1 + 1)
+            units = [{"id": uid + "w", "osm": None, **sp["west"], "caza": caza, "g": clean(g.intersection(west_box))},
+                     {"id": uid, "osm": None, **sp["east"], "caza": caza, "g": clean(g.difference(west_box))}]
+            for u in units:
+                u.pop("_why", None)
+        added[pc] = units
         taken = taken.union(g)
 
     def target(t, seen=()):
         if t.startswith("m"):
             return by_id.get(t)
         if t in added:
-            return added[t]
+            return added[t][-1]
         if t in plan["give"] and t not in seen:
             return target(plan["give"][t], seen + (t,))
         # a cadastral area OSM already covers: the OSM municipality covering most of it
@@ -462,8 +472,8 @@ def build_codab_fill(land, cazas, munis):
         given += 1
         if m["osm"] is not None:
             extensions.append((pc, m, g))
-    out = munis + list(added.values())
-    print(f"  COD-AB: {len(added)} areas added, {given} merged into a neighbour, "
+    out = munis + [u for units in added.values() for u in units]
+    print(f"  COD-AB: {len(out) - len(munis)} areas added ({len(plan.get('split', {}))} split in two), {given} merged into a neighbour, "
           f"{len(drop)} OSM shapes dropped, {len(plan['osm_rename'])} renamed")
     write_osm_contrib(added, extensions, cad, plan, munis)
     return out
@@ -483,15 +493,18 @@ def write_osm_contrib(added, extensions, cad, plan, munis):
         return shapely.geometry.mapping(g)
 
     feats = []
-    for pc, m in added.items():
+    for pc, m in ((pc, m) for pc, units in added.items() for m in units):
         p = cad[pc][0]
+        split = pc in plan.get("split", {})
         feats.append({"type": "Feature", "geometry": geom(m["g"]), "properties": {
-            "kind": "missing municipality", "name:ar": m["name"], "name:en": p["adm3_name"],
+            "kind": "missing municipality", "name:ar": m["name"], "name:en": m["en"],
             "codab_name:ar": p["adm3_name1"], "caza": CAZAS[m["caza"]][0], "codab_pcode": pc,
             "area_km2": round(area_km2(m["g"]), 3),
             "suggested_tags": "boundary=administrative admin_level=7 type=boundary",
             "note": "part of the COD-AB cadastral area that no OSM admin_level=7 boundary covers"
-                    + ("" if not plan["add"][pc] else "; name chosen by hand"),
+                    + ("" if not plan["add"][pc] else "; name chosen by hand")
+                    + ("" if not split else "; the area holds two municipalities, cut by a north-south line"
+                       " whose position is a guess (no public boundary)"),
         }})
     for pc, m, g in extensions:
         p = cad[pc][0]
@@ -814,6 +827,23 @@ def build_islands(land, lebanon_ll, munis, P):
     return sorted(out, key=lambda i: -i["c"][1])
 
 
+PALM_ISLAND_OSM = 18459725   # relation: جزيرة النخيل / Palm Island
+
+
+def build_palm_glyph(P):
+    """The islands menu card's picture: Palm Island's outline from OSM, in its own
+    frame (longer side 100 units), drawn in the map's projection."""
+    from shapely import affinity
+    e = next(e for e in overpass(Q.ISLANDS)["elements"] if e["type"] == "relation" and e["id"] == PALM_ISLAND_OSM)
+    g = P(relation_to_geometry(e).buffer(0))
+    x0, y0, x1, y1 = g.bounds
+    k = 100 / max(x1 - x0, y1 - y0)
+    g = affinity.scale(affinity.translate(g, -x0, -y0), k, k, origin=(0, 0))
+    w, h = (x1 - x0) * k, (y1 - y0) * k
+    pad = 12
+    return {"view": [-pad, -pad, r1(w + 2 * pad), r1(h + 2 * pad)], "d": path_d(g, 10)}
+
+
 # ── Cities & towns (from the caza tourism brochures) ─────────────────────────
 # tools/towns/<brochure>.json, extracted from the bilingual caza brochures
 BROCHURE_CAZA = {
@@ -1077,6 +1107,7 @@ def main():
 
     print("islands")
     islands_out = build_islands(land, lebanon_ll, munis, P)
+    palm_out = build_palm_glyph(P)
     print("towns")
     towns_out = build_towns(cazas, munis, P)
     if towns_out:
@@ -1087,7 +1118,7 @@ def main():
         "size": [r1(P.W), r1(P.H)], "view": view, "upk": round(P.units_per_km(), 4),
         "land": path_d(land_s, 100), "coast": path_d(coast_s, 100), "outline": path_d(leb_s, 100),
         "sea": [r1(sea_lbl[0]), r1(sea_lbl[1])],
-        "govs": govs_out, "cazas": cazas_out, "rivers": rivers_out, "mountains": mountains_out, "islands": islands_out,
+        "govs": govs_out, "cazas": cazas_out, "rivers": rivers_out, "mountains": mountains_out, "islands": islands_out, "palm": palm_out,
         "townsCount": len(towns_out),
     }
     write("lebanon.json", lebanon)

@@ -24,12 +24,12 @@
 
   // Hues from city_maps/quarter_colors.json, used as faint tints over the paper.
   const GOV_COLORS = {
-    beirut: '#C14500', jabal: '#0d8b8f', kj: '#632381', north: '#323f9a', akkar: '#125153',
-    beqaa: '#b5096b', bh: '#56260b', south: '#FFA203', nabatieh: '#635b5b',
+    beirut: '#C14500', jabal: '#0d8b8f', kj: '#632381', north: '#323f9a', akkar: '#053f0d',
+    beqaa: '#b5096b', bh: '#56260b', south: '#FFA203', nabatieh: '#889807',
   };
   const QUARTER_COLORS = {
     'Marfaa': '#0d8b8f', 'Zuqaq El-Blat': '#632381', 'Achrafieh': '#889807', 'Dar El-Mreisseh': '#323f9a',
-    'Mousaitbeh': '#FFA203', 'Rmeil': '#635b5b', 'Mina El-Hosn': '#125153', 'Bachoura': '#56260b',
+    'Mousaitbeh': '#FFA203', 'Rmeil': '#323f9a', 'Mina El-Hosn': '#053f0d', 'Bachoura': '#56260b',
     'Saifi': '#b5096b', 'Ras Beirut': '#8A0000', 'Mazraa': '#053f0d', 'Medawar': '#C14500',
   };
   const TIERS = [
@@ -78,9 +78,44 @@
     const n = parseInt(hex.slice(1), 16);
     return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
   }
+  // Tints of the palette over the paper, mixed in OKLCH: lightness moves toward the paper, chroma
+  // keeps more of the colour (sqrt t) and the hue stays the colour's, so light tints stay coloured
+  // instead of turning grey as they do when mixed in RGB.
+  const lin = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+  const gam = (v) => 255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055);
+  function oklch(hex) {
+    const [r, g, b] = rgb(hex).map(lin);
+    const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+    const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+    const q = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+    const A = 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * q;
+    const B = 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * q;
+    return [0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * q, Math.hypot(A, B), Math.atan2(B, A)];
+  }
+  function fromOklch(L, C, H) {
+    const A = C * Math.cos(H), B = C * Math.sin(H);
+    const l = (L + 0.3963377774 * A + 0.2158037573 * B) ** 3;
+    const m = (L - 0.1055613458 * A - 0.0638541728 * B) ** 3;
+    const q = (L - 0.0894841775 * A - 1.2914855480 * B) ** 3;
+    return [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * q,
+      -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * q,
+      -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * q];
+  }
+  const MIXED = new Map();
   function mix(hex, t, base) {
-    const a = rgb(hex), b = rgb(base || PAPER);
-    return '#' + a.map((v, i) => Math.round(b[i] + (v - b[i]) * t).toString(16).padStart(2, '0')).join('');
+    const key = hex + t + (base || '');
+    if (MIXED.has(key)) return MIXED.get(key);
+    const [La, Ca, H] = oklch(hex), [Lb, Cb] = oklch(base || PAPER);
+    const L = Lb + (La - Lb) * t;
+    let C = Cb + (Ca - Cb) * Math.sqrt(t), c;
+    for (let k = 0; k < 30; k++) {   // pull chroma in until the colour fits sRGB
+      c = fromOklch(L, C, H);
+      if (c.every((v) => v >= -1e-4 && v <= 1 + 1e-4)) break;
+      C *= 0.95;
+    }
+    const out = '#' + c.map((v) => Math.round(gam(Math.min(1, Math.max(0, v)))).toString(16).padStart(2, '0')).join('');
+    MIXED.set(key, out);
+    return out;
   }
   function shuffle(a) {
     a = a.slice();
@@ -236,8 +271,9 @@
   function glyphTowns(L) {
     return glyph(L.view, base(L), ...L.govs.map((g) => s('circle', { cx: g.cp[0], cy: g.cp[1], r: 8, fill: '#9c102a', stroke: '#e1dcc3', 'stroke-width': 1.2, ...ns })));
   }
+  // Palm Island's outline (OSM), alone on the card
   function glyphIslands(L) {
-    return glyph(L.view, base(L), ...L.islands.map((i) => s('circle', { cx: i.c[0], cy: i.c[1], r: 7, fill: 'none', stroke: '#1a1712', 'stroke-width': 1.4, ...ns })));
+    return glyph(L.palm.view, s('path', { d: L.palm.d, fill: '#d6cfb1', stroke: '#1a1712', 'stroke-width': 1.4, 'stroke-linejoin': 'round', ...ns }));
   }
   function glyphMountains(L) {
     const d = L.mountains.map((m) => m.marks.filter((_, i) => i % 2 === 0).map(([x, y]) => `M${x - 9} ${y + 6}l9 -12 9 12`).join('')).join('');
