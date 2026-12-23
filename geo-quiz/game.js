@@ -251,7 +251,7 @@
   }
   // Segments of a mini map, each carrying the offset it moves by when its card is hovered:
   // away from the middle of all the segments, in proportion to its distance (an exploded view).
-  function segs(items, fill, width, k = 0.07) {
+  function segs(items, fill, width, k = 0.14) {
     const cx = items.reduce((a, it) => a + it.l[0], 0) / items.length;
     const cy = items.reduce((a, it) => a + it.l[1], 0) / items.length;
     return items.map((it) => s('path', { class: 'seg', d: it.d, fill: fill(it), stroke: '#1a1712', 'stroke-width': width,
@@ -261,7 +261,7 @@
     return glyph(L.view, ...segs(L.govs, (g) => mix(govColor(g.id), 0.45), 0.9));
   }
   function glyphCazas(L) {
-    return glyph(L.view, ...segs(L.cazas, (c) => mix(govColor(c.gov), 0.3), 0.6, 0.05));
+    return glyph(L.view, ...segs(L.cazas, (c) => mix(govColor(c.gov), 0.3), 0.6, 0.1));
   }
   function glyphMunis(L) {
     return glyph(L.view, base(L, '#ddd6bb'),
@@ -269,7 +269,7 @@
       ...L.cazas.map((c) => s('circle', { cx: c.l[0], cy: c.l[1], r: 6, fill: '#5a3a18' })));
   }
   function glyphBeirut(B) {
-    return glyph(B.view, ...segs(B.quarters, (q) => mix(QUARTER_COLORS[q.id] || '#8a7060', 0.45), 0.8, 0.09));
+    return glyph(B.view, ...segs(B.quarters, (q) => mix(QUARTER_COLORS[q.id] || '#8a7060', 0.45), 0.8, 0.18));
   }
   // on hover each river runs on past the border (r.beyond: drawn from the border outward)
   function glyphRivers(L) {

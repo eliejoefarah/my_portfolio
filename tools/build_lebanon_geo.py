@@ -757,27 +757,31 @@ def build_rivers(lebanon_ll):
 def river_beyond(r, lebanon_ll, land):
     """Where a river goes after it leaves Lebanon, for the rivers menu card's hover:
     rivers that cross a land border follow their real OSM course for a while
-    (the Orontes to Lake Homs, the Hasbani on into the Jordan down to Lake Tiberias);
-    rivers that reach the sea get a short straight run out into it."""
+    (the Orontes past Lake Homs, the Hasbani on into the Jordan, through Lake Tiberias);
+    rivers that reach the sea continue into it with a copy of their own last ~14 km."""
     clip = lebanon_ll.buffer(0.012)
     if r["id"] == "assi":
-        return r["full"].difference(clip).intersection(box(35.9, 34.3, 36.9, 34.75))
+        return r["full"].difference(clip).intersection(box(35.9, 34.3, 36.9, 34.95))
     if r["id"] == "hasbani":
-        jordan = [LineString([(p["lon"], p["lat"]) for p in e["geometry"]])
-                  for e in overpass(Q.RIVERS)["elements"]
-                  if e["type"] == "way" and e.get("tags", {}).get("name:en") == "River Jordan"]
-        return linemerge(unary_union([r["full"].difference(clip)] + jordan).intersection(box(35.5, 32.9, 35.7, 33.25)))
+        jordan = []
+        for e in overpass(Q.RIVERS)["elements"]:
+            if e.get("tags", {}).get("name:en") != "River Jordan":
+                continue
+            ways = [e["geometry"]] if e["type"] == "way" else \
+                [m["geometry"] for m in e.get("members", []) if m["type"] == "way" and m.get("geometry")]
+            jordan += [LineString([(p["lon"], p["lat"]) for p in w if p]) for w in ways if len(w) > 1]
+        return linemerge(unary_union([r["full"].difference(clip)] + jordan).intersection(box(35.45, 32.6, 35.7, 33.25)))
     coast = max(parts(land, "poly"), key=lambda q: q.area).exterior
     lines = list(parts(r["full"], "line"))
     ends = [(ln, i) for ln in lines for i in (0, -1)]
     ln, i = min(ends, key=lambda e: Point(e[0].coords[e[1]]).distance(coast))
     if i == 0:
         ln = LineString(ln.coords[::-1])
-    # the river's own last ~7 km, moved to start at the mouth, so the run into the sea has the
+    # the river's own last ~14 km, moved to start at the mouth, so the run into the sea has the
     # river's bends and keeps going the way it was going
     from shapely import affinity
     from shapely.ops import substring
-    tail = substring(ln, max(0, ln.length - 0.07), ln.length)
+    tail = substring(ln, max(0, ln.length - 0.14), ln.length)
     (x0, y0), (x1, y1) = tail.coords[0], tail.coords[-1]
     ext = affinity.translate(tail, x1 - x0, y1 - y0)
     # turn it to point at least partly west, so a river meeting the coast at a slant still leaves it
