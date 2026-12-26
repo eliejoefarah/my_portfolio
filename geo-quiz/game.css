@@ -7,8 +7,8 @@
    =================================================================== */
 
 .gq {
-  --map-paper: #e1dcc3;
-  --map-paper-2: #d6cfb1;
+  --map-paper: #f0ede1;
+  --map-paper-2: #eae7d8;
   --map-ink: #1a1712;
   --water: #7094b8;
   --water-ink: #4a7a9a;
@@ -19,7 +19,7 @@
   --bad: #8a0000;
   --bad-soft: #d39a8e;
   --ar-serif: "Amiri", "IBM Plex Serif", serif;
-  --ar-sans: "IBM Plex Sans Arabic", "IBM Plex Sans", system-ui, sans-serif;
+  --ar-sans: var(--ar-serif);   /* the whole game is set in Amiri */
   --top-h: 60px;
   font-family: var(--ar-sans);
   min-height: 100vh;
@@ -55,12 +55,12 @@
 
 .gq-link {
   background: none; border: 0; padding: 4px 0; cursor: pointer;
-  font: 500 14px var(--ar-sans); color: var(--accent);
+  font: 500 16px var(--ar-sans); color: var(--accent);
 }
 .gq-link:hover { color: var(--accent-hover); text-decoration: underline; }
 
 .gq-btn {
-  font: 600 15px/1 var(--ar-sans);
+  font: 600 17px/1 var(--ar-sans);
   padding: 13px 22px;
   border: 1px solid var(--ink); background: transparent; color: var(--ink);
   cursor: pointer; transition: background .15s, color .15s, border-color .15s, opacity .15s;
@@ -159,8 +159,8 @@
 .gq-card:hover .glyph .ripple, .gq-card:focus-visible .glyph .ripple { animation: gq-ripple 2.4s ease-out infinite backwards; }
 @keyframes gq-ripple { from { transform: scale(1); opacity: .9; } to { transform: scale(1.6); opacity: 0; } }
 .gq-card h3 { font: 700 26px/1.2 var(--ar-serif); margin: 0; }
-.gq-card .count { font: 600 13px var(--ar-sans); color: var(--frame); }
-.gq-card p { margin: 2px 0 0; font-size: 14px; color: #57504a; line-height: 1.5; }
+.gq-card .count { font: 600 15px var(--ar-sans); color: var(--frame); }
+.gq-card p { margin: 2px 0 0; font-size: 16px; color: #57504a; line-height: 1.5; }
 
 /* ---------- setup (municipalities / Beirut) ---------- */
 .gq-setup .gq-paper { padding: 26px; max-width: 760px; }
@@ -169,14 +169,14 @@
 .gq-setup legend { font: 700 20px var(--ar-serif); margin-bottom: 10px; padding: 0; }
 .gq-opts { display: flex; flex-wrap: wrap; gap: 10px; }
 .gq-opt {
-  font: 600 15px var(--ar-sans); padding: 11px 16px; cursor: pointer;
+  font: 600 17px var(--ar-sans); padding: 11px 16px; cursor: pointer;
   border: 1px solid var(--map-ink); background: transparent; color: var(--map-ink);
 }
 .gq-opt[aria-pressed="true"] { background: var(--map-ink); color: var(--map-paper); }
-.gq-opt small { display: block; font-weight: 500; font-size: 12px; opacity: .75; margin-top: 2px; }
+.gq-opt small { display: block; font-weight: 500; font-size: 14px; opacity: .75; margin-top: 2px; }
 .gq-setup select {
-  font: 500 15px var(--ar-sans); padding: 10px 12px; margin-top: 12px; min-width: 240px;
-  border: 1px solid var(--map-ink); background: #f1ecd8; color: var(--map-ink);
+  font: 500 17px var(--ar-sans); padding: 10px 12px; margin-top: 12px; min-width: 240px;
+  border: 1px solid var(--map-ink); background: #f8f6eb; color: var(--map-ink);
 }
 .gq-setup .gq-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
 .gq-setup .gq-btn.primary { margin-top: 4px; }
@@ -200,13 +200,13 @@
 .gq-side { grid-area: side; overflow: auto; min-height: 0; }
 .gq-mapwrap { grid-area: map; min-height: 0; }
 
-.gq-meta { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; color: var(--ink-2); font-size: 14px; }
+.gq-meta { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; color: var(--ink-2); font-size: 16px; }
 .gq-meta .mode { font-weight: 600; color: var(--accent); }
 .gq-meta .tally { font-variant-numeric: tabular-nums; }
 .gq-progress { height: 3px; background: var(--rule); margin: 10px 0 16px; }
 .gq-progress > i { display: block; height: 100%; background: var(--accent); width: 0; transition: width .3s; }
 .gq-prompt { font: 700 clamp(24px, 2.4vw, 32px)/1.45 var(--ar-serif); margin: 0 0 6px; color: var(--ink); }
-.gq-hint { margin: 0 0 14px; font-size: 13.5px; color: var(--ink-3); }
+.gq-hint { margin: 0 0 14px; font-size: 15.5px; color: var(--ink-3); }
 .gq-feedback { font: 700 18px var(--ar-sans); margin: 0 0 12px; min-height: 0; }
 .gq-feedback.ok { color: var(--ok); }
 .gq-feedback.bad { color: var(--bad); }
@@ -215,26 +215,26 @@
 
 .gq-info { border-top: 1px solid var(--rule); padding-top: 14px; }
 .gq-info h3 { font: 700 22px var(--ar-serif); margin: 0 0 8px; color: var(--ink); }
-.gq-info table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.gq-info table { width: 100%; border-collapse: collapse; font-size: 17px; }
 .gq-info th, .gq-info td { text-align: right; padding: 7px 0; border-bottom: 1px solid var(--rule-2); vertical-align: top; }
 .gq-info th { font-weight: 500; color: var(--ink-2); width: 42%; padding-left: 12px; }
 .gq-info td { color: var(--ink); font-weight: 500; }
-.gq-info .src { font-size: 12px; color: var(--ink-3); margin: 8px 0 0; }
+.gq-info .src { font-size: 14px; color: var(--ink-3); margin: 8px 0 0; }
 
 .gq-side-links { display: flex; gap: 18px; margin-top: 18px; }
 
 /* town card (cities & towns mode) */
 .gq-about { margin: 14px 0 4px; font: 400 17px/1.75 var(--ar-serif); color: var(--ink); }
 .gq-sec { margin-top: 14px; }
-.gq-sec h4 { margin: 0 0 6px; font: 700 15px var(--ar-sans); color: var(--accent); }
-.gq-sec ul { margin: 0; padding: 0 18px 0 0; font-size: 14.5px; line-height: 1.6; color: var(--ink); }
+.gq-sec h4 { margin: 0 0 6px; font: 700 17px var(--ar-sans); color: var(--accent); }
+.gq-sec ul { margin: 0; padding: 0 18px 0 0; font-size: 16.5px; line-height: 1.6; color: var(--ink); }
 .gq-sec li { margin: 2px 0; }
 .gq-sec li::marker { color: var(--ink-3); }
 
 /* result panel */
 .gq-score { font: 700 clamp(44px, 5vw, 64px)/1.1 var(--ar-serif); margin: 4px 0; color: var(--ink); }
 .gq-score small { font-size: .45em; color: var(--ink-2); font-weight: 400; }
-.gq-missed { list-style: none; padding: 0; margin: 0; font-size: 14.5px; }
+.gq-missed { list-style: none; padding: 0; margin: 0; font-size: 16.5px; }
 .gq-missed li { padding: 7px 0; border-bottom: 1px solid var(--rule-2); }
 .gq-missed b { color: var(--ink); }
 .gq-missed span { color: var(--ink-3); }
@@ -256,7 +256,7 @@
 .gq-svg.dragging { cursor: grabbing; }
 
 .gq-svg .land { fill: var(--map-paper); }
-.gq-svg .neigh-land { fill: #e7e2cd; }
+.gq-svg .neigh-land { fill: #f3f0e6; }
 .gq-svg .coast-blue, .gq-svg .coast-black { fill: none; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .gq-svg .coast-blue { stroke: var(--water); stroke-width: 5.6px; }
 .gq-svg .coast-black { stroke: #000; stroke-width: 2.4px; }
@@ -316,7 +316,7 @@
 .gq-svg .mtn.bad .hit { fill: var(--bad-soft); fill-opacity: .55; }
 
 /* islands: outline + constant-size ring (ring group is scaled by 1/zoom) */
-.gq-svg .isle .shape { fill: #c9c19f; stroke: #000; stroke-width: 1px; }
+.gq-svg .isle .shape { fill: #e4e0cf; stroke: #000; stroke-width: 1px; }
 .gq-svg .isle .hit { fill: transparent; }
 .gq-svg .isle .mark { fill: none; stroke: var(--map-ink); stroke-width: 1.6px; }
 .gq-svg .town .mark { fill: var(--map-paper); stroke-width: 1.5px; }
@@ -332,7 +332,7 @@
 /* islands / towns: fade everything that is not a target so the targets stand out */
 .gq-svg.m-islands .items, .gq-svg.m-islands .rivers, .gq-svg.m-islands .gov-line,
 .gq-svg.m-islands .outline { opacity: .28; }
-.gq-svg.m-islands .neigh-land { fill: #ece8d8; }
+.gq-svg.m-islands .neigh-land { fill: #f5f3eb; }
 .gq-svg.m-islands .coast-blue, .gq-svg.m-islands .coast-black { opacity: .35; }
 .gq-svg.m-islands .isle .shape { fill: #5a3a18; }
 .gq-svg.m-towns .items, .gq-svg.m-towns .rivers { opacity: .45; }
@@ -379,7 +379,7 @@
 }
 .gq-zoom { position: absolute; left: 12px; top: 12px; display: flex; flex-direction: column; gap: 6px; }
 .gq-zoom button {
-  width: 36px; height: 36px; font: 600 19px/1 var(--ar-sans);
+  width: 36px; height: 36px; font: 600 20px/1 var(--ar-sans);
   background: var(--map-paper); color: var(--map-ink);
   border: 1.5px solid var(--frame); cursor: pointer;
 }
@@ -392,7 +392,7 @@
 /* ---------- explore ("view") mode ---------- */
 .gq-seg { display: inline-flex; margin: 0 0 16px; border: 1px solid var(--ink); }
 .gq-seg-btn {
-  font: 600 15px var(--ar-sans); padding: 8px 20px; cursor: pointer;
+  font: 600 17px var(--ar-sans); padding: 8px 20px; cursor: pointer;
   border: 0; background: transparent; color: var(--ink);
 }
 .gq-seg-btn + .gq-seg-btn { border-right: 1px solid var(--ink); }
@@ -404,23 +404,23 @@
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
   padding: 6px 0; border-bottom: 1px solid var(--rule-2);
 }
-.gq-layer-main { display: flex; align-items: center; gap: 9px; cursor: pointer; font-size: 15px; font-weight: 500; color: var(--ink-3); }
+.gq-layer-main { display: flex; align-items: center; gap: 9px; cursor: pointer; font-size: 17px; font-weight: 500; color: var(--ink-3); }
 .gq-layer.on .gq-layer-main { color: var(--ink); }
 .gq-layer-main input { width: 17px; height: 17px; margin: 0; accent-color: var(--accent); cursor: pointer; }
 .gq-layer-main .sw { width: 24px; height: 16px; flex: none; background: var(--map-paper); outline: 1px solid var(--rule); }
 .gq-layer:not(.on) .sw { opacity: .45; }
-.gq-layer-main small { font-size: 12px; color: var(--ink-3); font-weight: 400; }
+.gq-layer-main small { font-size: 14px; color: var(--ink-3); font-weight: 400; }
 .gq-lbl-tog {
-  font: 500 12.5px var(--ar-sans); padding: 4px 10px; cursor: pointer;
+  font: 500 14px var(--ar-sans); padding: 4px 10px; cursor: pointer;
   border: 1px solid var(--rule); background: transparent; color: var(--ink-3);
 }
 .gq-lbl-tog[aria-pressed="true"] { border-color: var(--ink); color: var(--ink); background: var(--rule-2); }
 .gq-lbl-tog:hover:not(:disabled) { border-color: var(--ink); color: var(--ink); }
 .gq-lbl-tog:disabled { opacity: .35; cursor: not-allowed; }
 
-.gq-info .kicker { margin: 0 0 2px; font-size: 13px; font-weight: 600; color: var(--accent); }
+.gq-info .kicker { margin: 0 0 2px; font-size: 15px; font-weight: 600; color: var(--accent); }
 .gq-info td .gq-link { padding: 0; font: inherit; }
-.gq-ex-empty p { margin: 0; color: var(--ink-3); font-size: 14.5px; line-height: 1.6; }
+.gq-ex-empty p { margin: 0; color: var(--ink-3); font-size: 16.5px; line-height: 1.6; }
 
 /* area layers: the finest one shown is filled and clickable, coarser ones are just borders */
 .gq-svg .base-tint path { stroke: none; pointer-events: none; }

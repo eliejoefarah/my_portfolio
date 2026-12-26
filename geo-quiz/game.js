@@ -10,7 +10,9 @@
   const DATA_URL = 'geo-quiz/data/';
   const FILES = { lebanon: 'lebanon.json', munis: 'baladiyat.json', beirut: 'beirut.json', towns: 'towns.json' };
   const NS = 'http://www.w3.org/2000/svg';
-  const PAPER = '#e1dcc3';
+  const PAPER = '#f0ede1';
+  // region tints are mixed toward the earlier, beiger paper: they keep their strength on the whiter one
+  const TINT_BASE = '#e1dcc3';
   const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // Arabic-Indic digits, grouped with the Arabic comma «،» instead of U+066C
@@ -105,7 +107,7 @@
   function mix(hex, t, base) {
     const key = hex + t + (base || '');
     if (MIXED.has(key)) return MIXED.get(key);
-    const [La, Ca, H] = oklch(hex), [Lb, Cb] = oklch(base || PAPER);
+    const [La, Ca, H] = oklch(hex), [Lb, Cb] = oklch(base || TINT_BASE);
     const L = Lb + (La - Lb) * t;
     let C = Cb + (Ca - Cb) * Math.sqrt(t), c;
     for (let k = 0; k < 30; k++) {   // pull chroma in until the colour fits sRGB
@@ -247,7 +249,7 @@
   }
   const ns = { 'vector-effect': 'non-scaling-stroke' };
   function base(L, fill) {
-    return s('path', { d: L.outline, fill: fill || '#d6cfb1', stroke: '#1a1712', 'stroke-width': 1.2, ...ns });
+    return s('path', { d: L.outline, fill: fill || '#e3dfcd', stroke: '#1a1712', 'stroke-width': 1.2, ...ns });
   }
   // Segments of a mini map, each carrying the offset it moves by when its card is hovered:
   // away from the middle of all the segments, in proportion to its distance (an exploded view).
@@ -273,7 +275,7 @@
           style: `--dx:${(c.l[0] - p[i]).toFixed(0)}px;--dy:${(c.l[1] - p[i + 1]).toFixed(0)}px` }));
       }
     }
-    return glyph(L.view, base(L, '#ddd6bb'),
+    return glyph(L.view, base(L, '#e8e4d5'),
       ...L.cazas.map((c) => s('path', { class: 'fade', d: c.d, fill: 'none', stroke: '#8a7060', 'stroke-width': 0.6, 'stroke-dasharray': '2 1.5', ...ns })),
       ...dots,
       ...L.cazas.map((c) => s('circle', { class: 'hub', cx: c.l[0], cy: c.l[1], r: 6, fill: '#5a3a18' })));
@@ -296,11 +298,11 @@
     const p = L.tpts || [], pins = [];
     const y0 = L.view[1], y1 = L.view[1] + L.view[3];
     for (let i = 0; i < p.length; i += 2) {
-      pins.push(s('circle', { class: 'pin', cx: p[i], cy: p[i + 1], r: 5.5, fill: '#9c102a', stroke: '#e1dcc3', 'stroke-width': 0.5,
+      pins.push(s('circle', { class: 'pin', cx: p[i], cy: p[i + 1], r: 5.5, fill: '#9c102a', stroke: '#f0ede1', 'stroke-width': 0.5,
         style: `--d:${((p[i + 1] - y0) / (y1 - y0) * 0.6).toFixed(2)}s`, ...ns }));
     }
     return glyph(L.view, base(L), ...pins,
-      ...L.govs.map((g) => s('circle', { cx: g.cp[0], cy: g.cp[1], r: 8, fill: '#9c102a', stroke: '#e1dcc3', 'stroke-width': 1.2, ...ns })));
+      ...L.govs.map((g) => s('circle', { cx: g.cp[0], cy: g.cp[1], r: 8, fill: '#9c102a', stroke: '#f0ede1', 'stroke-width': 1.2, ...ns })));
   }
   // Palm Island's outline (OSM), alone on the card; on hover rings spread out from it like ripples
   function glyphIslands(L) {
@@ -309,7 +311,7 @@
     const rings = [0, 1, 2].map((i) => s('circle', { class: 'ripple', cx, cy, r: 54, fill: 'none', stroke: '#7094b8', 'stroke-width': 1.4,
       style: `animation-delay:${i * 0.8}s`, ...ns }));
     return glyph(L.palm.view, ...rings,
-      s('path', { d: L.palm.d, fill: '#d6cfb1', stroke: '#1a1712', 'stroke-width': 1.4, 'stroke-linejoin': 'round', ...ns }));
+      s('path', { d: L.palm.d, fill: '#e3dfcd', stroke: '#1a1712', 'stroke-width': 1.4, 'stroke-linejoin': 'round', ...ns }));
   }
   function glyphMountains(L) {
     const d = L.mountains.map((m) => m.marks.filter((_, i) => i % 2 === 0).map(([x, y]) => `M${x - 9} ${y + 6}l9 -12 9 12`).join('')).join('');
@@ -603,7 +605,7 @@
       h('button', { type: 'button', 'aria-label': 'تصغير', text: '−', onclick: () => G.view.zoomBy(1 / 1.7) }),
       h('button', { type: 'button', 'aria-label': 'إعادة الضبط', text: '⟲', onclick: () => G.view.fit(G.home, true) }));
     const compass = h('div', { class: 'gq-compass', 'aria-hidden': 'true' });
-    compass.innerHTML = '<svg width="34" height="46" viewBox="-17 -26 34 46"><path d="M0-17 6 6 0 1-6 6Z" fill="#1a1712"/><path d="M0-17 0 1-6 6Z" fill="#e1dcc3" stroke="#1a1712" stroke-width="1"/><text y="17" text-anchor="middle" font-family="Amiri,serif" font-weight="700" font-size="13" fill="#1a1712">ش</text></svg>';
+    compass.innerHTML = '<svg width="34" height="46" viewBox="-17 -26 34 46"><path d="M0-17 6 6 0 1-6 6Z" fill="#1a1712"/><path d="M0-17 0 1-6 6Z" fill="#f0ede1" stroke="#1a1712" stroke-width="1"/><text y="17" text-anchor="middle" font-family="Amiri,serif" font-weight="700" font-size="13" fill="#1a1712">ش</text></svg>';
     return { scale, nodes: [h('div', { class: 'gq-cartouche', text: label }), zoom, compass, scale] };
   }
 
@@ -1319,7 +1321,7 @@
     }
     if (l.key === 'mountains') return box(s('path', { d: 'M2 13l4-6 4 6M9 10l4-6 4 6M15 13l4-6 4 6', fill: 'none', stroke: '#5a3a18', 'stroke-width': 1.6, 'stroke-linejoin': 'round' }));
     if (l.key === 'islands') return box(s('circle', { cx: 12, cy: 8, r: 5, fill: 'none', stroke: '#1a1712', 'stroke-width': 1.6 }), s('circle', { cx: 12, cy: 8, r: 1.8, fill: '#5a3a18' }));
-    return box(s('circle', { cx: 12, cy: 8, r: 4, fill: '#e1dcc3', stroke: '#1a1712', 'stroke-width': 1.5 }));
+    return box(s('circle', { cx: 12, cy: 8, r: 4, fill: '#f0ede1', stroke: '#1a1712', 'stroke-width': 1.5 }));
   }
 
   function renderExPanel() {
