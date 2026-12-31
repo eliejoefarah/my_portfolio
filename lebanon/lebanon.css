@@ -14,46 +14,52 @@ body.map-page { height: 100vh; height: 100dvh; display: flex; flex-direction: co
    paper, and along the coast a blue band on the water side of a black line. Neighbouring
    countries stay plain. map.js keeps the lines 3.4px apart at any zoom. */
 .lb-sea { fill: url(#lb-sea-lines); }
-.lb-sea-bg { fill: var(--paper); }
+.lb-sea-bg { fill: var(--lb-paper); }
 .lb-sea-line { stroke: var(--lb-water); stroke-width: .8; }
 .lb-coast-blue, .lb-coast-black { fill: none; stroke-linejoin: round; stroke-linecap: round; }
 .lb-coast-blue { stroke: var(--lb-water); stroke-width: 5.6; }
 .lb-coast-black { stroke: var(--lb-coast); stroke-width: 2.4; }
-.lb-neigh { fill: var(--paper); }
+.lb-neigh { fill: var(--lb-neigh); }
 #map-svg { --lb-water: #7094b8; --lb-coast: #000; }
 :root[data-theme="dark"] #map-svg { --lb-water: #4a6680; --lb-coast: var(--ink-3); }
 
-/* Districts (qadas) tinted by governorate, exactly as in the game: each governorate's
-   colour (city_maps/quarter_colors.json) mixed 20% into the game's paper, #e1dcc3. The dark
-   theme mixes into the site's dark land colour instead. */
-#map-svg { --lb-paper: #e1dcc3; --lb-ink: #000; }
-:root[data-theme="dark"] #map-svg { --lb-paper: var(--photo-bg); --lb-ink: var(--ink); }
+/* Districts (qadas) tinted by governorate with the game's colours: --f is a district, --fh
+   the open photo's. The values are the output of mix() in geo-quiz/game.js on its GOV_COLORS
+   (20% and 42% over #e1dcc3); recompute them if the palette there changes. The dark theme
+   uses the same colours and mixing over the site's dark land colour (25% and 48%). */
+#map-svg { --lb-paper: #f0ede1; --lb-neigh: #f3f0e6; --lb-ink: #000; --lb-line: #1a1712; }
+:root[data-theme="dark"] #map-svg { --lb-paper: var(--paper); --lb-neigh: var(--paper); --lb-ink: var(--ink); --lb-line: var(--ink-3); }
 .lb-land { fill: var(--lb-paper); }
-.lb-cazas path { fill: color-mix(in srgb, var(--gov) var(--tint), var(--lb-paper)); stroke: var(--ink-3); stroke-opacity: .35; stroke-width: .75; stroke-linejoin: round; }
-.lb-cazas { --tint: 20%; }
-:root[data-theme="dark"] .lb-cazas { --tint: 25%; }
-.lb-cazas .g-beirut { --gov: #C14500; }
-.lb-cazas .g-jabal { --gov: #0d8b8f; }
-.lb-cazas .g-kj { --gov: #632381; }
-.lb-cazas .g-north { --gov: #323f9a; }
-.lb-cazas .g-akkar { --gov: #125153; }
-.lb-cazas .g-beqaa { --gov: #b5096b; }
-.lb-cazas .g-bh { --gov: #56260b; }
-.lb-cazas .g-south { --gov: #FFA203; }
-.lb-cazas .g-nabatieh { --gov: #0a8a3a; }   /* the game has #635b5b; a green here, less grey */
+.lb-cazas path { fill: var(--f); stroke: var(--lb-line); stroke-opacity: .55; stroke-width: .8; stroke-linejoin: round; }
+.g-beirut { --f: #fbb196; --fh: #ef9370; }
+.g-jabal { --f: #97d4d6; --fh: #76c0c3; }
+.g-kj { --f: #cfabe4; --fh: #b285cb; }
+.g-north { --f: #a9baf4; --fh: #8497df; }
+.g-akkar { --f: #9fc29e; --fh: #739c73; }
+.g-beqaa { --f: #fba4c6; --fh: #ed7eac; }
+.g-bh { --f: #d6ad9a; --fh: #b38570; }
+.g-south { --f: #feca8f; --fh: #ffbf76; }
+.g-nabatieh { --f: #c7d394; --fh: #b5c371; }
+:root[data-theme="dark"] .g-beirut { --f: #591f05; --fh: #772a05; }
+:root[data-theme="dark"] .g-jabal { --f: #013e40; --fh: #045457; }
+:root[data-theme="dark"] .g-kj { --f: #381a47; --fh: #461c5a; }
+:root[data-theme="dark"] .g-north { --f: #1d2652; --fh: #232d6a; }
+:root[data-theme="dark"] .g-akkar { --f: #122c13; --fh: #0e3210; }
+:root[data-theme="dark"] .g-beqaa { --f: #570f33; --fh: #750844; }
+:root[data-theme="dark"] .g-bh { --f: #381e11; --fh: #42200e; }
+:root[data-theme="dark"] .g-south { --f: #5e3a06; --fh: #8b580d; }
+:root[data-theme="dark"] .g-nabatieh { --f: #373e04; --fh: #4e5800; }
 
 /* The district of the open photo, marked as the game marks a clicked district:
    diagonal hatching and a 2px border, over a darker shade of the district's own colour
-   (map.js sets --sel-gov). map.js keeps the hatching 5px apart
+   (map.js gives the pattern the district's g- class). map.js keeps the hatching 5px apart
    at any zoom. */
-.lb-hatch-bg { fill: color-mix(in srgb, var(--sel-gov, transparent) var(--sel-tint), var(--lb-paper)); }
-#map-svg { --sel-tint: 42%; }
-:root[data-theme="dark"] #map-svg { --sel-tint: 48%; }
+.lb-hatch-bg { fill: var(--fh, var(--lb-paper)); }
 .lb-hatch-line { stroke: var(--lb-ink); stroke-width: 1.3; }
 .lb-sel { fill: url(#lb-hatch); stroke: var(--lb-ink); stroke-width: 2; stroke-linejoin: round; }
 .lb-sel[hidden] { display: none; }
-.lb-govs path { fill: none; stroke: var(--ink-3); stroke-opacity: .7; stroke-width: 1; stroke-linejoin: round; }
-.lb-edge { fill: none; stroke: var(--ink-3); stroke-width: 1; stroke-linejoin: round; }
+.lb-govs path { fill: none; stroke: var(--lb-line); stroke-opacity: .7; stroke-width: 1; stroke-linejoin: round; }
+.lb-edge { fill: none; stroke: var(--lb-line); stroke-width: 1; stroke-linejoin: round; }
 
 .map-layer { position: absolute; inset: 0; pointer-events: none; }
 .map-layer > * { pointer-events: auto; position: absolute; left: 0; top: 0; }

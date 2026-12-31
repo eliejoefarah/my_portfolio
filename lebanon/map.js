@@ -316,7 +316,7 @@
     var c = i != null && i >= 0 && photos[i] ? photos[i].caza : null;
     if (c) {
       selPath.setAttribute('d', c.getAttribute('d'));
-      svg.style.setProperty('--sel-gov', getComputedStyle(c).getPropertyValue('--gov').trim());
+      hatch.setAttribute('class', c.getAttribute('class'));   // its governorate's --fh
     }
     selPath.toggleAttribute('hidden', !c);
   }
