@@ -50,6 +50,11 @@ DISPLAY_EDGE = 1200
 THUMB_SIZE = 200
 COORD_DECIMALS = 5          # ~1 m; lower it to blur exact spots
 EDITABLE = ("place", "caption", "lat", "lng", "date", "approx")
+# Areas to blur in the published images (licence plates and the like), per photo id:
+# (left, top, right, bottom) as fractions of the upright photo.
+BLUR = {
+    "ferzol": [(0.8600, 0.4460, 0.8990, 0.4775)],
+}
 EXTS = {".jpg", ".jpeg", ".png", ".webp"}
 try:  # iPhone HEIC photos, if pillow-heif is installed (pip install pillow-heif)
     from pillow_heif import register_heif_opener
@@ -109,6 +114,15 @@ def pixels_only(im):
     bare = Image.new("RGB", im.size)
     bare.paste(im)
     return bare
+
+
+def blur_areas(im, boxes):
+    """Reduce each area to a few pixels and scale it back up, so it can't be read."""
+    for l, t, r, b in boxes:
+        box = (round(l * im.width), round(t * im.height), round(r * im.width), round(b * im.height))
+        area = im.crop(box)
+        im.paste(area.resize((4, 2), Image.BOX).resize(area.size, Image.BICUBIC), box)
+    return im
 
 
 def write_display(im, dest):
@@ -270,7 +284,7 @@ def main():
         seen.add(pid)
         with Image.open(path) as im:
             lat, lng, date = read_exif(im)
-            clean = pixels_only(im)
+            clean = blur_areas(pixels_only(im), BLUR.get(pid, ()))
         w, h = write_display(clean, IMG / f"{pid}.webp")
         write_thumb(clean, THUMB / f"{pid}.webp")
 

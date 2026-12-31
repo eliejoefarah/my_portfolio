@@ -154,5 +154,70 @@
     "place": "Akkar",
     "caption": null,
     "approx": null
+  },
+  {
+    "id": "ferzol",
+    "file": "/img/trips/ferzol.webp",
+    "thumb": "/img/trips/thumb/ferzol.webp",
+    "width": 1200,
+    "height": 900,
+    "lat": 33.87296,
+    "lng": 35.94454,
+    "date": "2026-12-30",
+    "place": "Ferzol",
+    "caption": null,
+    "approx": null
+  },
+  {
+    "id": "habis",
+    "file": "/img/trips/habis.webp",
+    "thumb": "/img/trips/thumb/habis.webp",
+    "width": 900,
+    "height": 1200,
+    "lat": 33.88795,
+    "lng": 35.9398,
+    "date": "2026-12-30",
+    "place": "Habis",
+    "caption": null,
+    "approx": null
+  },
+  {
+    "id": "niha-hosn",
+    "file": "/img/trips/niha-hosn.webp",
+    "thumb": "/img/trips/thumb/niha-hosn.webp",
+    "width": 1200,
+    "height": 900,
+    "lat": 33.90729,
+    "lng": 35.9487,
+    "date": "2026-12-30",
+    "place": "Hosn Niha",
+    "caption": null,
+    "approx": null
+  },
+  {
+    "id": "niha-large",
+    "file": "/img/trips/niha-large.webp",
+    "thumb": "/img/trips/thumb/niha-large.webp",
+    "width": 900,
+    "height": 1200,
+    "lat": 33.89474,
+    "lng": 35.96294,
+    "date": "2026-12-30",
+    "place": "Niha",
+    "caption": null,
+    "approx": null
+  },
+  {
+    "id": "niha-small",
+    "file": "/img/trips/niha-small.webp",
+    "thumb": "/img/trips/thumb/niha-small.webp",
+    "width": 900,
+    "height": 1200,
+    "lat": 33.89526,
+    "lng": 35.96324,
+    "date": "2026-12-30",
+    "place": "Niha",
+    "caption": null,
+    "approx": null
   }
 ]
