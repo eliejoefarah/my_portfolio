@@ -1,5 +1,18 @@
 [
   {
+    "id": "chqif",
+    "file": "/img/trips/chqif.webp",
+    "thumb": "/img/trips/thumb/chqif.webp",
+    "width": 900,
+    "height": 1200,
+    "lat": 33.32382,
+    "lng": 35.53214,
+    "date": "2022-12-27",
+    "place": "Chqif",
+    "caption": null,
+    "approx": null
+  },
+  {
     "id": "tripoli",
     "file": "/img/trips/tripoli.webp",
     "thumb": "/img/trips/thumb/tripoli.webp",
@@ -100,6 +113,19 @@
     "lng": 35.47169,
     "date": "2025-08-15",
     "place": "Raouche",
+    "caption": null,
+    "approx": null
+  },
+  {
+    "id": "khiam",
+    "file": "/img/trips/khiam.webp",
+    "thumb": "/img/trips/thumb/khiam.webp",
+    "width": 900,
+    "height": 1200,
+    "lat": 33.34617,
+    "lng": 35.6059,
+    "date": "2025-08-22",
+    "place": "Khiam",
     "caption": null,
     "approx": null
   },
